@@ -39,7 +39,19 @@ ENDPOINTS = CLUSTER_DIR / "endpoints.json"
 SCENARIOS = CLUSTER_DIR / "scenarios.json"
 JAVA_HOME = (CLUSTER_DIR / "jdk17").resolve()
 HADOOP_HOME = (CLUSTER_DIR / "hadoop").resolve()
-VENV_PY = ROOT / ".venv" / "bin" / "python"
+
+
+def spark_python() -> Path:
+    """The PySpark interpreter for the cluster; override with BURROW_SPARK_PYTHON."""
+    configured = os.environ.get("BURROW_SPARK_PYTHON")
+    if not configured:
+        return (ROOT / ".venv" / "bin" / "python").absolute()
+    path = Path(configured).expanduser()
+    # Keep the venv's launcher path; resolving it follows the interpreter symlink out of the venv.
+    return (path if path.is_absolute() else ROOT / path).absolute()
+
+
+VENV_PY = spark_python()
 USER = getpass.getuser()
 
 RM = "127.0.0.1"
@@ -130,7 +142,7 @@ def spark_home() -> Path:
     r = subprocess.run([str(VENV_PY), "-c", "import pyspark,os;print(os.path.dirname(pyspark.__file__))"],
                        capture_output=True, text=True, timeout=60)
     if r.returncode:
-        die(f"pyspark missing from .venv: {r.stderr}")
+        die(f"pyspark missing from {VENV_PY}: {r.stderr}")
     return Path(r.stdout.strip())
 
 

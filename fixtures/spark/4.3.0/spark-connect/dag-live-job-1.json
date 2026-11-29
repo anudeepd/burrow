@@ -1,0 +1,173 @@
+{
+  "kind": "job",
+  "granularity": "rdd",
+  "jobId": 1,
+  "stages": [
+    {
+      "stageId": 1,
+      "attempt": 0,
+      "skipped": true,
+      "label": "Stage 1 (skipped)",
+      "clusters": [
+        {
+          "id": "cluster_spark_plan_40",
+          "name": "WholeStageCodegen (1)",
+          "parentId": null
+        },
+        {
+          "id": "cluster_spark_plan_41",
+          "name": "Exchange",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 0,
+          "name": "ParallelCollectionRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": "cluster_spark_plan_40"
+        },
+        {
+          "id": 1,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": "cluster_spark_plan_40"
+        },
+        {
+          "id": 2,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": "cluster_spark_plan_40"
+        },
+        {
+          "id": 3,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": "cluster_spark_plan_41"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1
+        },
+        {
+          "from": 1,
+          "to": 2
+        },
+        {
+          "from": 2,
+          "to": 3
+        }
+      ]
+    },
+    {
+      "stageId": 2,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 2",
+      "clusters": [
+        {
+          "id": "cluster_spark_plan_60",
+          "name": "AQEShuffleRead",
+          "parentId": null
+        },
+        {
+          "id": "cluster_spark_plan_65",
+          "name": "WholeStageCodegen (2)",
+          "parentId": null
+        },
+        {
+          "id": "cluster_spark_plan_66",
+          "name": "Exchange",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 4,
+          "name": "ShuffledRowRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_60"
+        },
+        {
+          "id": 5,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_65"
+        },
+        {
+          "id": 6,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_66"
+        },
+        {
+          "id": 7,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_66"
+        },
+        {
+          "id": 8,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_66"
+        }
+      ],
+      "edges": [
+        {
+          "from": 4,
+          "to": 5
+        },
+        {
+          "from": 5,
+          "to": 6
+        },
+        {
+          "from": 6,
+          "to": 7
+        },
+        {
+          "from": 7,
+          "to": 8
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 3,
+      "to": 4,
+      "fromStage": 1,
+      "toStage": 2
+    }
+  ]
+}

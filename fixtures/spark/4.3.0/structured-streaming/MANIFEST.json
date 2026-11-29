@@ -1,0 +1,6436 @@
+{
+  "sparkVersion": "4.3.0",
+  "javaVersion": "openjdk version \"17.0.20.1\" 2026-08-18",
+  "pythonVersion": "3.12.3",
+  "workload": "structured-streaming",
+  "workloadSource": "fixtures/spark/workloads/structured_streaming.py",
+  "workloadSourceSha256": "aa29c37608533326",
+  "master": "local[3]",
+  "conf": {
+    "spark.app.name": "burrow-structured-streaming",
+    "spark.ui.port": "4140",
+    "spark.ui.enabled": "true",
+    "spark.driver.bindAddress": "127.0.0.1",
+    "spark.driver.host": "127.0.0.1",
+    "spark.eventLog.enabled": "true",
+    "spark.eventLog.dir": "file:///tmp/burrow-spark-eventlogs/4.3.0",
+    "spark.local.dir": "/tmp/burrow-spark-local/4.3.0/structured-streaming",
+    "spark.sql.shuffle.partitions": "4",
+    "spark.default.parallelism": "2",
+    "spark.ui.showConsoleProgress": "false",
+    "spark.sql.streaming.numRecentProgressUpdates": "50"
+  },
+  "uiBase": "http://127.0.0.1:4140",
+  "eventLogDir": "/tmp/burrow-spark-eventlogs/4.3.0",
+  "startedAt": "2026-11-29T06:19:41.732+00:00",
+  "appId": "local-1795933182789",
+  "attempt": null,
+  "files": [
+    {
+      "file": "rest/live.applications.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 465,
+      "sha256": "9c6983a955f0346d",
+      "capturedAt": "2026-11-29T06:19:54.781+00:00"
+    },
+    {
+      "file": "rest/live.application.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 461,
+      "sha256": "81d15084472216a7",
+      "capturedAt": "2026-11-29T06:19:54.810+00:00"
+    },
+    {
+      "file": "rest/live.applications.running.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": "status=running"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 465,
+      "sha256": "cc76d0ef5e0ca433",
+      "capturedAt": "2026-11-29T06:19:54.820+00:00"
+    },
+    {
+      "file": "rest/live.applications.completed.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": "status=completed"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.824+00:00"
+    },
+    {
+      "file": "rest/live.applications.limit1.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": "limit=1"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 465,
+      "sha256": "6f7ec4cf21bca430",
+      "capturedAt": "2026-11-29T06:19:54.828+00:00"
+    },
+    {
+      "file": "rest/live.version.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/version",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 23,
+      "sha256": "79a7377975440360",
+      "capturedAt": "2026-11-29T06:19:54.832+00:00"
+    },
+    {
+      "file": "rest/live.jobs.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5201,
+      "sha256": "6e324b12aeecf990",
+      "capturedAt": "2026-11-29T06:19:54.840+00:00"
+    },
+    {
+      "file": "rest/live.jobs.status-running.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": "status=running"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.842+00:00"
+    },
+    {
+      "file": "rest/live.jobs.status-succeeded.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": "status=succeeded"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5201,
+      "sha256": "6e324b12aeecf990",
+      "capturedAt": "2026-11-29T06:19:54.844+00:00"
+    },
+    {
+      "file": "rest/live.jobs.status-failed.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": "status=failed"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.846+00:00"
+    },
+    {
+      "file": "rest/live.job-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "1d8bcbb3ff236cde",
+      "capturedAt": "2026-11-29T06:19:54.849+00:00"
+    },
+    {
+      "file": "rest/live.job-1.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/1",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "935f3cf64ee4027b",
+      "capturedAt": "2026-11-29T06:19:54.851+00:00"
+    },
+    {
+      "file": "rest/live.job-2.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/2",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "5e8b7f86a02ef1b6",
+      "capturedAt": "2026-11-29T06:19:54.852+00:00"
+    },
+    {
+      "file": "rest/live.job-3.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/3",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "7df76b8a925f1760",
+      "capturedAt": "2026-11-29T06:19:54.854+00:00"
+    },
+    {
+      "file": "rest/live.job-4.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/4",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "5937b5088408e712",
+      "capturedAt": "2026-11-29T06:19:54.856+00:00"
+    },
+    {
+      "file": "rest/live.job-5.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/5",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 867,
+      "sha256": "4f4fa1bf7ed21852",
+      "capturedAt": "2026-11-29T06:19:54.858+00:00"
+    },
+    {
+      "file": "rest/live.stages.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 41713,
+      "sha256": "7c10b6c535417828",
+      "capturedAt": "2026-11-29T06:19:54.879+00:00"
+    },
+    {
+      "file": "rest/live.stages.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 122304,
+      "sha256": "0bc26ebb23137652",
+      "capturedAt": "2026-11-29T06:19:54.902+00:00"
+    },
+    {
+      "file": "rest/live.stages.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 94275,
+      "sha256": "ad097fd8beb15069",
+      "capturedAt": "2026-11-29T06:19:54.932+00:00"
+    },
+    {
+      "file": "rest/live.stages.status-failed.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=failed"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.935+00:00"
+    },
+    {
+      "file": "rest/live.stages.status-skipped.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=skipped"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2509,
+      "sha256": "2a4f9a851ad2a0e1",
+      "capturedAt": "2026-11-29T06:19:54.937+00:00"
+    },
+    {
+      "file": "rest/live.stages.status-pending.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=pending"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.939+00:00"
+    },
+    {
+      "file": "rest/live.stages.status-active.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=active"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.941+00:00"
+    },
+    {
+      "file": "rest/live.stages.status-complete.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=complete"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 39206,
+      "sha256": "316544b1644906ac",
+      "capturedAt": "2026-11-29T06:19:54.944+00:00"
+    },
+    {
+      "file": "rest/live.stages.details.taskStatus-failed.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "details=true&taskStatus=FAILED"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.948+00:00"
+    },
+    {
+      "file": "rest/live.stages.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "withSummaries=true&quantiles=0.1,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 80283,
+      "sha256": "5f1fa4fdec07c05a",
+      "capturedAt": "2026-11-29T06:19:54.957+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:19:54.960+00:00"
+    },
+    {
+      "file": "rest/live.stage-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2553,
+      "sha256": "e0ca267c2f7da2a0",
+      "capturedAt": "2026-11-29T06:19:54.962+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:19:54.965+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:19:54.967+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:19:54.969+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.taskSummary.txt",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskSummary",
+        "query": ""
+      },
+      "status": 404,
+      "contentType": "text/plain",
+      "bytes": 40,
+      "sha256": "39fbb3f5b2e773c3",
+      "capturedAt": "2026-11-29T06:19:54.975+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.taskSummary.quantiles.txt",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 404,
+      "contentType": "text/plain",
+      "bytes": 40,
+      "sha256": "39fbb3f5b2e773c3",
+      "capturedAt": "2026-11-29T06:19:54.978+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.981+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.982+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.984+00:00"
+    },
+    {
+      "file": "rest/live.stage-0-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:54.985+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12617,
+      "sha256": "68aff2ae2c57f3bd",
+      "capturedAt": "2026-11-29T06:19:54.987+00:00"
+    },
+    {
+      "file": "rest/live.stage-1.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12621,
+      "sha256": "14fc4afedcb0f443",
+      "capturedAt": "2026-11-29T06:19:54.990+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12617,
+      "sha256": "68aff2ae2c57f3bd",
+      "capturedAt": "2026-11-29T06:19:54.992+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17363,
+      "sha256": "b6641b6f7fda2076",
+      "capturedAt": "2026-11-29T06:19:54.996+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16525,
+      "sha256": "3bd4bee259800445",
+      "capturedAt": "2026-11-29T06:19:54.999+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2431,
+      "sha256": "a51916b5f0688439",
+      "capturedAt": "2026-11-29T06:19:55.002+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1754,
+      "sha256": "ff0508e999e89cbb",
+      "capturedAt": "2026-11-29T06:19:55.003+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6689,
+      "sha256": "69d3aed376f05675",
+      "capturedAt": "2026-11-29T06:19:55.005+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "92e9b6fc7ed1f840",
+      "capturedAt": "2026-11-29T06:19:55.006+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "cda292483a08f450",
+      "capturedAt": "2026-11-29T06:19:55.008+00:00"
+    },
+    {
+      "file": "rest/live.stage-1-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3348,
+      "sha256": "fff1566f25c6ae53",
+      "capturedAt": "2026-11-29T06:19:55.010+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8782,
+      "sha256": "6c12a01742fdb226",
+      "capturedAt": "2026-11-29T06:19:55.015+00:00"
+    },
+    {
+      "file": "rest/live.stage-2.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8786,
+      "sha256": "252904cd85672e89",
+      "capturedAt": "2026-11-29T06:19:55.017+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8782,
+      "sha256": "6c12a01742fdb226",
+      "capturedAt": "2026-11-29T06:19:55.020+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13569,
+      "sha256": "7fe4e348aed05139",
+      "capturedAt": "2026-11-29T06:19:55.023+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12717,
+      "sha256": "f19e645fde33f5f8",
+      "capturedAt": "2026-11-29T06:19:55.025+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2457,
+      "sha256": "119d53f7f1556eab",
+      "capturedAt": "2026-11-29T06:19:55.027+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1768,
+      "sha256": "c41d7a7ebc404105",
+      "capturedAt": "2026-11-29T06:19:55.029+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3358,
+      "sha256": "6cf3552b247a4408",
+      "capturedAt": "2026-11-29T06:19:55.031+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1680,
+      "sha256": "bfe2b98f275c5ed4",
+      "capturedAt": "2026-11-29T06:19:55.034+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3358,
+      "sha256": "6cf3552b247a4408",
+      "capturedAt": "2026-11-29T06:19:55.035+00:00"
+    },
+    {
+      "file": "rest/live.stage-2-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3358,
+      "sha256": "6cf3552b247a4408",
+      "capturedAt": "2026-11-29T06:19:55.037+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12629,
+      "sha256": "721811f72451bea9",
+      "capturedAt": "2026-11-29T06:19:55.040+00:00"
+    },
+    {
+      "file": "rest/live.stage-3.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12633,
+      "sha256": "2a01422a94f8e9d8",
+      "capturedAt": "2026-11-29T06:19:55.043+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12629,
+      "sha256": "721811f72451bea9",
+      "capturedAt": "2026-11-29T06:19:55.045+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17390,
+      "sha256": "81ea13b8c6027da4",
+      "capturedAt": "2026-11-29T06:19:55.048+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16546,
+      "sha256": "efa87d44f53abce7",
+      "capturedAt": "2026-11-29T06:19:55.051+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2431,
+      "sha256": "fa0cf766960f0e76",
+      "capturedAt": "2026-11-29T06:19:55.054+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1754,
+      "sha256": "39bf9d46f6e2e87e",
+      "capturedAt": "2026-11-29T06:19:55.056+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6689,
+      "sha256": "3527e66c59be48d5",
+      "capturedAt": "2026-11-29T06:19:55.058+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "ed6bf7c5818d0984",
+      "capturedAt": "2026-11-29T06:19:55.059+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "943f0d237e32ae5d",
+      "capturedAt": "2026-11-29T06:19:55.061+00:00"
+    },
+    {
+      "file": "rest/live.stage-3-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3343,
+      "sha256": "6c29e0991254bae5",
+      "capturedAt": "2026-11-29T06:19:55.062+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8778,
+      "sha256": "f715efe1c64f8818",
+      "capturedAt": "2026-11-29T06:19:55.063+00:00"
+    },
+    {
+      "file": "rest/live.stage-4.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8782,
+      "sha256": "1578a3066ac2902f",
+      "capturedAt": "2026-11-29T06:19:55.065+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8778,
+      "sha256": "f715efe1c64f8818",
+      "capturedAt": "2026-11-29T06:19:55.066+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13540,
+      "sha256": "55bcba2dfa8957c9",
+      "capturedAt": "2026-11-29T06:19:55.068+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12698,
+      "sha256": "eb77180510f597f6",
+      "capturedAt": "2026-11-29T06:19:55.071+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2437,
+      "sha256": "c3049d4c33bb08e7",
+      "capturedAt": "2026-11-29T06:19:55.073+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1760,
+      "sha256": "75ca22d04e9d7fbf",
+      "capturedAt": "2026-11-29T06:19:55.075+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3354,
+      "sha256": "75d194d2edc2911e",
+      "capturedAt": "2026-11-29T06:19:55.076+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1678,
+      "sha256": "e75b9a6e003f755c",
+      "capturedAt": "2026-11-29T06:19:55.077+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3354,
+      "sha256": "75d194d2edc2911e",
+      "capturedAt": "2026-11-29T06:19:55.079+00:00"
+    },
+    {
+      "file": "rest/live.stage-4-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3354,
+      "sha256": "75d194d2edc2911e",
+      "capturedAt": "2026-11-29T06:19:55.081+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12628,
+      "sha256": "1abf75542d8d2a08",
+      "capturedAt": "2026-11-29T06:19:55.083+00:00"
+    },
+    {
+      "file": "rest/live.stage-5.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12632,
+      "sha256": "0b321e99240321ff",
+      "capturedAt": "2026-11-29T06:19:55.084+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12628,
+      "sha256": "1abf75542d8d2a08",
+      "capturedAt": "2026-11-29T06:19:55.086+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17376,
+      "sha256": "0ce1e0792eda81a8",
+      "capturedAt": "2026-11-29T06:19:55.089+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16540,
+      "sha256": "d547e982ca907afa",
+      "capturedAt": "2026-11-29T06:19:55.091+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2423,
+      "sha256": "bdb27d660bd146e0",
+      "capturedAt": "2026-11-29T06:19:55.093+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1752,
+      "sha256": "660cd75cbfcdf9a1",
+      "capturedAt": "2026-11-29T06:19:55.095+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6687,
+      "sha256": "ea3496019d191130",
+      "capturedAt": "2026-11-29T06:19:55.096+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5013,
+      "sha256": "4a160db636acc82a",
+      "capturedAt": "2026-11-29T06:19:55.098+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5013,
+      "sha256": "e98cdb5e004644fe",
+      "capturedAt": "2026-11-29T06:19:55.100+00:00"
+    },
+    {
+      "file": "rest/live.stage-5-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3339,
+      "sha256": "ea760c743e99d3a7",
+      "capturedAt": "2026-11-29T06:19:55.101+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8773,
+      "sha256": "cb0136b798243a2b",
+      "capturedAt": "2026-11-29T06:19:55.104+00:00"
+    },
+    {
+      "file": "rest/live.stage-6.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8777,
+      "sha256": "0d35cca64637d358",
+      "capturedAt": "2026-11-29T06:19:55.105+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8773,
+      "sha256": "cb0136b798243a2b",
+      "capturedAt": "2026-11-29T06:19:55.107+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13530,
+      "sha256": "37e49f8ecd7e9a39",
+      "capturedAt": "2026-11-29T06:19:55.109+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12690,
+      "sha256": "6a0348d3a09b0ddd",
+      "capturedAt": "2026-11-29T06:19:55.111+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2432,
+      "sha256": "32b5a7abe144075a",
+      "capturedAt": "2026-11-29T06:19:55.112+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1758,
+      "sha256": "344bffcf692de63e",
+      "capturedAt": "2026-11-29T06:19:55.113+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "6b4c28386f1750b4",
+      "capturedAt": "2026-11-29T06:19:55.114+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1677,
+      "sha256": "203575a01e8067e0",
+      "capturedAt": "2026-11-29T06:19:55.115+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "6b4c28386f1750b4",
+      "capturedAt": "2026-11-29T06:19:55.117+00:00"
+    },
+    {
+      "file": "rest/live.stage-6-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "6b4c28386f1750b4",
+      "capturedAt": "2026-11-29T06:19:55.119+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12625,
+      "sha256": "6a74d22214dd2bfd",
+      "capturedAt": "2026-11-29T06:19:55.121+00:00"
+    },
+    {
+      "file": "rest/live.stage-7.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12629,
+      "sha256": "d90e37e07b5f86cc",
+      "capturedAt": "2026-11-29T06:19:55.123+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12625,
+      "sha256": "6a74d22214dd2bfd",
+      "capturedAt": "2026-11-29T06:19:55.125+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17369,
+      "sha256": "8bd4c8f7c95025e9",
+      "capturedAt": "2026-11-29T06:19:55.126+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16535,
+      "sha256": "191f957b0fb998d0",
+      "capturedAt": "2026-11-29T06:19:55.129+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2419,
+      "sha256": "5f3f54cfdced2283",
+      "capturedAt": "2026-11-29T06:19:55.131+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1752,
+      "sha256": "24177fe2b1acbf18",
+      "capturedAt": "2026-11-29T06:19:55.132+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6686,
+      "sha256": "3905ef784d494e54",
+      "capturedAt": "2026-11-29T06:19:55.134+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5018,
+      "sha256": "8d33c6900a0e777c",
+      "capturedAt": "2026-11-29T06:19:55.135+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5018,
+      "sha256": "bcb9a6e54e002342",
+      "capturedAt": "2026-11-29T06:19:55.137+00:00"
+    },
+    {
+      "file": "rest/live.stage-7-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3339,
+      "sha256": "1195294de8f35f54",
+      "capturedAt": "2026-11-29T06:19:55.138+00:00"
+    },
+    {
+      "file": "rest/live.stage-8-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8775,
+      "sha256": "3bffcdb4b40f518c",
+      "capturedAt": "2026-11-29T06:19:55.140+00:00"
+    },
+    {
+      "file": "rest/live.stage-8.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8779,
+      "sha256": "9d6332f2bef05471",
+      "capturedAt": "2026-11-29T06:19:55.141+00:00"
+    },
+    {
+      "file": "rest/live.stage-8-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2432,
+      "sha256": "a56c3b8cda268632",
+      "capturedAt": "2026-11-29T06:19:55.143+00:00"
+    },
+    {
+      "file": "rest/live.stage-8-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "34e6ab1447100cae",
+      "capturedAt": "2026-11-29T06:19:55.144+00:00"
+    },
+    {
+      "file": "rest/live.stage-9-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12638,
+      "sha256": "1aa6979312530b4a",
+      "capturedAt": "2026-11-29T06:19:55.145+00:00"
+    },
+    {
+      "file": "rest/live.stage-9.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12642,
+      "sha256": "d560309bc968d355",
+      "capturedAt": "2026-11-29T06:19:55.147+00:00"
+    },
+    {
+      "file": "rest/live.stage-9-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2433,
+      "sha256": "50e00e7263371ee2",
+      "capturedAt": "2026-11-29T06:19:55.148+00:00"
+    },
+    {
+      "file": "rest/live.stage-9-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6697,
+      "sha256": "01ad9dd74c9e220c",
+      "capturedAt": "2026-11-29T06:19:55.150+00:00"
+    },
+    {
+      "file": "rest/live.stage-10-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8774,
+      "sha256": "bb7ed37f8c86f2b2",
+      "capturedAt": "2026-11-29T06:19:55.151+00:00"
+    },
+    {
+      "file": "rest/live.stage-10.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8778,
+      "sha256": "a60a2349b3b69bfd",
+      "capturedAt": "2026-11-29T06:19:55.153+00:00"
+    },
+    {
+      "file": "rest/live.stage-10-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2432,
+      "sha256": "dbeb9a492209f0d6",
+      "capturedAt": "2026-11-29T06:19:55.154+00:00"
+    },
+    {
+      "file": "rest/live.stage-10-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "136eab2d2415c8f7",
+      "capturedAt": "2026-11-29T06:19:55.155+00:00"
+    },
+    {
+      "file": "rest/live.stage-11-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12710,
+      "sha256": "bdc534d8efb6cf86",
+      "capturedAt": "2026-11-29T06:19:55.157+00:00"
+    },
+    {
+      "file": "rest/live.stage-11.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12714,
+      "sha256": "badff5e6b2504508",
+      "capturedAt": "2026-11-29T06:19:55.159+00:00"
+    },
+    {
+      "file": "rest/live.stage-11-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2415,
+      "sha256": "c610a101b5465ea9",
+      "capturedAt": "2026-11-29T06:19:55.161+00:00"
+    },
+    {
+      "file": "rest/live.stage-11-0.taskList.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6684,
+      "sha256": "76c0f2430bedbb7d",
+      "capturedAt": "2026-11-29T06:19:55.162+00:00"
+    },
+    {
+      "file": "rest/live.executors.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/executors",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1625,
+      "sha256": "5b35bffb643772a5",
+      "capturedAt": "2026-11-29T06:19:55.168+00:00"
+    },
+    {
+      "file": "rest/live.allexecutors.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/allexecutors",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1625,
+      "sha256": "7a3aa4b8b0906c38",
+      "capturedAt": "2026-11-29T06:19:55.169+00:00"
+    },
+    {
+      "file": "rest/live.storage.rdd.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/storage/rdd",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:19:55.171+00:00"
+    },
+    {
+      "file": "rest/live.logs.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/logs",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "bytes": 100,
+      "sha256": "2940476cbc6c960a",
+      "capturedAt": "2026-11-29T06:19:55.172+00:00"
+    },
+    {
+      "file": "rest/live.sql.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 172743,
+      "sha256": "d4426668f705fcdb",
+      "capturedAt": "2026-11-29T06:19:55.185+00:00"
+    },
+    {
+      "file": "rest/live.sql.details.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": "details=true&planDescription=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 172743,
+      "sha256": "d4426668f705fcdb",
+      "capturedAt": "2026-11-29T06:19:55.189+00:00"
+    },
+    {
+      "file": "rest/live.sql.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10605,
+      "sha256": "8992d74e9f676ddf",
+      "capturedAt": "2026-11-29T06:19:55.191+00:00"
+    },
+    {
+      "file": "rest/live.sql.page.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": "offset=1&length=2"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 27757,
+      "sha256": "201da6986309041f",
+      "capturedAt": "2026-11-29T06:19:55.192+00:00"
+    },
+    {
+      "file": "rest/live.sql-0.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 905,
+      "sha256": "21c5253acf2e36d7",
+      "capturedAt": "2026-11-29T06:19:55.195+00:00"
+    },
+    {
+      "file": "rest/live.sql-0.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/0",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 436,
+      "sha256": "ac45861d5c096f26",
+      "capturedAt": "2026-11-29T06:19:55.196+00:00"
+    },
+    {
+      "file": "rest/live.sql-1.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/1",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10429,
+      "sha256": "ee92d80bab41c0c1",
+      "capturedAt": "2026-11-29T06:19:55.197+00:00"
+    },
+    {
+      "file": "rest/live.sql-1.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/1",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "e1101f83b6fdc3c8",
+      "capturedAt": "2026-11-29T06:19:55.200+00:00"
+    },
+    {
+      "file": "rest/live.sql-2.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/2",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17322,
+      "sha256": "06ec8edd7fe91239",
+      "capturedAt": "2026-11-29T06:19:55.201+00:00"
+    },
+    {
+      "file": "rest/live.sql-2.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/2",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 846,
+      "sha256": "399b2fe43362d581",
+      "capturedAt": "2026-11-29T06:19:55.203+00:00"
+    },
+    {
+      "file": "rest/live.sql-3.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/3",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10431,
+      "sha256": "1dec76483e5cf3b6",
+      "capturedAt": "2026-11-29T06:19:55.205+00:00"
+    },
+    {
+      "file": "rest/live.sql-3.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/3",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "05f87831cfc55b1c",
+      "capturedAt": "2026-11-29T06:19:55.206+00:00"
+    },
+    {
+      "file": "rest/live.sql-4.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/4",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18256,
+      "sha256": "7dbbd4e14789b390",
+      "capturedAt": "2026-11-29T06:19:55.207+00:00"
+    },
+    {
+      "file": "rest/live.sql-4.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/4",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 846,
+      "sha256": "a6a4c306c2b0c01e",
+      "capturedAt": "2026-11-29T06:19:55.209+00:00"
+    },
+    {
+      "file": "rest/live.sql-5.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/5",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10482,
+      "sha256": "0116787f35ba646e",
+      "capturedAt": "2026-11-29T06:19:55.211+00:00"
+    },
+    {
+      "file": "rest/live.sql-5.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/5",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "45be43e7282799ad",
+      "capturedAt": "2026-11-29T06:19:55.212+00:00"
+    },
+    {
+      "file": "rest/live.sql-6.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/6",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18322,
+      "sha256": "034fc5f24b1a9fd3",
+      "capturedAt": "2026-11-29T06:19:55.214+00:00"
+    },
+    {
+      "file": "rest/live.sql-6.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/6",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 846,
+      "sha256": "f82a9dee5d231363",
+      "capturedAt": "2026-11-29T06:19:55.215+00:00"
+    },
+    {
+      "file": "rest/live.sql-7.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/7",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10506,
+      "sha256": "6eda02ad7c8a0451",
+      "capturedAt": "2026-11-29T06:19:55.218+00:00"
+    },
+    {
+      "file": "rest/live.sql-7.nodetails.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/7",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "3b85ca8245b08783",
+      "capturedAt": "2026-11-29T06:19:55.220+00:00"
+    },
+    {
+      "file": "rest/live.sql-8.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/8",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18346,
+      "sha256": "93ba53dd7f8246ba",
+      "capturedAt": "2026-11-29T06:19:55.221+00:00"
+    },
+    {
+      "file": "rest/live.sql-9.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/9",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10505,
+      "sha256": "6cf4a8eb30206d5c",
+      "capturedAt": "2026-11-29T06:19:55.223+00:00"
+    },
+    {
+      "file": "rest/live.sql-10.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/10",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18339,
+      "sha256": "9b8913dfff1f0ef6",
+      "capturedAt": "2026-11-29T06:19:55.224+00:00"
+    },
+    {
+      "file": "rest/live.sql-11.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/11",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10507,
+      "sha256": "e7aa5d904ee6f8c3",
+      "capturedAt": "2026-11-29T06:19:55.225+00:00"
+    },
+    {
+      "file": "rest/live.sql-12.json",
+      "kind": "rest",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/12",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18365,
+      "sha256": "f2370ffc5e3cb9c3",
+      "capturedAt": "2026-11-29T06:19:55.226+00:00"
+    },
+    {
+      "file": "html/live.jobs-list.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 23719,
+      "sha256": "35200b600a53faf4",
+      "capturedAt": "2026-11-29T06:19:55.261+00:00"
+    },
+    {
+      "file": "html/live.job-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29797,
+      "sha256": "dd7f4fe4e909d33c",
+      "capturedAt": "2026-11-29T06:19:55.275+00:00"
+    },
+    {
+      "file": "html/live.job-1.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=1"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24475,
+      "sha256": "935df59b79088418",
+      "capturedAt": "2026-11-29T06:19:55.282+00:00"
+    },
+    {
+      "file": "html/live.job-2.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=2"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24475,
+      "sha256": "94a7e654f5fa9c2a",
+      "capturedAt": "2026-11-29T06:19:55.288+00:00"
+    },
+    {
+      "file": "html/live.job-3.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=3"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24474,
+      "sha256": "c02bfc1ae835847a",
+      "capturedAt": "2026-11-29T06:19:55.292+00:00"
+    },
+    {
+      "file": "html/live.job-4.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=4"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24476,
+      "sha256": "476bf224736a9b83",
+      "capturedAt": "2026-11-29T06:19:55.294+00:00"
+    },
+    {
+      "file": "html/live.job-5.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=5"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24496,
+      "sha256": "0646d36a667e7315",
+      "capturedAt": "2026-11-29T06:19:55.299+00:00"
+    },
+    {
+      "file": "html/live.stages-list.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 42705,
+      "sha256": "7bf7024053ce9575",
+      "capturedAt": "2026-11-29T06:19:55.306+00:00"
+    },
+    {
+      "file": "html/live.stage-0-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=0&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 4628,
+      "sha256": "f58021a28b7667ca",
+      "capturedAt": "2026-11-29T06:19:55.309+00:00"
+    },
+    {
+      "file": "html/live.stage-1-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=1&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17879,
+      "sha256": "090aebfe7fa66be8",
+      "capturedAt": "2026-11-29T06:19:55.317+00:00"
+    },
+    {
+      "file": "html/live.stage-2-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=2&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 15059,
+      "sha256": "9d4debbe1405ecb9",
+      "capturedAt": "2026-11-29T06:19:55.320+00:00"
+    },
+    {
+      "file": "html/live.stage-3-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=3&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 18070,
+      "sha256": "96dfa0281eb29dd3",
+      "capturedAt": "2026-11-29T06:19:55.322+00:00"
+    },
+    {
+      "file": "html/live.stage-4-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=4&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 14989,
+      "sha256": "08b5165241bd9aaa",
+      "capturedAt": "2026-11-29T06:19:55.324+00:00"
+    },
+    {
+      "file": "html/live.stage-5-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=5&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17951,
+      "sha256": "40f071318eaca31d",
+      "capturedAt": "2026-11-29T06:19:55.327+00:00"
+    },
+    {
+      "file": "html/live.stage-6-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=6&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 15013,
+      "sha256": "2eae346fa23870e4",
+      "capturedAt": "2026-11-29T06:19:55.329+00:00"
+    },
+    {
+      "file": "html/live.stage-7-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=7&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17945,
+      "sha256": "c5aa4bba91f01748",
+      "capturedAt": "2026-11-29T06:19:55.331+00:00"
+    },
+    {
+      "file": "html/live.stage-8-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=8&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 15049,
+      "sha256": "2c45150186fa03d1",
+      "capturedAt": "2026-11-29T06:19:55.333+00:00"
+    },
+    {
+      "file": "html/live.stage-9-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=9&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17848,
+      "sha256": "ab9b29c508125815",
+      "capturedAt": "2026-11-29T06:19:55.335+00:00"
+    },
+    {
+      "file": "html/live.stage-10-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=10&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 14936,
+      "sha256": "28a242c32d11b9b0",
+      "capturedAt": "2026-11-29T06:19:55.337+00:00"
+    },
+    {
+      "file": "html/live.stage-11-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=11&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 18079,
+      "sha256": "ed3e959f17c27974",
+      "capturedAt": "2026-11-29T06:19:55.339+00:00"
+    },
+    {
+      "file": "html/live.storage.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/storage/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 4448,
+      "sha256": "ca724773f529efb8",
+      "capturedAt": "2026-11-29T06:19:55.340+00:00"
+    },
+    {
+      "file": "html/live.executors.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/executors/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5794,
+      "sha256": "ce3fec66a2c00ed6",
+      "capturedAt": "2026-11-29T06:19:55.342+00:00"
+    },
+    {
+      "file": "html/live.sql-list.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5538,
+      "sha256": "98c60105393d01ec",
+      "capturedAt": "2026-11-29T06:19:55.343+00:00"
+    },
+    {
+      "file": "html/live.sql-0.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 11129,
+      "sha256": "ff5de85440d55de8",
+      "capturedAt": "2026-11-29T06:19:55.348+00:00"
+    },
+    {
+      "file": "html/live.sql-1.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=1"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 25990,
+      "sha256": "7396761da79319d2",
+      "capturedAt": "2026-11-29T06:19:55.352+00:00"
+    },
+    {
+      "file": "html/live.sql-2.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=2"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 40757,
+      "sha256": "84aef2cd62a91255",
+      "capturedAt": "2026-11-29T06:19:55.359+00:00"
+    },
+    {
+      "file": "html/live.sql-3.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=3"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 25993,
+      "sha256": "78d8b8c41b7191aa",
+      "capturedAt": "2026-11-29T06:19:55.361+00:00"
+    },
+    {
+      "file": "html/live.sql-4.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=4"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41687,
+      "sha256": "5811d6f3c5de8ce2",
+      "capturedAt": "2026-11-29T06:19:55.365+00:00"
+    },
+    {
+      "file": "html/live.sql-5.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=5"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26064,
+      "sha256": "8fb92ef82e8f4080",
+      "capturedAt": "2026-11-29T06:19:55.368+00:00"
+    },
+    {
+      "file": "html/live.sql-6.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=6"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41768,
+      "sha256": "f41c501f7f13051d",
+      "capturedAt": "2026-11-29T06:19:55.371+00:00"
+    },
+    {
+      "file": "html/live.sql-7.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=7"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26100,
+      "sha256": "0b46eafbb668664d",
+      "capturedAt": "2026-11-29T06:19:55.373+00:00"
+    },
+    {
+      "file": "html/live.sql-8.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=8"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41804,
+      "sha256": "cb8ee25d6ef83edb",
+      "capturedAt": "2026-11-29T06:19:55.376+00:00"
+    },
+    {
+      "file": "html/live.sql-9.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=9"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26102,
+      "sha256": "018ece43679bc5ee",
+      "capturedAt": "2026-11-29T06:19:55.378+00:00"
+    },
+    {
+      "file": "html/live.sql-10.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=10"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41801,
+      "sha256": "0d32603ad58ec4cc",
+      "capturedAt": "2026-11-29T06:19:55.380+00:00"
+    },
+    {
+      "file": "html/live.sql-11.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=11"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26105,
+      "sha256": "b497a56e0e236a0e",
+      "capturedAt": "2026-11-29T06:19:55.382+00:00"
+    },
+    {
+      "file": "html/live.sql-12.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=12"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41826,
+      "sha256": "bca8d71b2bdc3f5d",
+      "capturedAt": "2026-11-29T06:19:55.384+00:00"
+    },
+    {
+      "file": "html/live.streamingquery.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/StreamingQuery/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 10231,
+      "sha256": "f97f3ed2f65c786d",
+      "capturedAt": "2026-11-29T06:19:55.388+00:00"
+    },
+    {
+      "file": "html/live.streamingquery-statistics.html",
+      "kind": "html",
+      "phase": "live",
+      "request": {
+        "method": "GET",
+        "path": "/StreamingQuery/statistics/",
+        "query": "id=c28058b2-3caa-458d-af22-9c4c4834964e"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 20467,
+      "sha256": "1c6959f5c7d14422",
+      "capturedAt": "2026-11-29T06:19:55.398+00:00"
+    },
+    {
+      "file": "html/final.streamingquery-statistics.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/StreamingQuery/statistics/",
+        "query": "id=c28058b2-3caa-458d-af22-9c4c4834964e"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 21940,
+      "sha256": "bef771d353f9f5bc",
+      "capturedAt": "2026-11-29T06:19:59.410+00:00"
+    },
+    {
+      "file": "html/final.streamingquery-after-stop.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/StreamingQuery/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 10511,
+      "sha256": "639a5ae65ce7b0f6",
+      "capturedAt": "2026-11-29T06:20:00.441+00:00"
+    },
+    {
+      "file": "rest/final.applications.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 465,
+      "sha256": "3b769f7114c8efc9",
+      "capturedAt": "2026-11-29T06:20:00.955+00:00"
+    },
+    {
+      "file": "rest/final.application.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 461,
+      "sha256": "cdb884f6b611f787",
+      "capturedAt": "2026-11-29T06:20:00.959+00:00"
+    },
+    {
+      "file": "rest/final.applications.running.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": "status=running"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 465,
+      "sha256": "e21a6a03943d7366",
+      "capturedAt": "2026-11-29T06:20:00.963+00:00"
+    },
+    {
+      "file": "rest/final.applications.completed.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": "status=completed"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:00.966+00:00"
+    },
+    {
+      "file": "rest/final.applications.limit1.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications",
+        "query": "limit=1"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 465,
+      "sha256": "aa88cfe20fc48d52",
+      "capturedAt": "2026-11-29T06:20:00.970+00:00"
+    },
+    {
+      "file": "rest/final.version.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/version",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 23,
+      "sha256": "79a7377975440360",
+      "capturedAt": "2026-11-29T06:20:00.974+00:00"
+    },
+    {
+      "file": "rest/final.jobs.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6939,
+      "sha256": "793954b8adc2da04",
+      "capturedAt": "2026-11-29T06:20:00.978+00:00"
+    },
+    {
+      "file": "rest/final.jobs.status-running.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": "status=running"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:00.981+00:00"
+    },
+    {
+      "file": "rest/final.jobs.status-succeeded.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": "status=succeeded"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6939,
+      "sha256": "793954b8adc2da04",
+      "capturedAt": "2026-11-29T06:20:00.983+00:00"
+    },
+    {
+      "file": "rest/final.jobs.status-failed.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs",
+        "query": "status=failed"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:00.985+00:00"
+    },
+    {
+      "file": "rest/final.job-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "1d8bcbb3ff236cde",
+      "capturedAt": "2026-11-29T06:20:00.988+00:00"
+    },
+    {
+      "file": "rest/final.job-1.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/1",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "935f3cf64ee4027b",
+      "capturedAt": "2026-11-29T06:20:00.990+00:00"
+    },
+    {
+      "file": "rest/final.job-2.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/2",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "5e8b7f86a02ef1b6",
+      "capturedAt": "2026-11-29T06:20:00.991+00:00"
+    },
+    {
+      "file": "rest/final.job-3.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/3",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "7df76b8a925f1760",
+      "capturedAt": "2026-11-29T06:20:00.993+00:00"
+    },
+    {
+      "file": "rest/final.job-4.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/4",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 864,
+      "sha256": "5937b5088408e712",
+      "capturedAt": "2026-11-29T06:20:00.994+00:00"
+    },
+    {
+      "file": "rest/final.job-5.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/5",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 867,
+      "sha256": "4f4fa1bf7ed21852",
+      "capturedAt": "2026-11-29T06:20:00.996+00:00"
+    },
+    {
+      "file": "rest/final.job-6.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/6",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 867,
+      "sha256": "470a72d7415198ff",
+      "capturedAt": "2026-11-29T06:20:00.997+00:00"
+    },
+    {
+      "file": "rest/final.job-7.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/jobs/7",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 867,
+      "sha256": "4831ca28b9126527",
+      "capturedAt": "2026-11-29T06:20:00.999+00:00"
+    },
+    {
+      "file": "rest/final.stages.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 55955,
+      "sha256": "0d75114db8fd1c1c",
+      "capturedAt": "2026-11-29T06:20:01.003+00:00"
+    },
+    {
+      "file": "rest/final.stages.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 165123,
+      "sha256": "b0448de8f4c4b245",
+      "capturedAt": "2026-11-29T06:20:01.009+00:00"
+    },
+    {
+      "file": "rest/final.stages.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 127529,
+      "sha256": "213070687681fa38",
+      "capturedAt": "2026-11-29T06:20:01.013+00:00"
+    },
+    {
+      "file": "rest/final.stages.status-failed.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=failed"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.014+00:00"
+    },
+    {
+      "file": "rest/final.stages.status-skipped.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=skipped"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2509,
+      "sha256": "2a4f9a851ad2a0e1",
+      "capturedAt": "2026-11-29T06:20:01.016+00:00"
+    },
+    {
+      "file": "rest/final.stages.status-pending.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=pending"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.018+00:00"
+    },
+    {
+      "file": "rest/final.stages.status-active.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=active"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.019+00:00"
+    },
+    {
+      "file": "rest/final.stages.status-complete.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "status=complete"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 53448,
+      "sha256": "ed3a9a32eb5ce2f2",
+      "capturedAt": "2026-11-29T06:20:01.020+00:00"
+    },
+    {
+      "file": "rest/final.stages.details.taskStatus-failed.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "details=true&taskStatus=FAILED"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.022+00:00"
+    },
+    {
+      "file": "rest/final.stages.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages",
+        "query": "withSummaries=true&quantiles=0.1,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 108510,
+      "sha256": "29fe89bc6d661772",
+      "capturedAt": "2026-11-29T06:20:01.025+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:20:01.027+00:00"
+    },
+    {
+      "file": "rest/final.stage-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2553,
+      "sha256": "e0ca267c2f7da2a0",
+      "capturedAt": "2026-11-29T06:20:01.028+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:20:01.030+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:20:01.032+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2549,
+      "sha256": "b6f05c5faab98933",
+      "capturedAt": "2026-11-29T06:20:01.033+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.taskSummary.txt",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskSummary",
+        "query": ""
+      },
+      "status": 404,
+      "contentType": "text/plain",
+      "bytes": 40,
+      "sha256": "39fbb3f5b2e773c3",
+      "capturedAt": "2026-11-29T06:20:01.034+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.taskSummary.quantiles.txt",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 404,
+      "contentType": "text/plain",
+      "bytes": 40,
+      "sha256": "39fbb3f5b2e773c3",
+      "capturedAt": "2026-11-29T06:20:01.036+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.037+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.038+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.039+00:00"
+    },
+    {
+      "file": "rest/final.stage-0-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/0/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.040+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12617,
+      "sha256": "68aff2ae2c57f3bd",
+      "capturedAt": "2026-11-29T06:20:01.042+00:00"
+    },
+    {
+      "file": "rest/final.stage-1.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12621,
+      "sha256": "14fc4afedcb0f443",
+      "capturedAt": "2026-11-29T06:20:01.043+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12617,
+      "sha256": "68aff2ae2c57f3bd",
+      "capturedAt": "2026-11-29T06:20:01.044+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17363,
+      "sha256": "b6641b6f7fda2076",
+      "capturedAt": "2026-11-29T06:20:01.046+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16525,
+      "sha256": "3bd4bee259800445",
+      "capturedAt": "2026-11-29T06:20:01.047+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2431,
+      "sha256": "a51916b5f0688439",
+      "capturedAt": "2026-11-29T06:20:01.048+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1754,
+      "sha256": "ff0508e999e89cbb",
+      "capturedAt": "2026-11-29T06:20:01.049+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6689,
+      "sha256": "69d3aed376f05675",
+      "capturedAt": "2026-11-29T06:20:01.050+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "92e9b6fc7ed1f840",
+      "capturedAt": "2026-11-29T06:20:01.052+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "cda292483a08f450",
+      "capturedAt": "2026-11-29T06:20:01.053+00:00"
+    },
+    {
+      "file": "rest/final.stage-1-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/1/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3348,
+      "sha256": "fff1566f25c6ae53",
+      "capturedAt": "2026-11-29T06:20:01.054+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8782,
+      "sha256": "6c12a01742fdb226",
+      "capturedAt": "2026-11-29T06:20:01.056+00:00"
+    },
+    {
+      "file": "rest/final.stage-2.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8786,
+      "sha256": "252904cd85672e89",
+      "capturedAt": "2026-11-29T06:20:01.057+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8782,
+      "sha256": "6c12a01742fdb226",
+      "capturedAt": "2026-11-29T06:20:01.059+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13569,
+      "sha256": "7fe4e348aed05139",
+      "capturedAt": "2026-11-29T06:20:01.060+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12717,
+      "sha256": "f19e645fde33f5f8",
+      "capturedAt": "2026-11-29T06:20:01.062+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2457,
+      "sha256": "119d53f7f1556eab",
+      "capturedAt": "2026-11-29T06:20:01.064+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1768,
+      "sha256": "c41d7a7ebc404105",
+      "capturedAt": "2026-11-29T06:20:01.067+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3358,
+      "sha256": "6cf3552b247a4408",
+      "capturedAt": "2026-11-29T06:20:01.068+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1680,
+      "sha256": "bfe2b98f275c5ed4",
+      "capturedAt": "2026-11-29T06:20:01.069+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3358,
+      "sha256": "6cf3552b247a4408",
+      "capturedAt": "2026-11-29T06:20:01.070+00:00"
+    },
+    {
+      "file": "rest/final.stage-2-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/2/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3358,
+      "sha256": "6cf3552b247a4408",
+      "capturedAt": "2026-11-29T06:20:01.071+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12629,
+      "sha256": "721811f72451bea9",
+      "capturedAt": "2026-11-29T06:20:01.072+00:00"
+    },
+    {
+      "file": "rest/final.stage-3.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12633,
+      "sha256": "2a01422a94f8e9d8",
+      "capturedAt": "2026-11-29T06:20:01.074+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12629,
+      "sha256": "721811f72451bea9",
+      "capturedAt": "2026-11-29T06:20:01.075+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17390,
+      "sha256": "81ea13b8c6027da4",
+      "capturedAt": "2026-11-29T06:20:01.076+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16546,
+      "sha256": "efa87d44f53abce7",
+      "capturedAt": "2026-11-29T06:20:01.078+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2431,
+      "sha256": "fa0cf766960f0e76",
+      "capturedAt": "2026-11-29T06:20:01.079+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1754,
+      "sha256": "39bf9d46f6e2e87e",
+      "capturedAt": "2026-11-29T06:20:01.080+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6689,
+      "sha256": "3527e66c59be48d5",
+      "capturedAt": "2026-11-29T06:20:01.081+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "ed6bf7c5818d0984",
+      "capturedAt": "2026-11-29T06:20:01.082+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5016,
+      "sha256": "943f0d237e32ae5d",
+      "capturedAt": "2026-11-29T06:20:01.083+00:00"
+    },
+    {
+      "file": "rest/final.stage-3-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/3/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3343,
+      "sha256": "6c29e0991254bae5",
+      "capturedAt": "2026-11-29T06:20:01.084+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8778,
+      "sha256": "f715efe1c64f8818",
+      "capturedAt": "2026-11-29T06:20:01.086+00:00"
+    },
+    {
+      "file": "rest/final.stage-4.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8782,
+      "sha256": "1578a3066ac2902f",
+      "capturedAt": "2026-11-29T06:20:01.087+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8778,
+      "sha256": "f715efe1c64f8818",
+      "capturedAt": "2026-11-29T06:20:01.088+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13540,
+      "sha256": "55bcba2dfa8957c9",
+      "capturedAt": "2026-11-29T06:20:01.089+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12698,
+      "sha256": "eb77180510f597f6",
+      "capturedAt": "2026-11-29T06:20:01.090+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2437,
+      "sha256": "c3049d4c33bb08e7",
+      "capturedAt": "2026-11-29T06:20:01.091+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1760,
+      "sha256": "75ca22d04e9d7fbf",
+      "capturedAt": "2026-11-29T06:20:01.092+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3354,
+      "sha256": "75d194d2edc2911e",
+      "capturedAt": "2026-11-29T06:20:01.093+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1678,
+      "sha256": "e75b9a6e003f755c",
+      "capturedAt": "2026-11-29T06:20:01.094+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3354,
+      "sha256": "75d194d2edc2911e",
+      "capturedAt": "2026-11-29T06:20:01.095+00:00"
+    },
+    {
+      "file": "rest/final.stage-4-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/4/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3354,
+      "sha256": "75d194d2edc2911e",
+      "capturedAt": "2026-11-29T06:20:01.096+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12628,
+      "sha256": "1abf75542d8d2a08",
+      "capturedAt": "2026-11-29T06:20:01.097+00:00"
+    },
+    {
+      "file": "rest/final.stage-5.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12632,
+      "sha256": "0b321e99240321ff",
+      "capturedAt": "2026-11-29T06:20:01.099+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12628,
+      "sha256": "1abf75542d8d2a08",
+      "capturedAt": "2026-11-29T06:20:01.100+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17376,
+      "sha256": "0ce1e0792eda81a8",
+      "capturedAt": "2026-11-29T06:20:01.102+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16540,
+      "sha256": "d547e982ca907afa",
+      "capturedAt": "2026-11-29T06:20:01.103+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2423,
+      "sha256": "bdb27d660bd146e0",
+      "capturedAt": "2026-11-29T06:20:01.104+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1752,
+      "sha256": "660cd75cbfcdf9a1",
+      "capturedAt": "2026-11-29T06:20:01.105+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6687,
+      "sha256": "ea3496019d191130",
+      "capturedAt": "2026-11-29T06:20:01.106+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5013,
+      "sha256": "4a160db636acc82a",
+      "capturedAt": "2026-11-29T06:20:01.107+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5013,
+      "sha256": "e98cdb5e004644fe",
+      "capturedAt": "2026-11-29T06:20:01.108+00:00"
+    },
+    {
+      "file": "rest/final.stage-5-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/5/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3339,
+      "sha256": "ea760c743e99d3a7",
+      "capturedAt": "2026-11-29T06:20:01.109+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8773,
+      "sha256": "cb0136b798243a2b",
+      "capturedAt": "2026-11-29T06:20:01.110+00:00"
+    },
+    {
+      "file": "rest/final.stage-6.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8777,
+      "sha256": "0d35cca64637d358",
+      "capturedAt": "2026-11-29T06:20:01.111+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8773,
+      "sha256": "cb0136b798243a2b",
+      "capturedAt": "2026-11-29T06:20:01.112+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13530,
+      "sha256": "37e49f8ecd7e9a39",
+      "capturedAt": "2026-11-29T06:20:01.115+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12690,
+      "sha256": "6a0348d3a09b0ddd",
+      "capturedAt": "2026-11-29T06:20:01.118+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2432,
+      "sha256": "32b5a7abe144075a",
+      "capturedAt": "2026-11-29T06:20:01.119+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1758,
+      "sha256": "344bffcf692de63e",
+      "capturedAt": "2026-11-29T06:20:01.120+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "6b4c28386f1750b4",
+      "capturedAt": "2026-11-29T06:20:01.121+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1677,
+      "sha256": "203575a01e8067e0",
+      "capturedAt": "2026-11-29T06:20:01.122+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "6b4c28386f1750b4",
+      "capturedAt": "2026-11-29T06:20:01.123+00:00"
+    },
+    {
+      "file": "rest/final.stage-6-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/6/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "6b4c28386f1750b4",
+      "capturedAt": "2026-11-29T06:20:01.124+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12625,
+      "sha256": "6a74d22214dd2bfd",
+      "capturedAt": "2026-11-29T06:20:01.125+00:00"
+    },
+    {
+      "file": "rest/final.stage-7.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12629,
+      "sha256": "d90e37e07b5f86cc",
+      "capturedAt": "2026-11-29T06:20:01.126+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": "details=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12625,
+      "sha256": "6a74d22214dd2bfd",
+      "capturedAt": "2026-11-29T06:20:01.130+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.withSummaries.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": "withSummaries=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17369,
+      "sha256": "8bd4c8f7c95025e9",
+      "capturedAt": "2026-11-29T06:20:01.131+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.details.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0",
+        "query": "details=true&withSummaries=true&quantiles=0.1,0.5,0.9"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 16535,
+      "sha256": "191f957b0fb998d0",
+      "capturedAt": "2026-11-29T06:20:01.132+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2419,
+      "sha256": "5f3f54cfdced2283",
+      "capturedAt": "2026-11-29T06:20:01.133+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.taskSummary.quantiles.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskSummary",
+        "query": "quantiles=0.05,0.95"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1752,
+      "sha256": "24177fe2b1acbf18",
+      "capturedAt": "2026-11-29T06:20:01.134+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6686,
+      "sha256": "3905ef784d494e54",
+      "capturedAt": "2026-11-29T06:20:01.135+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.taskList.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": "offset=1&length=3&sortBy=-runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5018,
+      "sha256": "8d33c6900a0e777c",
+      "capturedAt": "2026-11-29T06:20:01.136+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.taskList.sortBy-runtime.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": "length=3&sortBy=runtime"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 5018,
+      "sha256": "bcb9a6e54e002342",
+      "capturedAt": "2026-11-29T06:20:01.137+00:00"
+    },
+    {
+      "file": "rest/final.stage-7-0.taskList.status-success.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/7/0/taskList",
+        "query": "length=2&status=SUCCESS"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3339,
+      "sha256": "1195294de8f35f54",
+      "capturedAt": "2026-11-29T06:20:01.138+00:00"
+    },
+    {
+      "file": "rest/final.stage-8-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8775,
+      "sha256": "3bffcdb4b40f518c",
+      "capturedAt": "2026-11-29T06:20:01.139+00:00"
+    },
+    {
+      "file": "rest/final.stage-8.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8779,
+      "sha256": "9d6332f2bef05471",
+      "capturedAt": "2026-11-29T06:20:01.140+00:00"
+    },
+    {
+      "file": "rest/final.stage-8-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2432,
+      "sha256": "a56c3b8cda268632",
+      "capturedAt": "2026-11-29T06:20:01.142+00:00"
+    },
+    {
+      "file": "rest/final.stage-8-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/8/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "34e6ab1447100cae",
+      "capturedAt": "2026-11-29T06:20:01.143+00:00"
+    },
+    {
+      "file": "rest/final.stage-9-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12638,
+      "sha256": "1aa6979312530b4a",
+      "capturedAt": "2026-11-29T06:20:01.146+00:00"
+    },
+    {
+      "file": "rest/final.stage-9.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12642,
+      "sha256": "d560309bc968d355",
+      "capturedAt": "2026-11-29T06:20:01.147+00:00"
+    },
+    {
+      "file": "rest/final.stage-9-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2433,
+      "sha256": "50e00e7263371ee2",
+      "capturedAt": "2026-11-29T06:20:01.148+00:00"
+    },
+    {
+      "file": "rest/final.stage-9-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/9/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6697,
+      "sha256": "01ad9dd74c9e220c",
+      "capturedAt": "2026-11-29T06:20:01.149+00:00"
+    },
+    {
+      "file": "rest/final.stage-10-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8774,
+      "sha256": "bb7ed37f8c86f2b2",
+      "capturedAt": "2026-11-29T06:20:01.150+00:00"
+    },
+    {
+      "file": "rest/final.stage-10.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8778,
+      "sha256": "a60a2349b3b69bfd",
+      "capturedAt": "2026-11-29T06:20:01.151+00:00"
+    },
+    {
+      "file": "rest/final.stage-10-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2432,
+      "sha256": "dbeb9a492209f0d6",
+      "capturedAt": "2026-11-29T06:20:01.154+00:00"
+    },
+    {
+      "file": "rest/final.stage-10-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/10/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3352,
+      "sha256": "136eab2d2415c8f7",
+      "capturedAt": "2026-11-29T06:20:01.155+00:00"
+    },
+    {
+      "file": "rest/final.stage-11-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12710,
+      "sha256": "bdc534d8efb6cf86",
+      "capturedAt": "2026-11-29T06:20:01.156+00:00"
+    },
+    {
+      "file": "rest/final.stage-11.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12714,
+      "sha256": "badff5e6b2504508",
+      "capturedAt": "2026-11-29T06:20:01.157+00:00"
+    },
+    {
+      "file": "rest/final.stage-11-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2415,
+      "sha256": "c610a101b5465ea9",
+      "capturedAt": "2026-11-29T06:20:01.158+00:00"
+    },
+    {
+      "file": "rest/final.stage-11-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/11/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6684,
+      "sha256": "76c0f2430bedbb7d",
+      "capturedAt": "2026-11-29T06:20:01.160+00:00"
+    },
+    {
+      "file": "rest/final.stage-12-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/12/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8775,
+      "sha256": "b038d03cb1d390e2",
+      "capturedAt": "2026-11-29T06:20:01.161+00:00"
+    },
+    {
+      "file": "rest/final.stage-12.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/12",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8779,
+      "sha256": "e081d2f3dc8cea62",
+      "capturedAt": "2026-11-29T06:20:01.164+00:00"
+    },
+    {
+      "file": "rest/final.stage-12-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/12/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2430,
+      "sha256": "51f314e7e9f59269",
+      "capturedAt": "2026-11-29T06:20:01.165+00:00"
+    },
+    {
+      "file": "rest/final.stage-12-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/12/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3351,
+      "sha256": "befbf8f00cad59cc",
+      "capturedAt": "2026-11-29T06:20:01.166+00:00"
+    },
+    {
+      "file": "rest/final.stage-13-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/13/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12637,
+      "sha256": "0f8f1a9d23dbcbdc",
+      "capturedAt": "2026-11-29T06:20:01.167+00:00"
+    },
+    {
+      "file": "rest/final.stage-13.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/13",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12641,
+      "sha256": "0900184f537ef269",
+      "capturedAt": "2026-11-29T06:20:01.168+00:00"
+    },
+    {
+      "file": "rest/final.stage-13-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/13/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2427,
+      "sha256": "f99bf6f2b5bf4a60",
+      "capturedAt": "2026-11-29T06:20:01.169+00:00"
+    },
+    {
+      "file": "rest/final.stage-13-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/13/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6694,
+      "sha256": "d97b978a72a2b69c",
+      "capturedAt": "2026-11-29T06:20:01.170+00:00"
+    },
+    {
+      "file": "rest/final.stage-14-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/14/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8773,
+      "sha256": "700d41e64410f5e5",
+      "capturedAt": "2026-11-29T06:20:01.171+00:00"
+    },
+    {
+      "file": "rest/final.stage-14.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/14",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 8777,
+      "sha256": "347386b5a187b6c7",
+      "capturedAt": "2026-11-29T06:20:01.172+00:00"
+    },
+    {
+      "file": "rest/final.stage-14-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/14/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2430,
+      "sha256": "f2af3d8dc0f35084",
+      "capturedAt": "2026-11-29T06:20:01.175+00:00"
+    },
+    {
+      "file": "rest/final.stage-14-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/14/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3351,
+      "sha256": "e6cb16da08b93974",
+      "capturedAt": "2026-11-29T06:20:01.176+00:00"
+    },
+    {
+      "file": "rest/final.stage-15-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/15/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12626,
+      "sha256": "a7110869e42ab69f",
+      "capturedAt": "2026-11-29T06:20:01.179+00:00"
+    },
+    {
+      "file": "rest/final.stage-15.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/15",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 12630,
+      "sha256": "0cf5cdc2d1020b0a",
+      "capturedAt": "2026-11-29T06:20:01.180+00:00"
+    },
+    {
+      "file": "rest/final.stage-15-0.taskSummary.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/15/0/taskSummary",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 2420,
+      "sha256": "861e854d7a102cab",
+      "capturedAt": "2026-11-29T06:20:01.181+00:00"
+    },
+    {
+      "file": "rest/final.stage-15-0.taskList.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/stages/15/0/taskList",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 6688,
+      "sha256": "7c6f19e55b8685f9",
+      "capturedAt": "2026-11-29T06:20:01.182+00:00"
+    },
+    {
+      "file": "rest/final.executors.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/executors",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1625,
+      "sha256": "ec773fefef10d006",
+      "capturedAt": "2026-11-29T06:20:01.183+00:00"
+    },
+    {
+      "file": "rest/final.allexecutors.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/allexecutors",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 1625,
+      "sha256": "26061c5d0a79d738",
+      "capturedAt": "2026-11-29T06:20:01.184+00:00"
+    },
+    {
+      "file": "rest/final.storage.rdd.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/storage/rdd",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 3,
+      "sha256": "5984eac0c5c6d947",
+      "capturedAt": "2026-11-29T06:20:01.185+00:00"
+    },
+    {
+      "file": "rest/final.environment.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/environment",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 119524,
+      "sha256": "f01707fb53af17bc",
+      "capturedAt": "2026-11-29T06:20:01.192+00:00"
+    },
+    {
+      "file": "rest/final.logs.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/logs",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "bytes": 100,
+      "sha256": "2940476cbc6c960a",
+      "capturedAt": "2026-11-29T06:20:01.193+00:00"
+    },
+    {
+      "file": "rest/final.sql.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 230498,
+      "sha256": "d89d1e8252c864cd",
+      "capturedAt": "2026-11-29T06:20:01.196+00:00"
+    },
+    {
+      "file": "rest/final.sql.details.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": "details=true&planDescription=true"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 230498,
+      "sha256": "d89d1e8252c864cd",
+      "capturedAt": "2026-11-29T06:20:01.198+00:00"
+    },
+    {
+      "file": "rest/final.sql.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 13997,
+      "sha256": "aae80f4a0844ca57",
+      "capturedAt": "2026-11-29T06:20:01.199+00:00"
+    },
+    {
+      "file": "rest/final.sql.page.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql",
+        "query": "offset=1&length=2"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 27757,
+      "sha256": "201da6986309041f",
+      "capturedAt": "2026-11-29T06:20:01.200+00:00"
+    },
+    {
+      "file": "rest/final.sql-0.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/0",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 905,
+      "sha256": "21c5253acf2e36d7",
+      "capturedAt": "2026-11-29T06:20:01.203+00:00"
+    },
+    {
+      "file": "rest/final.sql-0.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/0",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 436,
+      "sha256": "ac45861d5c096f26",
+      "capturedAt": "2026-11-29T06:20:01.204+00:00"
+    },
+    {
+      "file": "rest/final.sql-1.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/1",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10429,
+      "sha256": "ee92d80bab41c0c1",
+      "capturedAt": "2026-11-29T06:20:01.205+00:00"
+    },
+    {
+      "file": "rest/final.sql-1.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/1",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "e1101f83b6fdc3c8",
+      "capturedAt": "2026-11-29T06:20:01.206+00:00"
+    },
+    {
+      "file": "rest/final.sql-2.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/2",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 17322,
+      "sha256": "06ec8edd7fe91239",
+      "capturedAt": "2026-11-29T06:20:01.207+00:00"
+    },
+    {
+      "file": "rest/final.sql-2.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/2",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 846,
+      "sha256": "399b2fe43362d581",
+      "capturedAt": "2026-11-29T06:20:01.208+00:00"
+    },
+    {
+      "file": "rest/final.sql-3.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/3",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10431,
+      "sha256": "1dec76483e5cf3b6",
+      "capturedAt": "2026-11-29T06:20:01.209+00:00"
+    },
+    {
+      "file": "rest/final.sql-3.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/3",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "05f87831cfc55b1c",
+      "capturedAt": "2026-11-29T06:20:01.211+00:00"
+    },
+    {
+      "file": "rest/final.sql-4.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/4",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18256,
+      "sha256": "7dbbd4e14789b390",
+      "capturedAt": "2026-11-29T06:20:01.212+00:00"
+    },
+    {
+      "file": "rest/final.sql-4.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/4",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 846,
+      "sha256": "a6a4c306c2b0c01e",
+      "capturedAt": "2026-11-29T06:20:01.213+00:00"
+    },
+    {
+      "file": "rest/final.sql-5.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/5",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10482,
+      "sha256": "0116787f35ba646e",
+      "capturedAt": "2026-11-29T06:20:01.213+00:00"
+    },
+    {
+      "file": "rest/final.sql-5.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/5",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "45be43e7282799ad",
+      "capturedAt": "2026-11-29T06:20:01.214+00:00"
+    },
+    {
+      "file": "rest/final.sql-6.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/6",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18322,
+      "sha256": "034fc5f24b1a9fd3",
+      "capturedAt": "2026-11-29T06:20:01.215+00:00"
+    },
+    {
+      "file": "rest/final.sql-6.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/6",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 846,
+      "sha256": "f82a9dee5d231363",
+      "capturedAt": "2026-11-29T06:20:01.216+00:00"
+    },
+    {
+      "file": "rest/final.sql-7.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/7",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10506,
+      "sha256": "6eda02ad7c8a0451",
+      "capturedAt": "2026-11-29T06:20:01.216+00:00"
+    },
+    {
+      "file": "rest/final.sql-7.nodetails.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/7",
+        "query": "details=false&planDescription=false"
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 844,
+      "sha256": "3b85ca8245b08783",
+      "capturedAt": "2026-11-29T06:20:01.217+00:00"
+    },
+    {
+      "file": "rest/final.sql-9.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/9",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10505,
+      "sha256": "6cf4a8eb30206d5c",
+      "capturedAt": "2026-11-29T06:20:01.218+00:00"
+    },
+    {
+      "file": "rest/final.sql-10.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/10",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18339,
+      "sha256": "9b8913dfff1f0ef6",
+      "capturedAt": "2026-11-29T06:20:01.219+00:00"
+    },
+    {
+      "file": "rest/final.sql-11.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/11",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10507,
+      "sha256": "e7aa5d904ee6f8c3",
+      "capturedAt": "2026-11-29T06:20:01.219+00:00"
+    },
+    {
+      "file": "rest/final.sql-12.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/12",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18365,
+      "sha256": "f2370ffc5e3cb9c3",
+      "capturedAt": "2026-11-29T06:20:01.220+00:00"
+    },
+    {
+      "file": "rest/final.sql-13.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/13",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10507,
+      "sha256": "e29bbae5a709b103",
+      "capturedAt": "2026-11-29T06:20:01.221+00:00"
+    },
+    {
+      "file": "rest/final.sql-14.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/14",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18366,
+      "sha256": "724999592e526580",
+      "capturedAt": "2026-11-29T06:20:01.222+00:00"
+    },
+    {
+      "file": "rest/final.sql-15.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/15",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 10507,
+      "sha256": "70022850295afd57",
+      "capturedAt": "2026-11-29T06:20:01.222+00:00"
+    },
+    {
+      "file": "rest/final.sql-16.json",
+      "kind": "rest",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/applications/local-1795933182789/sql/16",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "application/json",
+      "bytes": 18367,
+      "sha256": "dcdc9ed92e2d9e7a",
+      "capturedAt": "2026-11-29T06:20:01.223+00:00"
+    },
+    {
+      "file": "html/final.jobs-list.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 27467,
+      "sha256": "041b4294e69119eb",
+      "capturedAt": "2026-11-29T06:20:01.229+00:00"
+    },
+    {
+      "file": "html/final.job-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 29797,
+      "sha256": "a7e651360efb9641",
+      "capturedAt": "2026-11-29T06:20:01.232+00:00"
+    },
+    {
+      "file": "html/final.job-1.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=1"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24475,
+      "sha256": "eddcb1819829b3db",
+      "capturedAt": "2026-11-29T06:20:01.234+00:00"
+    },
+    {
+      "file": "html/final.job-2.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=2"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24475,
+      "sha256": "1b2be614080cddca",
+      "capturedAt": "2026-11-29T06:20:01.237+00:00"
+    },
+    {
+      "file": "html/final.job-3.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=3"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24474,
+      "sha256": "c3139348794c9937",
+      "capturedAt": "2026-11-29T06:20:01.239+00:00"
+    },
+    {
+      "file": "html/final.job-4.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=4"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24476,
+      "sha256": "908da9ac480a5d99",
+      "capturedAt": "2026-11-29T06:20:01.242+00:00"
+    },
+    {
+      "file": "html/final.job-5.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=5"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24496,
+      "sha256": "0f06e54dcaa61c9c",
+      "capturedAt": "2026-11-29T06:20:01.244+00:00"
+    },
+    {
+      "file": "html/final.job-6.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=6"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24496,
+      "sha256": "41fbe0f70636092d",
+      "capturedAt": "2026-11-29T06:20:01.246+00:00"
+    },
+    {
+      "file": "html/final.job-7.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job/",
+        "query": "id=7"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 24496,
+      "sha256": "d7d7fd6e4b3bb185",
+      "capturedAt": "2026-11-29T06:20:01.247+00:00"
+    },
+    {
+      "file": "html/final.stages-list.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 51507,
+      "sha256": "723ba9cdf81acb00",
+      "capturedAt": "2026-11-29T06:20:01.253+00:00"
+    },
+    {
+      "file": "html/final.stage-0-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=0&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 4628,
+      "sha256": "ad37866db45bcf2a",
+      "capturedAt": "2026-11-29T06:20:01.254+00:00"
+    },
+    {
+      "file": "html/final.stage-1-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=1&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17879,
+      "sha256": "9ce67b99bdaae09e",
+      "capturedAt": "2026-11-29T06:20:01.255+00:00"
+    },
+    {
+      "file": "html/final.stage-2-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=2&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 15059,
+      "sha256": "a66c87e82fb7b614",
+      "capturedAt": "2026-11-29T06:20:01.256+00:00"
+    },
+    {
+      "file": "html/final.stage-3-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=3&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 18070,
+      "sha256": "dd25c9936fd132be",
+      "capturedAt": "2026-11-29T06:20:01.258+00:00"
+    },
+    {
+      "file": "html/final.stage-4-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=4&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 14989,
+      "sha256": "617c7543e9247d3c",
+      "capturedAt": "2026-11-29T06:20:01.260+00:00"
+    },
+    {
+      "file": "html/final.stage-5-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=5&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17951,
+      "sha256": "10495cd6a17abf9d",
+      "capturedAt": "2026-11-29T06:20:01.263+00:00"
+    },
+    {
+      "file": "html/final.stage-6-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=6&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 15013,
+      "sha256": "2f89949e3269189e",
+      "capturedAt": "2026-11-29T06:20:01.264+00:00"
+    },
+    {
+      "file": "html/final.stage-7-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=7&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17945,
+      "sha256": "304b482ac8bff00e",
+      "capturedAt": "2026-11-29T06:20:01.265+00:00"
+    },
+    {
+      "file": "html/final.stage-8-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=8&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 15049,
+      "sha256": "9835c5b2200e6198",
+      "capturedAt": "2026-11-29T06:20:01.266+00:00"
+    },
+    {
+      "file": "html/final.stage-9-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=9&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17848,
+      "sha256": "cae4b36ae4c6a749",
+      "capturedAt": "2026-11-29T06:20:01.268+00:00"
+    },
+    {
+      "file": "html/final.stage-10-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=10&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 14936,
+      "sha256": "4d8c1235fa786553",
+      "capturedAt": "2026-11-29T06:20:01.269+00:00"
+    },
+    {
+      "file": "html/final.stage-11-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=11&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 18079,
+      "sha256": "88a4577a33feb3d4",
+      "capturedAt": "2026-11-29T06:20:01.271+00:00"
+    },
+    {
+      "file": "html/final.stage-12-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=12&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 14856,
+      "sha256": "f0d74c4f9e282e1c",
+      "capturedAt": "2026-11-29T06:20:01.272+00:00"
+    },
+    {
+      "file": "html/final.stage-13-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=13&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 18069,
+      "sha256": "1a731635ddd786fb",
+      "capturedAt": "2026-11-29T06:20:01.275+00:00"
+    },
+    {
+      "file": "html/final.stage-14-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=14&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 14922,
+      "sha256": "26a1514ac1e1977d",
+      "capturedAt": "2026-11-29T06:20:01.276+00:00"
+    },
+    {
+      "file": "html/final.stage-15-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/stages/stage/",
+        "query": "id=15&attempt=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 17990,
+      "sha256": "2be449ac9f650d75",
+      "capturedAt": "2026-11-29T06:20:01.278+00:00"
+    },
+    {
+      "file": "html/final.storage.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/storage/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 4448,
+      "sha256": "545ee37eb9ac7815",
+      "capturedAt": "2026-11-29T06:20:01.278+00:00"
+    },
+    {
+      "file": "html/final.environment.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/environment/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 77144,
+      "sha256": "4519e9e02eab4c4b",
+      "capturedAt": "2026-11-29T06:20:01.281+00:00"
+    },
+    {
+      "file": "html/final.executors.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/executors/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5794,
+      "sha256": "e5713973a73515fb",
+      "capturedAt": "2026-11-29T06:20:01.282+00:00"
+    },
+    {
+      "file": "html/final.sql-list.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 5538,
+      "sha256": "4d7936d3dca58255",
+      "capturedAt": "2026-11-29T06:20:01.283+00:00"
+    },
+    {
+      "file": "html/final.sql-0.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=0"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 11129,
+      "sha256": "f776e4757f215559",
+      "capturedAt": "2026-11-29T06:20:01.284+00:00"
+    },
+    {
+      "file": "html/final.sql-1.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=1"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 25990,
+      "sha256": "133a89d288ac5e70",
+      "capturedAt": "2026-11-29T06:20:01.286+00:00"
+    },
+    {
+      "file": "html/final.sql-2.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=2"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 40757,
+      "sha256": "81f9f1d21ab467b1",
+      "capturedAt": "2026-11-29T06:20:01.289+00:00"
+    },
+    {
+      "file": "html/final.sql-3.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=3"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 25993,
+      "sha256": "64c60c9aebea84c4",
+      "capturedAt": "2026-11-29T06:20:01.290+00:00"
+    },
+    {
+      "file": "html/final.sql-4.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=4"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41687,
+      "sha256": "d41db58f7b9fc547",
+      "capturedAt": "2026-11-29T06:20:01.292+00:00"
+    },
+    {
+      "file": "html/final.sql-5.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=5"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26064,
+      "sha256": "742b615285c1e565",
+      "capturedAt": "2026-11-29T06:20:01.294+00:00"
+    },
+    {
+      "file": "html/final.sql-6.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=6"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41768,
+      "sha256": "3df042dbbab482d6",
+      "capturedAt": "2026-11-29T06:20:01.295+00:00"
+    },
+    {
+      "file": "html/final.sql-7.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=7"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26100,
+      "sha256": "ffc7c0dd6ef3064e",
+      "capturedAt": "2026-11-29T06:20:01.296+00:00"
+    },
+    {
+      "file": "html/final.sql-9.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=9"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26102,
+      "sha256": "9be1288e0e24acbd",
+      "capturedAt": "2026-11-29T06:20:01.298+00:00"
+    },
+    {
+      "file": "html/final.sql-10.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=10"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41801,
+      "sha256": "d586dd010b050127",
+      "capturedAt": "2026-11-29T06:20:01.301+00:00"
+    },
+    {
+      "file": "html/final.sql-11.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=11"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26105,
+      "sha256": "90becacc4eef9f76",
+      "capturedAt": "2026-11-29T06:20:01.302+00:00"
+    },
+    {
+      "file": "html/final.sql-12.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=12"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41826,
+      "sha256": "f1fed39af8ae0165",
+      "capturedAt": "2026-11-29T06:20:01.306+00:00"
+    },
+    {
+      "file": "html/final.sql-13.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=13"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26105,
+      "sha256": "c8ac92989c19ec01",
+      "capturedAt": "2026-11-29T06:20:01.307+00:00"
+    },
+    {
+      "file": "html/final.sql-14.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=14"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41829,
+      "sha256": "7ca026675b84ec79",
+      "capturedAt": "2026-11-29T06:20:01.312+00:00"
+    },
+    {
+      "file": "html/final.sql-15.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=15"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 26105,
+      "sha256": "08c8d74f9fc75a36",
+      "capturedAt": "2026-11-29T06:20:01.314+00:00"
+    },
+    {
+      "file": "html/final.sql-16.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/SQL/execution/",
+        "query": "id=16"
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 41828,
+      "sha256": "2965726fd5d9b1df",
+      "capturedAt": "2026-11-29T06:20:01.315+00:00"
+    },
+    {
+      "file": "html/final.streamingquery.html",
+      "kind": "html",
+      "phase": "final",
+      "request": {
+        "method": "GET",
+        "path": "/StreamingQuery/",
+        "query": ""
+      },
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "bytes": 10511,
+      "sha256": "0b33713cdf8fee8a",
+      "capturedAt": "2026-11-29T06:20:01.317+00:00"
+    }
+  ],
+  "finishedAt": "2026-11-29T06:20:01.317+00:00"
+}

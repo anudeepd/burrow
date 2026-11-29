@@ -26,6 +26,7 @@ mod common;
 
 use std::time::{Duration, Instant};
 
+use base64::Engine as _;
 use common::Harness;
 use serde_json::Value;
 
@@ -440,5 +441,113 @@ async fn live_spark_source_passthrough_and_dag() {
         assert_eq!(sdag.status, 200, "{}", sdag.text());
         assert_eq!(sdag.json()["kind"], "stage");
         assert_eq!(sdag.json()["stages"].as_array().unwrap().len(), 1);
+    }
+}
+
+/// Spark 4.3 adds Connect resources under the application. A plain 4.3 Spark app returns `[]`; a
+/// Connect-mode app (see `cluster/workloads/connect_demo.py`) gives us real sessions, operations and an
+/// operation detail document to proxy and validate end to end.
+#[tokio::test]
+async fn live_spark_connect_resources() {
+    let Some(live) = live() else { return };
+
+    let mut input = burrow_core::hadoop_conf::DiscoverInput {
+        hadoop_conf_dir: live.hadoop_conf.as_ref().map(Into::into),
+        spark_conf_dir: live.spark_conf.as_ref().map(Into::into),
+        ..Default::default()
+    };
+    input.yarn_conf_dir = None;
+    input.spark_home = None;
+    input.fallback_dirs.clear();
+    input.spark_fallback_dirs.clear();
+    let discovery = burrow_core::hadoop_conf::discover(&input);
+    let mut cfg = burrow_core::config::resolve(vec![], discovery).expect("resolve");
+    cfg.cache.ttl_scale = 1.0;
+    cfg.no_open = true;
+    let h = Harness::start(cfg).await;
+
+    let (_, apps_body) = direct_bytes(&format!(
+        "{}/ws/v1/cluster/apps?states=RUNNING,FINISHED,FAILED,KILLED",
+        live.rm
+    ))
+    .await;
+    let apps: Value = serde_json::from_slice(&apps_body).expect("RM apps");
+    let list = apps["apps"]["app"].as_array().cloned().unwrap_or_default();
+
+    let mut verified = 0usize;
+    for app in list {
+        if !app["applicationType"]
+            .as_str()
+            .unwrap_or("")
+            .to_uppercase()
+            .contains("SPARK")
+        {
+            continue;
+        }
+        let Some(app_id) = app["id"].as_str() else {
+            continue;
+        };
+        let sessions = h
+            .get(&format!("/api/spark/{app_id}/connect/sessions"))
+            .await;
+        if sessions.status != 200 {
+            continue;
+        }
+        let sessions = sessions.json();
+        let Some(session) = sessions.as_array().and_then(|rows| rows.first()) else {
+            continue;
+        };
+        let session_id = session["sessionId"].as_str().expect("sessionId");
+        let user_id = session["userId"].as_str().expect("userId");
+        let encoded_user = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(user_id);
+
+        let session = h
+            .get(&format!(
+                "/api/spark/{app_id}/connect/sessions/{session_id}?userId={encoded_user}"
+            ))
+            .await;
+        assert_eq!(session.status, 200, "{}", session.text());
+        assert_eq!(session.json()["sessionId"], session_id);
+
+        let operations = h
+            .get(&format!("/api/spark/{app_id}/connect/operations"))
+            .await;
+        assert_eq!(operations.status, 200, "{}", operations.text());
+        let operations = operations.json();
+        let operation = operations
+            .as_array()
+            .and_then(|rows| rows.first())
+            .expect("a Connect session with operations");
+        let operation_id = operation["operationId"]
+            .as_str()
+            .expect("operationId")
+            .to_string();
+        let job_tag = operation["jobTag"].as_str().expect("jobTag");
+        let encoded_tag: String =
+            url::form_urlencoded::byte_serialize(job_tag.as_bytes()).collect();
+        let detail = h
+            .get(&format!(
+                "/api/spark/{app_id}/connect/operations/detail?jobTag={encoded_tag}"
+            ))
+            .await;
+        assert_eq!(detail.status, 200, "{}", detail.text());
+        let detail = detail.json();
+        assert_eq!(detail["operationId"], operation_id);
+        assert_eq!(detail["sessionId"], session_id);
+
+        verified += 1;
+        println!(
+            "connect app {app_id} ({}): user={user_id}, session={session_id}, operations={}, detail={}",
+            app["state"].as_str().unwrap_or("?"),
+            operations.as_array().map(Vec::len).unwrap_or(0),
+            detail["operationId"]
+        );
+    }
+
+    if verified == 0 {
+        eprintln!(
+            "skipping live Connect test: no running or finished Spark app exposed sessions; \
+             submit `cluster/cluster.py submit connect_demo -- --sleep 120` first"
+        );
     }
 }

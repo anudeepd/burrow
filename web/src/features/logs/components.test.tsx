@@ -5,7 +5,7 @@
  */
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseLogsLink } from "./ContainerPicker";
+import { parseLogsLink } from "./links";
 import { LogStatusBar } from "./LogStatusBar";
 
 afterEach(cleanup);

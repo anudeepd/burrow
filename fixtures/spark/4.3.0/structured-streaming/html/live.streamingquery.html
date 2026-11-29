@@ -1,0 +1,213 @@
+<!DOCTYPE html><html data-bs-theme="light">
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script src="/static/scroll-button.js" type="module"></script><script nonce="9ad312e1-ae94-4ba7-b7be-b164c01df476">setUIRoot('')</script>
+        <script nonce="9ad312e1-ae94-4ba7-b7be-b164c01df476">document.documentElement.setAttribute('data-bs-theme',localStorage.getItem('spark-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))</script>
+        <script nonce="9ad312e1-ae94-4ba7-b7be-b164c01df476">setAppBasePath('')</script>
+        
+        
+        
+        <link rel="shortcut icon" href="/static/spark-logo.svg"></link>
+        <title>burrow-structured-streaming - Streaming Query</title>
+      </head>
+      <body class="d-flex flex-column min-vh-100">
+        <div id="loading-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center d-none">
+          <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <h3 class="mt-2">Loading...</h3>
+          </div>
+        </div>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img class="spark-logo" src="/static/spark-logo.svg" alt="Spark Logo" height="36"/>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav me-auto"><li class="nav-item">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/SQL/">SQL / DataFrame</a>
+      </li><li class="nav-item active">
+        <a class="nav-link" href="/StreamingQuery/">Structured Streaming</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="burrow-structured-streaming" class="text-nowrap">burrow-structured-streaming</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+            <button id="theme-toggle" class="btn btn-sm btn-link text-decoration-none fs-5 ms-2 p-0" type="button" title="Toggle dark mode"></button>
+          </div>
+        </nav>
+        <div class="container-fluid flex-fill">
+          <div class="row">
+            <div class="col-12">
+              <h3 class="align-bottom text-nowrap overflow-hidden text-truncate">
+                Streaming Query
+                
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <span id="active" class="collapse-table" data-bs-toggle="collapse" data-bs-target="#aggregated-activeQueries" aria-expanded="true" aria-controls="aggregated-activeQueries" data-collapse-name="collapse-aggregated-activeQueries">
+          <h5 id="activequeries">
+            <span class="collapse-table-arrow arrow-open"></span>
+            <a>Active Streaming Queries (1)</a>
+          </h5>
+        </span><div class="collapsible-table collapse show" id="aggregated-activeQueries">
+            <ul>
+              <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center">
+        <span class="pe-1">Page: </span>
+        <ul class="pagination mb-0">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+      <div>
+        <form id="form-active-table-top-page" method="get" action="/StreamingQuery/?&active.sort=Start+Time&active.desc=true#active" class="d-flex align-items-center gap-1 mb-0">
+          <input type="hidden" name="active.desc" value="true"/><input type="hidden" name="active.sort" value="Start Time"/>
+          <label class="text-nowrap">1 Pages. Jump to</label>
+          <input type="text" name="active.page" id="form-active-table-top-page-no" value="1" class="form-control form-control-sm" style="width: 60px;"/>
+
+          <label class="text-nowrap">. Show </label>
+          <input type="text" id="form-active-table-top-page-size" name="active.pageSize" value="100" class="form-control form-control-sm" style="width: 60px;"/>
+          <label class="text-nowrap">items in a page.</label>
+
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Go</button>
+        </form>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="active-table">
+          <thead>
+      <tr><th>
+              <a href="/StreamingQuery/?&active.sort=Name&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Name
+    </span>
+              </a>
+            </th><th>
+              <a href="/StreamingQuery/?&active.sort=Status&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Status
+    </span>
+              </a>
+            </th><th>
+              <a href="/StreamingQuery/?&active.sort=ID&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      ID
+    </span>
+              </a>
+            </th><th>
+              <a href="/StreamingQuery/?&active.sort=Run+ID&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Run ID
+    </span>
+              </a>
+            </th><th>
+            <a href="/StreamingQuery/?&active.sort=Start+Time&active.desc=false&active.pageSize=100#active">
+              <span data-bs-toggle="tooltip" title="">
+      Start Time&nbsp;&#x25BE;
+    </span>
+            </a>
+          </th><th>
+              <a href="/StreamingQuery/?&active.sort=Duration&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Duration
+    </span>
+              </a>
+            </th><th>
+              <a href="/StreamingQuery/?&active.sort=Avg+Input+%2Fsec&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Avg Input /sec
+    </span>
+              </a>
+            </th><th>
+              <a href="/StreamingQuery/?&active.sort=Avg+Process+%2Fsec&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Avg Process /sec
+    </span>
+              </a>
+            </th><th>
+              <a href="/StreamingQuery/?&active.sort=Latest+Batch&active.pageSize=100#active">
+                <span data-bs-toggle="tooltip" title="">
+      Latest Batch
+    </span>
+              </a>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr>
+      <td>rate_counts</td>
+      <td>RUNNING</td>
+      <td>ce55b88d-1668-4ebf-b126-28be183192e1</td>
+      <td><a href="/StreamingQuery/statistics/?id=c28058b2-3caa-458d-af22-9c4c4834964e">c28058b2-3caa-458d-af22-9c4c4834964e</a></td>
+      <td>2026/11/29 11:49:44</td>
+      <td>10 seconds 766 ms</td>
+      <td>31.57</td>
+      <td>381.64</td>
+      <td>5</td>
+      
+    </tr>
+          </tbody>
+        </table>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center">
+        <span class="pe-1">Page: </span>
+        <ul class="pagination mb-0">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+      <div>
+        <form id="form-active-table-bottom-page" method="get" action="/StreamingQuery/?&active.sort=Start+Time&active.desc=true#active" class="d-flex align-items-center gap-1 mb-0">
+          <input type="hidden" name="active.desc" value="true"/><input type="hidden" name="active.sort" value="Start Time"/>
+          <label class="text-nowrap">1 Pages. Jump to</label>
+          <input type="text" name="active.page" id="form-active-table-bottom-page-no" value="1" class="form-control form-control-sm" style="width: 60px;"/>
+
+          <label class="text-nowrap">. Show </label>
+          <input type="text" id="form-active-table-bottom-page-size" name="active.pageSize" value="100" class="form-control form-control-sm" style="width: 60px;"/>
+          <label class="text-nowrap">items in a page.</label>
+
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Go</button>
+        </form>
+      </div>
+    </div>
+      </div>
+            </ul>
+          </div>
+            </div>
+          </div>
+        </div>
+        <footer class="footer mt-auto py-2 bg-body-tertiary border-top">
+      <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center small text-body-secondary">
+          <span>4.3.0</span>
+          <span>Started: 2026/11/29 11:49:42</span><span id="footer-uptime" data-start-time="1795933182513"></span>
+          <span>puppyseal</span>
+        </div>
+      </div>
+    </footer>
+      </body>
+    </html>

@@ -1,7 +1,7 @@
 # `cluster/` — the burrow ground-truth test cluster
 
 A **real** single-host Apache Hadoop 3.4.3 YARN cluster (ResourceManager + 3 NodeManagers + JobHistory Server +
-Spark History Server) with `pyspark 4.2.0` submit clients, driven by one stdlib-only Python CLI. It is the ground
+Spark History Server) with selectable PySpark submit clients, driven by one stdlib-only Python CLI. It is the ground
 truth for the parity harness, the fixture capture and the backend's `doctor`/`doctor`-style probing: **everything
 in this document was observed on the running cluster, never inferred**. Trimmed outputs are verbatim.
 
@@ -105,6 +105,18 @@ to appear in the submit log, and (with `--wait`) blocks until the app is termina
 (`root.etl.ingest`) or a short name; **for the Capacity Scheduler it is rewritten to the full path** because
 `CSQueueStore.getMap` only holds full paths and *short leaf* names — `etl.ingest` is rejected with
 `... to unknown queue: etl.ingest` while `root.etl.ingest` works.
+
+The cluster defaults to the repository `.venv`. Select another PySpark install with `BURROW_SPARK_PYTHON`; the same
+interpreter is used for Spark History Server and `spark-submit`.
+
+```bash
+make venv              # 4.3.0
+make venv-spark3510    # 3.5.10
+BURROW_SPARK_PYTHON=.venv-spark3510/bin/python .venv-spark3510/bin/python cluster/cluster.py up
+BURROW_SPARK_PYTHON=.venv-spark3510/bin/python .venv-spark3510/bin/python cluster/cluster.py submit sql_join_agg --wait
+```
+
+Run one Spark version at a time; Spark History Server loads that version's event-log format and JARs.
 
 ---
 
@@ -410,6 +422,44 @@ JSON to confirm. Durable changes belong in `cluster.py`'s `QUEUES` + a restart.)
 (daemons, containers, submit clients, client-mode drivers), SIGTERMs, waits 40 s, SIGKILLs, then re-scans three
 times and **fails loudly** if anything survived. `up` is idempotent: the second start writes the same
 `endpoints.json` (identical modulo timestamps) and reuses the same rendered configs.
+
+### 3.11 Spark 4.3 Connect API mode on YARN
+
+`spark-submit --conf spark.api.mode=connect` alone leaves PySpark's classic builder in place in this workload. Set
+`spark.api.mode=connect` on the builder, which starts the Connect server in the YARN driver:
+
+```bash
+BURROW_SPARK_PYTHON=.venv/bin/python .venv/bin/python cluster/cluster.py submit connect_demo -- --sleep 300
+```
+
+While it runs, the new 4.3 resources are populated:
+
+```bash
+A=application_1795933954736_0004
+curl -s http://127.0.0.1:8088/proxy/$A/api/v1/applications/$A/connect/sessions
+curl -s http://127.0.0.1:8088/proxy/$A/api/v1/applications/$A/connect/operations
+```
+
+The observed session and operation were also verified through Burrow's `/api/spark/$A/connect/*` routes. A classic
+Spark 4.3 application exposes the same URLs as `200 []`; before 4.3 they are absent. In history mode the SHS requires
+the app attempt segment (`/api/v1/applications/$A/1/connect/…`), like every other Spark REST resource.
+
+### 3.12 Full live workload matrix
+
+`cluster/verify_matrix.py` runs every live workload in sequence, waits for each final state, and checks the finished app
+through the Spark History Server. It records the local report in `.cluster/verification-matrix-<version>.json`.
+
+```bash
+# Spark 4.3.0
+BURROW_SPARK_PYTHON=.venv/bin/python .venv/bin/python cluster/verify_matrix.py
+
+# Spark 3.5.10, after starting the cluster with the same interpreter
+BURROW_SPARK_PYTHON=.venv-spark3510/bin/python .venv/bin/python cluster/verify_matrix.py
+```
+
+The matrix contains the 15 common workloads. Spark 4.3 adds `spark-connect`, for 16 total. `job-failed` must end with
+final status FAILED. The other cases must end with SUCCEEDED. The DStream case is checked against the live RM proxy
+before the application finishes. The Connect case checks sessions, operations and operation detail after SHS replay.
 
 ---
 

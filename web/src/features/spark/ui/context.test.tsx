@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SparkApplication } from "../data/schemas";
-import { sparkVersionForSelection } from "./context";
+import { sparkSupportsConnect, sparkVersionForSelection } from "./context";
 
 const { cleanup, renderHook } = await import("@testing-library/react");
 const { useSpark } = await import("./context");
@@ -30,5 +30,17 @@ describe("sparkVersionForSelection", () => {
     expect(() => renderHook(() => useSpark())).toThrow(
       "useSpark() used outside the Spark layout route (routes/apps/$appId/spark/route.tsx)",
     );
+  });
+});
+
+describe("sparkSupportsConnect", () => {
+  it("opens the Connect surface only on Spark 4.3 and newer", () => {
+    expect(sparkSupportsConnect("4.2.1")).toBe(false);
+    expect(sparkSupportsConnect("4.3.0")).toBe(true);
+    expect(sparkSupportsConnect("4.10.0")).toBe(true);
+    expect(sparkSupportsConnect("5.0.0")).toBe(true);
+    expect(sparkSupportsConnect("3.5.10")).toBe(false);
+    expect(sparkSupportsConnect(null)).toBe(false);
+    expect(sparkSupportsConnect("not-a-version")).toBe(false);
   });
 });

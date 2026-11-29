@@ -74,7 +74,7 @@ while time.monotonic() < deadline:
         stages = []
     if any(stage.get("stageId", 0) > 0 and stage.get("status") == "ACTIVE" and stage.get("numActiveTasks", 0) > 0 for stage in stages):
         block_managers = data_dir.glob(f"nm*-local/usercache/{args.user}/appcache/{app_id}/blockmgr-*")
-        shuffle_files = [p for root in block_managers for p in root.glob("**/shuffle_0_*") if p.is_file()]
+        shuffle_files = [p for root in block_managers for p in root.glob("**/shuffle_*") if p.is_file()]
         if shuffle_files:
             break
     time.sleep(0.25)

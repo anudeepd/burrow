@@ -13,6 +13,7 @@ import { cn } from "~/lib/cn";
 import { describeError } from "~/lib/error-details";
 import { Button } from "~/ui/button";
 import { Tooltip } from "~/ui/tooltip";
+import { logViewerHref } from "~/features/logs/links";
 
 const REASON =
   "Log source: NodeManager (running containers) or JobHistory/ATS (aggregated) via Burrow — unavailable in this build until the backend log routes land.";
@@ -36,9 +37,7 @@ export function LogLink({
   const meta = useStableQuery(q.meta());
   const features = meta.data?.features;
   const available = !!features && (features.nodeLogs || features.aggregatedLogs);
-  const href = `/apps/${appId}/logs?container=${encodeURIComponent(containerId)}${node ? `&node=${encodeURIComponent(node)}` : ""}${
-    user ? `&user=${encodeURIComponent(user)}` : ""
-  }`;
+  const href = logViewerHref(appId, { containerId, node: node ?? null, user: user ?? null });
 
   if (available) {
     return (

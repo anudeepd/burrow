@@ -59,6 +59,9 @@ export const ROW_HEIGHT = 34;
 const TOUCH_ROW_HEIGHT = 44;
 const SELECT_W = 36;
 const ROW_ACTIVATION_DRAG_PX = 4;
+const TABLE_FOOTER_HEIGHT = 28; // h-7
+const TABLE_FRAME_BORDER = 2; // top + bottom
+const TABLE_FEEDBACK_PAD_Y = 32; // p-4
 type CompactStateProps = { compact?: boolean };
 
 const COARSE_POINTER_QUERY = "(pointer: coarse)";
@@ -396,6 +399,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const unavailable = !!error && data.length === 0;
   const hideControls = unavailable;
   const bodyRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const [feedbackContentHeight, setFeedbackContentHeight] = useState(0);
   const bodyAnimation = useRef<Animation | undefined>(undefined);
   const previousContent = useRef<{ identity: string | undefined; visible: boolean } | null>(null);
   const tableEntryAnimation = useRef<Animation | undefined>(undefined);
@@ -636,6 +641,22 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     rowH,
   ]);
   useLayoutEffect(() => {
+    const feedback = feedbackRef.current;
+    if (showBody || loading || !feedback) {
+      setFeedbackContentHeight(0);
+      return;
+    }
+    const measure = () => {
+      const next = feedback.scrollHeight;
+      setFeedbackContentHeight((previous) => (previous === next ? previous : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(feedback);
+    return () => observer.disconnect();
+  }, [showBody, loading, error, empty]);
+  useLayoutEffect(() => {
     const root = rootRef.current!;
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measureTable);
     const observed = new Set<Element>([root]);
@@ -657,6 +678,16 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const capH =
     showBody && tableLayout.chrome > 0 && tableLayout.content > 0 && tableLayout.available > 0
       ? Math.min(tableLayout.chrome + tableLayout.content, tableLayout.available, maxHeight ?? Number.POSITIVE_INFINITY)
+      : undefined;
+  const feedbackMinHeight =
+    !showBody && !loading && feedbackContentHeight > 0 && tableLayout.chrome > 0
+      ? tableLayout.chrome +
+        TABLE_HEADER_HEIGHT +
+        1 +
+        feedbackContentHeight +
+        TABLE_FEEDBACK_PAD_Y +
+        TABLE_FOOTER_HEIGHT +
+        TABLE_FRAME_BORDER
       : undefined;
   const vItems = parity ? null : virt.getVirtualItems();
 
@@ -811,7 +842,10 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     <div
       ref={rootRef}
       data-burrow-table-root={storageKey}
-      style={capH != null ? { maxHeight: capH } : undefined}
+      style={{
+        ...(capH != null ? { maxHeight: capH } : {}),
+        ...(feedbackMinHeight != null ? { minHeight: feedbackMinHeight } : {}),
+      }}
       className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className, fixedViewport && "h-[min(34dvh,360px)]", showBody && "min-h-0")}
     >
       {!hideControls && (
@@ -1113,7 +1147,11 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
             {loading ? (
               <TableSkeleton rows={10} cols={Math.min(8, leafCols.length)} />
             ) : (
-              <div className="grid h-full min-h-0 place-items-center">{compactFeedback(error ?? empty)}</div>
+              <div className="grid h-full min-h-0 place-items-center">
+                <div ref={feedbackRef} className="w-full">
+                  {compactFeedback(error ?? empty)}
+                </div>
+              </div>
             )}
           </div>
         )}

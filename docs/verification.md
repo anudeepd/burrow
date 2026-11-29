@@ -13,15 +13,17 @@ Environment: Fedora 44 box (16 cores, ~15 GB RAM), single-host Hadoop 3.4.3 clus
 | Gate | Command | Result |
 |---|---|---|
 | Rust toolchain | `rustup` stable (`clippy`, `rustfmt`) | rustc 1.99.1, Cargo 1.99.1, Clippy 0.1.99, rustfmt 1.10.0-stable (macOS 27 arm64) |
-| Rust tests | `cargo test --workspace` | **189 passed / 0 failed** (19 suites; live-cluster paths gated by `BURROW_LIVE=1`) |
-| Rust line coverage | `RUST_TEST_THREADS=1 $HOME/.cargo/bin/cargo llvm-cov --workspace --json --summary-only -- --test-threads=1` | **84.7%** lines (8,380/9,890); `service_discovery.rs` 96.4%, `cli.rs` 84.0%, `main.rs` 60.0% |
+| Rust tests | `cargo test --workspace` | **401 passed / 0 failed** (19 suites; live-cluster paths gated by `BURROW_LIVE=1`) |
+| Rust line coverage (last coverage run) | `cargo llvm-cov --workspace --lcov --output-path coverage/rust.lcov` | **99.22%** lines (16,274/16,402) |
 | Rust lint | `cargo clippy --workspace --all-targets -- -D warnings` | clean |
 | Rust format | `cargo fmt --all -- --check` | clean |
 | Burrow CLI smoke | `cargo run -p burrow -- --help` | **passed** — prints `Usage: burrow [OPTIONS] [COMMAND]` and the `BURROW_*` environment options |
-| Web tests + coverage | `cd web && bun run test:coverage` (Bun 1.4.4; Vitest 5.0.3, Happy DOM/thread workers) | **1,673 passed / 0 failed** (192 files); **100%** statements (12,353/12,353), branches (12,537/12,537), functions (3,684/3,684), lines (10,518/10,518); 269 production files fully covered. Scope: `src/**/*.{ts,tsx}` plus `public/theme-init.js`; 100% per-file thresholds; excludes test/spec files, `__tests__`, `.d.ts`, and `.gen.ts`. |
+| Web tests | `cd web && bun run test` (Bun 1.4.4; Vitest 5.0.3, Happy DOM/thread workers) | **1,858 passed / 0 failed** (206 files) |
+| Web coverage (last coverage run) | `cd web && bun run test:coverage` | **100%** statements (13,364/13,364), branches (13,249/13,249), functions (3,950/3,950), lines (11,403/11,403); 281 production files fully covered. Scope: `src/**/*.{ts,tsx}` plus `public/theme-init.js`; 100% per-file thresholds; excludes test/spec files, `__tests__`, `.d.ts`, and `.gen.ts`. |
+| SonarCloud local branch | `SONAR_BRANCH=local/working-tree make sonar` | **passed** — quality gate OK, 0 new-code issues, coverage 100%, duplicated lines 0 |
 | Web typecheck | `cd web && bun run typecheck` | 0 errors |
-| Web lint | `cd web && bunx biome check .` | **clean** — 413 files checked; two standalone design exploration files were excluded at the time and have since been removed |
-| SPA build | `cd web && bun run build` | **passed** — Vite 8.3.2 transformed 3,181 client and 339 SSR modules; client/server outputs emitted; `/` prerendered. Vite warned about minified chunks larger than 500 kB (worker/ELK). |
+| Web lint | `cd web && bun run lint` | **clean** — 583 files checked |
+| SPA build | `cd web && bun run build` | **passed** — Vite 8.3.2 transformed 3,187 client and 365 SSR modules; client/server outputs emitted; `/` prerendered. Vite warned about minified chunks larger than 500 kB (worker/ELK). |
 | Bundle budget | `bun run scripts/check-bundle-budget.ts` | see parity/report; initial entry chunk is the budget holder |
 | Wheel build (historical, before the distribution rename) | `maturin build --release --manifest-path crates/burrow/Cargo.toml` | `burrow-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, 10.1 MB; the current distribution name is `yarn-burrow` |
 | Wheel install smoke | clean `uv venv` → `pip install` the wheel → serve | binary on `PATH`; `/api/healthz` 200; `/api/meta` reports all five features true; SPA shell carries the CSP nonce; `/api/yarn/apps` 74 KB of live RM data; container-log listing via the RM's URL-form node hint (`source: nm`, 6 files); **RSS: 17.3 MB idle → 19.3 MB after 400 apps requests → 19.3 MB after conf+jmx+stacks → 19.3 MB after a log tail** |
@@ -49,8 +51,8 @@ Environment: Fedora 44 box (16 cores, ~15 GB RAM), single-host Hadoop 3.4.3 clus
 
 - Inventory: 74 pages / 179 sections / **1,143 items** / **1,568 field ids** derived from Hadoop's own Java sources;
   validator `parity/inventory/validate.py` → **0 errors**, 23/23 RM webapp classes accounted for. 0 unknown REST keys.
-- DAG golden corpus: **732 goldens** (366 × Spark 4.2.0 + 366 × 3.5.9) re-parsed by the Rust extractor and compared
-  structure-equal to the reference parser: **0 mismatches**.
+- DAG golden corpus: **1,510 goldens** (3.5.9 366, 3.5.10 356, 4.2.0 366, 4.3.0 422) re-parsed by the Rust extractor
+  and compared structure-equal to the reference parser: **0 mismatches**.
 - **Differential gate — PASS** (`cd parity/harness && bun run run.mjs --stages p1,p2,p3 --ours http://127.0.0.1:8788`,
   live RM + live binary, scenario matrix over RUNNING/ACCEPTED/FINISHED/FAILED/KILLED states):
 
@@ -113,6 +115,19 @@ columns.
     0 / overflow 0; overlay-bar mode 475/475/475, clip 1px → 0 (the separator is now counted too), uncapped tables
     unchanged (at max scroll the last row sits flush above the lane). Regression test `e2e/apps.spec.ts` "a short list
     caps the card…" (fails before the fix: vertical overflow 1 ≠ 0, last row 1px under the scrollport).
+14. **Empty table feedback clipped** (reported by the owner): the attempt container table had a hand-sized wrapper
+    (`140 + rows × 34`) and an absolute-positioned empty state, so an empty response left the feedback host 32px tall
+    while its message needed 99px. The shared `DataTable` now measures the feedback's intrinsic height and raises the
+    root minimum only when there are no rows; the attempt's manual container and request heights are gone. Playwright
+    asserts the finished app's full explanation is visible and its host has no vertical overflow (fails before:
+    `scrollHeight 80 > clientHeight 35`).
+15. **Aggregated log link escaped Burrow** (reported by the owner): the attempt page linked `attempt.logsLink` straight
+    to the JobHistory UI. It now parses the container/node/user from that URL and opens
+    `/apps/$appId/logs?container=…&node=…&user=…`; the same link builder serves the table and container log controls.
+    The empty-container copy now explains why logs can remain after YARN drops container records: the attempt keeps the
+    ApplicationMaster container and aggregated-log link. The Playwright regression clicks the link and asserts the
+    Burrow Logs tab is active. External tracking links (attempt/application/YARN/Spark History) remain external by design;
+    the raw NodeManager log URL remains labelled as raw.
     Cross-browser follow-up: Blink/WebKit now use an 8px custom lane and `--seam-strong` thumb; the standardized color pair
     is also applied globally, and Gecko uses its `thin` width. Vite E2E `e2e/scrollbars.spec.ts` confirms Chromium's
     computed lane and token color; a Vite-served overflow surface rendered in Waterfox with a transparent track and themed
@@ -286,11 +301,11 @@ entrance primitives). This section records what was *run* to prove the implement
 |---|---|---|
 | Motion contract (source) | `cd web && bunx vitest run src/styles/__tests__/motion-contract.test.ts` | **15 passed** — no `transition: all`, no `ease-in`, no `scale(0)`; every `infinite` animation sits under the `motion` **and** `parity` predicates; every loop has a `prefers-reduced-motion` escape; keyframes only touch `transform`/`opacity`/`stroke-dashoffset`; every Tailwind `transition-*`/`animate-*` utility carries a `duration-(--dur-*)` token or an inline override; `--dur-fade` survives reduced motion but parity zeroes it |
 | JS policy | `cd web && bunx vitest run src/lib/__tests__/motion.test.ts` | **8 passed** — `motionAllowed()` is false under parity, OS reduce and the in-app toggle; `flash()` reads `--dur-flash` from the computed style and is a no-op when motion is off or WAAPI is missing |
-| Web unit tests | `cd web && bunx vitest run` | **646 passed / 0 failed** (46 files) |
+| Web unit tests | `cd web && bun run test` | **1,858 passed / 0 failed** (206 files) |
 | Web typecheck | `cd web && bun run typecheck` | 0 errors |
 | Web lint | `cd web && bunx biome check .` | clean (exit 0; the 4 remaining warnings are pre-existing `noExplicitAny` in `api/refetch.ts`) |
 | SPA build | `cd web && bun run build` | built + prerendered (`dist/client`, `dist/server`) |
-| e2e (full, serially) | `cd web && bunx playwright test --workers=1` | **148 passed / 1 failed** — the failure is the *pre-existing* DAG frame-budget gate (§6 below); every screenshot baseline (spark, overview, scheduler, DAG, apps, logs, tools) matched |
+| e2e (full, serially) | `cd web && bun run e2e` | **339 passed / 0 failed**, including the DAG frame-budget project and Firefox checks |
 | Reduced-motion sweep (real Chromium) | `e2e/dag/dag.spec.ts` → "honours reduced motion" | `0` elements animating among the DAG's loops `animation-name`/duration, and the static hatch stays attached |
 | App row feedback | `e2e/apps.spec.ts` → "submitted app updates do not pulse the whole row" | A live progress update changes the cell without an active row-overlay animation; the RUNNING badge keeps `burrow-dot-pulse` |
 | Shell motion (real Chromium) | `e2e/shell.spec.ts` | rail collapse keeps one inset at both widths, the mobile drawer renders inside a real dialog, ⌘K/`/`/`?` still focus and dismiss correctly, theme/time-zone persist |
@@ -340,8 +355,8 @@ is janky.
 
 ## 6. Current verification and open items
 
-Full Playwright suite: `CFFIXED_USER_HOME=/tmp/burrow-playwright-firefox-home PW_PORT=5274 bun run e2e` —
-**281 passed (2.4 min), 2 workers**, including Chromium and Firefox. On macOS 27, Firefox 155 otherwise fails before
+Full Playwright suite: `cd web && bun run e2e` —
+**339 passed (5.5 min), 1 worker**, including Chromium, the frame-budget project and Firefox. On macOS 27, Firefox 155 otherwise fails before
 test startup with “Could not find profile folder”; pointing `CFFIXED_USER_HOME` at a fresh temporary directory works
 around the browser-launch failure. The DAG frame gate passed in this run (241 frames, p95 16.8 ms; §5.2).
 
@@ -359,7 +374,8 @@ around the browser-launch failure. The DAG frame gate passed in this run (241 fr
   Approach: run the real `cluster/` YARN topology (ResourceManager, three NodeManagers, JobHistory Server, and Spark History Server) inside the Ubuntu Lima guest. For each Spark version, submit the `sql_join_agg` workload with that version's Spark client, then run `BURROW_LIVE=1 cargo test -p burrow --test spark_live -- --nocapture` while the YARN app is running; this exercises SQL execution listing/details and the Spark SQL/RDD DAG routes. After the version matrix, seed `.cluster/scenarios.json` with `.venv/bin/python cluster/cluster.py scenario seed`, run the full live-target command below against Spark 4.2, and stop the cluster with `.venv/bin/python cluster/cluster.py down`.
   Full live-suite command: `BURROW_LIVE=1 RUST_TEST_THREADS=1 cargo test -p burrow --test live_cluster --test logs_live --test events_live --test spark_live -- --nocapture --test-threads=1`
   It passed **6 tests across 4 targets**. Coverage exercised direct RM/NM response parity, events/cache behavior, local and aggregated log reads (including a 5 MiB log), Spark live proxy/DAG routes, and the live cluster metadata.
-- `spark_live` also passed separately on all three requested Spark versions; each run returned the SQL execution list and its plan details:
+- `spark_live` also passed separately on the three earlier requested Spark versions; each run returned the SQL execution
+  list and its plan details:
 
   | Spark | Python / Java | SQL plan |
   |---|---|---|
@@ -374,6 +390,80 @@ around the browser-launch failure. The DAG frame gate passed in this run (241 fr
   assertions were recalculated after the rename. Cargo/Python metadata and local Git `origin` point to
   `https://github.com/anudeepd/burrow`; GitHub API access returned 404, so the remote's availability is unverified.
   Git history itself was not rewritten.
+
+### Spark 3.5.10 and 4.3.0 matrix (2026-11-29)
+
+Environment: Ubuntu 24.04 ARM64 Lima guest `burrow` (6 vCPU, 10 GiB), Hadoop 3.4.3, Temurin JDK 17. The guest used
+separate PySpark environments: `.venv-spark3510` (3.5.10, Python 3.11) and `.venv` (4.3.0, Python 3.12).
+
+Fixture counts:
+
+| Spark | Workloads | Pages | Graph goldens | Placeholders | REST fallback goldens | REST endpoints | Key paths |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 3.5.10 | 15 | 352 | 267 | 85 | 89 | 26 | 1,812 |
+| 4.3.0 | 16 | 429 | 321 | 108 | 101 | 30 | 1,951 |
+
+`fixtures/spark/4.3.0/spark-connect` keeps a live Connect session open while it captures the new endpoints. The 4.3 key
+census adds exactly `connect/sessions`, `connect/sessions/{id}`, `connect/operations` and
+`connect/operations/detail`; it removes no endpoint. It also adds SQL `modifiedConfigs`, SQL plan-node `desc`, and the
+`killedTasksSummary` key across the job/stage variants. 3.5.10 has no endpoint delta from 3.5.9; its only key-census
+delta is the absent `blockedByThreadId` inside the driver thread dump.
+
+Live runs:
+
+| Spark | Cluster ready | `sql_join_agg` submit | Application | SQL plan | Job DAG |
+|---|---:|---:|---|---|---|
+| 3.5.10 | 5.16 s | 11.17 s | `application_1795933883620_0001` | 33 nodes / 24 edges | 5 stages / 22 nodes / 4 cross-stage edges |
+| 4.3.0 | 5.02 s | 11.19 s | `application_1795933954736_0001` | 33 nodes / 24 edges | 5 stages / 22 nodes / 4 cross-stage edges |
+
+The complete live workload matrix also passed. It submits every live workload sequentially, waits for the terminal
+state, and checks the finished application through the History Server.
+
+| Spark | Cases | Result |
+|---|---:|---|
+| 3.5.10 | 15 | 15 SUCCEEDED, including the expected `job-failed` FAILED result; `dstream` live statistics returned 200 |
+| 4.3.0 | 16 | 16 SUCCEEDED, including the expected `job-failed` FAILED result, live `dstream` statistics, and non-empty Connect results |
+
+The reports are written to `.cluster/verification-matrix-<version>.json` and are local verification artifacts.
+`spark_live` passed 1/1 and `logs_live` passed 3/3 on both representative SQL runs. The finished 4.3 job payload was
+13,789 bytes and the stages payload 141,810 bytes; the finished 3.5.10 job payload was 12,193 bytes. Live commands used:
+
+```bash
+limactl shell burrow -- bash -lc '
+cd /Users/puppyseal/Documents/code_repos/burrow
+CARGO_TARGET_DIR=$HOME/burrow-target \
+BURROW_LIVE=1 RUST_TEST_THREADS=1 \
+cargo test -p burrow --test spark_live --test logs_live -- \
+  --nocapture --test-threads=1'
+```
+
+The exhaustive live matrix command was:
+
+```bash
+BURROW_SPARK_PYTHON=.venv/bin/python .venv/bin/python cluster/verify_matrix.py
+# after switching to Spark 3.5.10:
+BURROW_SPARK_PYTHON=.venv-spark3510/bin/python .venv-spark3510/bin/python cluster/verify_matrix.py
+```
+
+Connect verification used a real YARN app in API mode, not a synthetic response:
+
+```bash
+BURROW_SPARK_PYTHON=.venv/bin/python .venv/bin/python cluster/cluster.py submit connect_demo -- --sleep 300
+BURROW_LIVE=1 cargo test -p burrow --test spark_live live_spark_connect_resources -- --nocapture
+```
+
+`application_1795933954736_0004` exposed one session (`alice`), three operations and the operation detail through
+Burrow's backend. A second run, `application_1795940776181_0038`, repeated the same checks after the app was FINISHED
+and served by the History Server. Direct calls to the History Server require
+`/applications/{app}/{attempt}/connect/...`; the existing resolver adds the attempt segment. A classic 4.3 app returns
+`200 []`, which is why the Connect page can render honestly without inventing data.
+
+Final local gates for this change: `bun run test` **1,858 passed / 0 failed** (206 files), `bun run typecheck` and
+`bun run lint` clean, `bun run build` passed, `cargo test -p burrow --test spark_dag` 8/8, `spark_routes` 34/34, and
+the live Connect test 1/1. The full Rust workspace passed **401/401**, the Clippy all-targets gate was clean, and
+`cargo fmt --all -- --check` was clean. The full Playwright suite passed **339/339**. The stale Storage, Environment
+and SQL-detail light baselines were regenerated against the current `burrow` UI. The full suite runs with one local
+worker so fetch timing and browser resource pressure stay stable.
 
 ### Single-instance 1,000-session load test
 

@@ -228,7 +228,9 @@ export function buildSqlPlanGraph(plan: SqlPlanExecution): RenderGraph {
       continue;
     }
     seen.add(id);
-    const planLine = n.planLine || planLines.get(n.nodeId);
+    // 4.3 supplies the operator description directly; older REST plans need the text appendix and Spark
+    // 2.4's HTML adapter supplies its own planLine.
+    const planLine = n.desc || n.planLine || planLines.get(n.nodeId);
     nodes.push({
       id,
       label: n.nodeName,

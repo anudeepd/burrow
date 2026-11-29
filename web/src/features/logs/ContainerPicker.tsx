@@ -23,24 +23,7 @@ import { StatusPill } from "~/ui/status";
 import { TabContent } from "~/ui/tabs";
 import { Tooltip } from "~/ui/tooltip";
 import { Section } from "~/features/nodes/page";
-
-export interface LogsLinkParts {
-  node: string | null;
-  containerId: string | null;
-  user: string | null;
-}
-
-/**
- * `/jobhistory/logs/<node>/<containerId>/<containerId>/<user>[/<file>]` — the RM's per-attempt aggregated-log URL
- * (`AppAttemptInfo.logsLink`). The container id, node and user are recoverable from it, which is how a finished
- * application's AM log can be opened when the attempt record omits them.
- */
-export function parseLogsLink(link: string | null | undefined): LogsLinkParts {
-  if (!link) return { node: null, containerId: null, user: null };
-  const m = /\/(?:jobhistory\/)?logs\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)/.exec(link);
-  if (!m) return { node: null, containerId: null, user: null };
-  return { node: m[1]!, containerId: m[2]!, user: m[4]! };
-}
+import { logTargetForAttempt } from "./links";
 
 export interface ContainerPickerProps {
   appId: string;
@@ -82,18 +65,18 @@ export function ContainerPicker({ appId, onPick }: ContainerPickerProps) {
   }
 
   // AM containers, derived from the attempt records — the only source for a finished application.
-  const amRows: AmRow[] = list
-    .map((attempt) => {
-      const parts = parseLogsLink(attempt.logsLink);
-      return {
-        attempt,
-        containerId: attempt.containerId || parts.containerId || "",
-        node: attempt.nodeHttpAddress || attempt.nodeId || parts.node,
-        user: parts.user,
-        aggregated: !!attempt.logsLink,
-      };
-    })
-    .filter((r) => !!r.containerId);
+  const amRows: AmRow[] = list.flatMap((attempt) => {
+    const target = logTargetForAttempt(attempt);
+    return target
+      ? [
+          {
+            attempt,
+            ...target,
+            aggregated: !!attempt.logsLink,
+          },
+        ]
+      : [];
+  });
 
   const liveRows = list.flatMap((attempt, i) => {
     const containers = containerQueries[i]?.data ? selectContainers(containerQueries[i]!.data!) : [];

@@ -94,7 +94,7 @@ decoder fix ([CVE-2026-111497](https://github.com/oven-sh/bun/security/advisorie
 
 ## Compatibility
 
-Burrow's live YARN verification uses Hadoop 3.4.3. Spark SQL and DAG routes have also been exercised live with Spark 2.4.8, 3.3.2 and 4.2.0. These are tested versions, not a guarantee for every vendor distribution; see the [verification record](https://github.com/anudeepd/burrow/blob/master/docs/verification.md).
+Burrow's live YARN verification uses Hadoop 3.4.3. Spark SQL and DAG routes have also been exercised live with Spark 2.4.8, 3.3.2, 3.5.9, 3.5.10, 4.2.0 and 4.3.0; Spark 4.3 Connect REST resources have been exercised against a YARN application in Connect API mode. These are tested versions, not a guarantee for every vendor distribution; see the [verification record](https://github.com/anudeepd/burrow/blob/master/docs/verification.md).
 
 ## How it works
 

@@ -42,7 +42,7 @@ is information; we never silently drop the edge. Null endpoints with a known sta
 ## 2. Layout
 
 `layout(dag) → positions` is a pure module (`layout/`, `layout.test.ts`): same input ⇒ same output, asserted against a
-committed golden snapshot (`__goldens__/positions.json`, sub-pixel tolerance) for both Spark versions.
+committed golden snapshot (`__goldens__/positions.json`, sub-pixel tolerance) for the captured Spark versions.
 
 * **Engine**: ELK layered, direction `RIGHT`, `INCLUDE_CHILDREN` so compound scopes and cross-scope edges route
   correctly, `ORTHOGONAL` routing, `FIXED_SIZE` node constraints (the renderer draws the box it asked for).
@@ -52,7 +52,7 @@ committed golden snapshot (`__goldens__/positions.json`, sub-pixel tolerance) fo
   selection and hover are deliberately *not* in the hash, so a progress tick never triggers layout.
 * **Determinism**: ELK is deterministic for fixed input + options, and the hash key makes the cache trustworthy.
 * **Known ELK trap**: `elk.layered.considerModelOrder.*` / `forceNodeModelOrder` make ELK 0.12 throw
-  `Cannot read properties of undefined (reading 'a')` on hierarchical graphs. Measured over all 732 goldens: the
+  `Cannot read properties of undefined (reading 'a')` on hierarchical graphs. Measured over all 1,510 goldens: the
   model-order strategies fail 12–17 graphs, `NONE` fails none. They are therefore absent, and `LAYOUT_LADDER` keeps
   degraded rungs (`polyline`, then `SEPARATE_CHILDREN`) as a last resort; `LayoutResult.rung` reports which rung ran.
 
@@ -237,8 +237,8 @@ and nothing is invented. Column-independent ids: `spark.stage.derived.durationTe
 
 ## 9. Measured numbers and budgets
 
-* **Corpus**: all 732 goldens (366 × 4.2.0 + 366 × 3.5.9) adapt and lay out with **zero warnings, zero overlapping
-  nodes, zero missing boxes** — `src/features/dag/goldens.test.ts`, ~13 s.
+* **Corpus**: all 1,510 goldens (3.5.9, 3.5.10, 4.2.0 and 4.3.0) adapt and lay out with **zero warnings, zero
+  overlapping nodes, zero missing boxes** — `src/features/dag/goldens.test.ts`.
 * **Layout**: worst single graph 223 ms, whole 4.2.0 corpus 11.6 s of pure ELK; 338-node synthetic graph 436 ms
   (≈270–420 ms warm). Always off-thread; the number is the worker's, not a frame.
 * **Frame timing**: see the `frame-timing` annotation on `e2e/dag/dag.spec.ts › 300-node DAG with a live progress

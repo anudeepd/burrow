@@ -1,0 +1,260 @@
+<!DOCTYPE html><html data-bs-theme="light">
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script src="/static/scroll-button.js" type="module"></script><script nonce="ccffa4e9-000a-4b76-82e0-326d6f48ffed">setUIRoot('')</script>
+        <script nonce="ccffa4e9-000a-4b76-82e0-326d6f48ffed">document.documentElement.setAttribute('data-bs-theme',localStorage.getItem('spark-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))</script>
+        <script nonce="ccffa4e9-000a-4b76-82e0-326d6f48ffed">setAppBasePath('')</script>
+        <link rel="stylesheet" href="/static/spark-dag-viz.css" type="text/css"/><script src="/static/d3.min.js"></script><script src="/static/dagre-d3.min.js"></script><script src="/static/graphlib-dot.min.js"></script><script src="/static/spark-dag-viz.js"></script>
+        <link rel="stylesheet" href="/static/dataTables.bootstrap5.min.css" type="text/css"/><link rel="stylesheet" href="/static/jquery.dataTables.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui-dataTables.css" type="text/css"/><script src="/static/jquery.dataTables.min.js"></script><script src="/static/dataTables.bootstrap5.min.js"></script>
+        <link rel="stylesheet" href="/static/vis-timeline-graph2d.min.css" type="text/css"/><link rel="stylesheet" href="/static/timeline-view.css" type="text/css"/><script src="/static/vis-timeline-graph2d.min.js"></script><script src="/static/timeline-view.js"></script>
+        <link rel="shortcut icon" href="/static/spark-logo.svg"></link>
+        <title>burrow-big-dag - Details for Stage 12 (Attempt 0)</title>
+      </head>
+      <body class="d-flex flex-column min-vh-100">
+        <div id="loading-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center d-none">
+          <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <h3 class="mt-2">Loading...</h3>
+          </div>
+        </div>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img class="spark-logo" src="/static/spark-logo.svg" alt="Spark Logo" height="36"/>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav me-auto"><li class="nav-item">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item active">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="burrow-big-dag" class="text-nowrap">burrow-big-dag</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+            <button id="theme-toggle" class="btn btn-sm btn-link text-decoration-none fs-5 ms-2 p-0" type="button" title="Toggle dark mode"></button>
+          </div>
+        </nav>
+        <div class="container-fluid flex-fill">
+          <div class="row">
+            <div class="col-12">
+              <h3 class="align-bottom text-nowrap overflow-hidden text-truncate">
+                Details for Stage 12 (Attempt 0)
+                
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div>
+        <ul class="list-unstyled">
+          <li>
+            <Strong>Submitted:</Strong>
+            2026/11/29 11:49:18
+          </li>
+          <li>
+            <strong>Duration</strong>
+            0.5 s
+          </li>
+          <li>
+            <strong>Resource Profile Id: </strong>
+            0
+          </li>
+          <li>
+            <strong>Total Time Across All Tasks: </strong>
+            1.0 s
+          </li>
+          <li>
+            <strong>Locality Level Summary: </strong>
+            Any: 19
+          </li>
+          
+          
+          <li>
+              <strong>Shuffle Read Size / Records: </strong>
+              2.6 KiB / 38
+            </li>
+          <li>
+              <strong>Shuffle Write Size / Records: </strong>
+               2.1 KiB / 28
+            </li>
+          
+          <li>
+              <strong>Associated Job Ids: </strong>
+              <a href="/jobs/job/?id=0">0</a><span>&nbsp;</span>
+            </li>
+        </ul>
+      </div><div>
+      <span id="stage-dag-viz" class="expand-dag-viz" data-forjob="false">
+        <span class="expand-dag-viz-arrow arrow-closed"></span>
+        <a data-bs-toggle="tooltip" title="Shows a graph of RDD operations in this stage, and RDDs inside each one. A stage can run
+       multiple operations (e.g. two map() functions) if they can be pipelined. Some operations
+       also create multiple RDDs internally. Cached RDDs are shown in green.
+    ">
+      DAG Visualization
+    </a>
+      </span>
+      <div id="dag-viz-graph"></div>
+      <div id="dag-viz-metadata" class="d-none">
+        <div class="stage-metadata" stage-id="12" skipped="false">
+              <div class="dot-file">digraph G {
+  id=&quot;graph_12&quot;;
+  subgraph graph_stage_12 {
+    id=&quot;graph_stage_12&quot;;
+    isCluster=&quot;true&quot;;
+    label=&quot;Stage 12&quot;;
+    49 [id=&quot;node_49&quot; labelType=&quot;html&quot; label=&quot;PythonRDD [49] [Unordered]&lt;br&gt;RDD at PythonRDD.scala:59&quot;];
+    50 [id=&quot;node_50&quot; labelType=&quot;html&quot; label=&quot;PythonRDD [50] [Unordered]&lt;br&gt;RDD at PythonRDD.scala:59&quot;];
+    52 [id=&quot;node_52&quot; labelType=&quot;html&quot; label=&quot;PythonRDD [52] [Unordered]&lt;br&gt;RDD at PythonRDD.scala:59&quot;];
+    54 [id=&quot;node_54&quot; labelType=&quot;html&quot; label=&quot;PythonRDD [54] [Unordered]&lt;br&gt;RDD at PythonRDD.scala:59&quot;];
+    56 [id=&quot;node_56&quot; labelType=&quot;html&quot; label=&quot;PythonRDD [56] [Unordered]&lt;br&gt;reduceByKey at /Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/big_dag.py:23&quot;];
+    57 [id=&quot;node_57&quot; labelType=&quot;html&quot; label=&quot;PairwiseRDD [57] [Unordered]&lt;br&gt;reduceByKey at /Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/big_dag.py:23&quot;];
+    subgraph cluster_7 {
+      id=&quot;cluster_7&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;partitionBy&quot;;
+      15 [id=&quot;node_15&quot; labelType=&quot;html&quot; label=&quot;ShuffledRDD [15] [Unordered]&lt;br&gt;partitionBy at NativeMethodAccessorImpl.java:0&quot;];
+    }
+    subgraph cluster_8 {
+      id=&quot;cluster_8&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;mapPartitions&quot;;
+      16 [id=&quot;node_16&quot; labelType=&quot;html&quot; label=&quot;MapPartitionsRDD [16] [Unordered]&lt;br&gt;mapPartitions at PythonRDD.scala:197&quot;];
+    }
+    subgraph cluster_15 {
+      id=&quot;cluster_15&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;partitionBy&quot;;
+      31 [id=&quot;node_31&quot; labelType=&quot;html&quot; label=&quot;ShuffledRDD [31] [Unordered]&lt;br&gt;partitionBy at NativeMethodAccessorImpl.java:0&quot;];
+    }
+    subgraph cluster_16 {
+      id=&quot;cluster_16&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;mapPartitions&quot;;
+      32 [id=&quot;node_32&quot; labelType=&quot;html&quot; label=&quot;MapPartitionsRDD [32] [Unordered]&lt;br&gt;mapPartitions at PythonRDD.scala:197&quot;];
+    }
+    subgraph cluster_23 {
+      id=&quot;cluster_23&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;partitionBy&quot;;
+      47 [id=&quot;node_47&quot; labelType=&quot;html&quot; label=&quot;ShuffledRDD [47] [Unordered]&lt;br&gt;partitionBy at NativeMethodAccessorImpl.java:0&quot;];
+    }
+    subgraph cluster_24 {
+      id=&quot;cluster_24&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;mapPartitions&quot;;
+      48 [id=&quot;node_48&quot; labelType=&quot;html&quot; label=&quot;MapPartitionsRDD [48] [Unordered]&lt;br&gt;mapPartitions at PythonRDD.scala:197&quot;];
+    }
+    subgraph cluster_25 {
+      id=&quot;cluster_25&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;union&quot;;
+      51 [id=&quot;node_51&quot; labelType=&quot;html&quot; label=&quot;UnionRDD [51] [Unordered]&lt;br&gt;union at NativeMethodAccessorImpl.java:0&quot;];
+    }
+    subgraph cluster_28 {
+      id=&quot;cluster_28&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;union&quot;;
+      53 [id=&quot;node_53&quot; labelType=&quot;html&quot; label=&quot;UnionRDD [53] [Unordered]&lt;br&gt;union at NativeMethodAccessorImpl.java:0&quot;];
+    }
+    subgraph cluster_31 {
+      id=&quot;cluster_31&quot;;
+      isCluster=&quot;true&quot;;
+      label=&quot;union&quot;;
+      55 [id=&quot;node_55&quot; labelType=&quot;html&quot; label=&quot;UnionRDD [55] [Unordered]&lt;br&gt;union at NativeMethodAccessorImpl.java:0&quot;];
+    }
+  }
+  15-&gt;16;
+  31-&gt;32;
+  47-&gt;48;
+  48-&gt;49;
+  16-&gt;50;
+  49-&gt;51;
+  50-&gt;51;
+  32-&gt;52;
+  51-&gt;53;
+  52-&gt;53;
+  48-&gt;54;
+  53-&gt;55;
+  54-&gt;55;
+  55-&gt;56;
+  56-&gt;57;
+}</div>
+              <div class="incoming-edge">14,15</div><div class="incoming-edge">30,31</div><div class="incoming-edge">46,47</div>
+              
+              
+            </div>
+      </div>
+    </div><div id="showAdditionalMetrics"></div><span class="expand-task-assignment-timeline">
+      <span class="expand-task-assignment-timeline-arrow arrow-closed"></span>
+      <a>Event Timeline</a>
+    </span><div id="task-assignment-timeline" class="collapsed">
+      
+      <div class="control-panel">
+        <div id="task-assignment-timeline-zoom-lock">
+          <input type="checkbox"></input>
+          <span>Enable zooming</span>
+        </div>
+        <div>
+          <form id="form-event-timeline-page" method="get" action="" class="d-flex float-end justify-content-end align-items-center gap-1 mb-0">
+            <label>Tasks: 19. 1 Pages. Jump to</label>
+            <input type="hidden" name="id" value="12"/>
+            <input type="hidden" name="attempt" value="0"/>
+            <input type="text" name="task.eventTimelinePageNumber" id="form-event-timeline-page-no" value="1" class="form-control form-control-sm" style="width: 60px;"/>
+
+            <label>. Show </label>
+            <input type="text" id="form-event-timeline-page-size" name="task.eventTimelinePageSize" value="19" class="form-control form-control-sm" style="width: 60px;"/>
+            <label>items in a page.</label>
+
+            <button type="submit" class="btn btn-outline-secondary">Go</button>
+          </form>
+        </div>
+      </div>
+      <div class="legend-area">
+      <svg>
+        <rect x="5px" y="10px" width="10px" height="10px" class="scheduler-delay-proportion"></rect><text x="25px" y="20px">Scheduler Delay</text><rect x="5px" y="25px" width="10px" height="10px" class="deserialization-time-proportion"></rect><text x="25px" y="35px">Task Deserialization Time</text><rect x="5px" y="40px" width="10px" height="10px" class="shuffle-read-time-proportion"></rect><text x="25px" y="50px">Shuffle Read Time</text><rect x="215px" y="10px" width="10px" height="10px" class="executor-runtime-proportion"></rect><text x="235px" y="20px">Executor Computing Time</text><rect x="215px" y="25px" width="10px" height="10px" class="shuffle-write-time-proportion"></rect><text x="235px" y="35px">Shuffle Write Time</text><rect x="215px" y="40px" width="10px" height="10px" class="serialization-time-proportion"></rect><text x="235px" y="50px">Result Serialization Time</text><rect x="425px" y="10px" width="10px" height="10px" class="getting-result-time-proportion"></rect><text x="445px" y="20px">Getting Result Time</text>
+      </svg>
+    </div>
+    </div><script type="text/javascript" nonce="ccffa4e9-000a-4b76-82e0-326d6f48ffed">
+      drawTaskAssignmentTimeline([
+            {
+              'id': 'driver',
+              'content': 'driver / localhost',
+            }
+          ], [ { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 18 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 2 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 44 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="4.3478260869565215%"></rect> <rect class="deserialization-time-proportion" x="4.3478260869565215%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="4.3478260869565215%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="4.3478260869565215%" y="0px" height="26px" width="95.65217391304348%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158703), 'end': new Date(1795933158749) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 16 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 2 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 48 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="4.0%"></rect> <rect class="deserialization-time-proportion" x="4.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="4.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="4.0%" y="0px" height="26px" width="96.0%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158653), 'end': new Date(1795933158703) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 17 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 47 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="6.0%"></rect> <rect class="deserialization-time-proportion" x="6.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="6.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="6.0%" y="0px" height="26px" width="94.0%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158653), 'end': new Date(1795933158703) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 14 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 46 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 3 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.769230769230769%"></rect> <rect class="deserialization-time-proportion" x="5.769230769230769%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="5.769230769230769%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="5.769230769230769%" y="0px" height="26px" width="88.46153846153845%"></rect> <rect class="shuffle-write-time-proportion" x="94.23076923076923%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="94.23076923076923%" y="0px" height="26px" width="5.769230769230769%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158602), 'end': new Date(1795933158654) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 15 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 5 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 46 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="9.803921568627452%"></rect> <rect class="deserialization-time-proportion" x="9.803921568627452%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="9.803921568627452%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="9.803921568627452%" y="0px" height="26px" width="90.19607843137254%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158602), 'end': new Date(1795933158653) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 12 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 48 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.88235294117647%"></rect> <rect class="deserialization-time-proportion" x="5.88235294117647%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="5.88235294117647%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="5.88235294117647%" y="0px" height="26px" width="94.11764705882354%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158552), 'end': new Date(1795933158603) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 13 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 2 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 48 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="4.0%"></rect> <rect class="deserialization-time-proportion" x="4.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="4.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="4.0%" y="0px" height="26px" width="96.0%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158552), 'end': new Date(1795933158602) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 10 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 1 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 48 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.769230769230769%"></rect> <rect class="deserialization-time-proportion" x="5.769230769230769%" y="0px" height="26px" width="1.9230769230769231%"></rect> <rect class="shuffle-read-time-proportion" x="7.6923076923076925%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="7.6923076923076925%" y="0px" height="26px" width="92.3076923076923%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158501), 'end': new Date(1795933158553) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 11 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 2 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 49 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="3.9215686274509802%"></rect> <rect class="deserialization-time-proportion" x="3.9215686274509802%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="3.9215686274509802%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="3.9215686274509802%" y="0px" height="26px" width="96.07843137254902%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158501), 'end': new Date(1795933158552) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 9 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 46 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="6.122448979591836%"></rect> <rect class="deserialization-time-proportion" x="6.122448979591836%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="6.122448979591836%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="6.122448979591836%" y="0px" height="26px" width="93.87755102040816%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158452), 'end': new Date(1795933158501) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 8 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 2 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 48 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="4.0%"></rect> <rect class="deserialization-time-proportion" x="4.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="4.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="4.0%" y="0px" height="26px" width="96.0%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158451), 'end': new Date(1795933158501) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 6 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 2 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 47 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.769230769230769%"></rect> <rect class="deserialization-time-proportion" x="5.769230769230769%" y="0px" height="26px" width="3.8461538461538463%"></rect> <rect class="shuffle-read-time-proportion" x="9.615384615384615%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="9.615384615384615%" y="0px" height="26px" width="90.38461538461539%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158399), 'end': new Date(1795933158451) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 7 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 1 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 49 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.660377358490567%"></rect> <rect class="deserialization-time-proportion" x="5.660377358490567%" y="0px" height="26px" width="1.8867924528301887%"></rect> <rect class="shuffle-read-time-proportion" x="7.547169811320755%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="7.547169811320755%" y="0px" height="26px" width="92.45283018867924%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158399), 'end': new Date(1795933158452) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 5 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 44 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="6.382978723404255%"></rect> <rect class="deserialization-time-proportion" x="6.382978723404255%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="6.382978723404255%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="6.382978723404255%" y="0px" height="26px" width="93.61702127659575%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158352), 'end': new Date(1795933158399) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 4 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 4 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 50 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="7.4074074074074066%"></rect> <rect class="deserialization-time-proportion" x="7.4074074074074066%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="7.4074074074074066%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="7.4074074074074066%" y="0px" height="26px" width="92.5925925925926%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158346), 'end': new Date(1795933158400) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 3 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 48 ms <br>Shuffle Write Time: 2 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.660377358490567%"></rect> <rect class="deserialization-time-proportion" x="5.660377358490567%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="5.660377358490567%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="5.660377358490567%" y="0px" height="26px" width="90.56603773584906%"></rect> <rect class="shuffle-write-time-proportion" x="96.22641509433963%" y="0px" height="26px" width="3.7735849056603774%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158299), 'end': new Date(1795933158352) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 2 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 51 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="5.555555555555555%"></rect> <rect class="deserialization-time-proportion" x="5.555555555555555%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="5.555555555555555%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="5.555555555555555%" y="0px" height="26px" width="94.44444444444444%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158293), 'end': new Date(1795933158347) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 1 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 3 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 85 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 0 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="3.4090909090909087%"></rect> <rect class="deserialization-time-proportion" x="3.4090909090909087%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="3.4090909090909087%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="3.4090909090909087%" y="0px" height="26px" width="96.5909090909091%"></rect> <rect class="shuffle-write-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158206), 'end': new Date(1795933158294) } , { 'className': 'task task-assignment-timeline-object', 'group': 'driver', 'content': '<div class="task-assignment-timeline-content" data-bs-toggle="tooltip" data-bs-html="true" data-bs-container="body" data-bs-title="Task 0 (attempt 0)<br> Status: SUCCESS<br> Launch Time: 2026/11/29 11:49:18 <br>Scheduler Delay: 4 ms <br>Task Deserialization Time: 0 ms <br>Shuffle Read Time: 0 ms <br>Executor Computing Time: 87 ms <br>Shuffle Write Time: 0 ms <br>Result Serialization Time: 4 ms <br>Getting Result Time: 0 ms"> <svg class="task-assignment-timeline-duration-bar"> <rect class="scheduler-delay-proportion" x="0%" y="0px" height="26px" width="4.2105263157894735%"></rect> <rect class="deserialization-time-proportion" x="4.2105263157894735%" y="0px" height="26px" width="0.0%"></rect> <rect class="shuffle-read-time-proportion" x="4.2105263157894735%" y="0px" height="26px" width="0.0%"></rect> <rect class="executor-runtime-proportion" x="4.2105263157894735%" y="0px" height="26px" width="91.57894736842104%"></rect> <rect class="shuffle-write-time-proportion" x="95.78947368421052%" y="0px" height="26px" width="0.0%"></rect> <rect class="serialization-time-proportion" x="95.78947368421052%" y="0px" height="26px" width="4.2105263157894735%"></rect> <rect class="getting-result-time-proportion" x="100.0%" y="0px" height="26px" width="0.0%"></rect></svg>', 'start': new Date(1795933158205), 'end': new Date(1795933158300) } ], 1795933158205, 1795933158749, 330)
+    </script><div id="parent-container">
+          <script type="module" src="/static/utils.js"></script>
+          <script type="module" src="/static/stagepage.js"></script>
+          <script type="module" nonce="ccffa4e9-000a-4b76-82e0-326d6f48ffed">
+import {setTaskThreadDumpEnabled} from "/static/stagepage.js";
+
+setTaskThreadDumpEnabled(true);
+</script>
+        </div>
+            </div>
+          </div>
+        </div>
+        <footer class="footer mt-auto py-2 bg-body-tertiary border-top">
+      <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center small text-body-secondary">
+          <span>4.3.0</span>
+          <span>Started: 2026/11/29 11:49:14</span><span id="footer-uptime" data-start-time="1795933154560"></span>
+          <span>puppyseal</span>
+        </div>
+      </div>
+    </footer>
+      </body>
+    </html>

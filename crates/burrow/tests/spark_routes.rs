@@ -328,6 +328,77 @@ async fn passthrough_forwards_the_query_verbatim_and_strips_attempt() {
 }
 
 #[tokio::test]
+async fn spark_43_connect_sessions_and_operations_pass_through() {
+    let mock = mock_with_app("RUNNING").await;
+    let base = format!("/proxy/{APP}/api/v1/applications/{APP}/connect");
+    mock.json(
+        &format!("{base}/sessions"),
+        r#"[{"sessionId":"s-1","userId":"alice","startTimestamp":1,"finishTimestamp":0,"totalExecution":2,"totalTime":15}]"#,
+    )
+    .await;
+    mock.json(
+        &format!("{base}/sessions/s-1"),
+        r#"{"sessionId":"s-1","userId":"alice","startTimestamp":1,"finishTimestamp":0,"totalExecution":2,"totalTime":15}"#,
+    )
+    .await;
+    mock.json(
+        &format!("{base}/operations"),
+        r#"[{"jobTag":"tag-1","operationId":"op-1","sessionId":"s-1","userId":"alice","state":"CLOSED","jobIds":["0"]}]"#,
+    )
+    .await;
+    mock.json(
+        &format!("{base}/operations/detail"),
+        r#"{"jobTag":"tag-1","operationId":"op-1","sessionId":"s-1","userId":"alice","state":"CLOSED","jobIds":["0"]}"#,
+    )
+    .await;
+    let h = Harness::start(cfg(&mock.base())).await;
+
+    let sessions = h
+        .get(&format!(
+            "/api/spark/{APP}/connect/sessions?offset=0&length=2"
+        ))
+        .await;
+    assert_eq!(sessions.status, 200);
+    assert_eq!(sessions.json()[0]["sessionId"], "s-1");
+    assert_eq!(
+        mock.hits(&format!("{base}/sessions?offset=0&length=2"))
+            .await,
+        1
+    );
+
+    let session = h
+        .get(&format!(
+            "/api/spark/{APP}/connect/sessions/s-1?userId=YWxpY2U"
+        ))
+        .await;
+    assert_eq!(session.status, 200);
+    assert_eq!(session.json()["userId"], "alice");
+    assert_eq!(
+        mock.hits(&format!("{base}/sessions/s-1?userId=YWxpY2U"))
+            .await,
+        1
+    );
+
+    let operations = h.get(&format!("/api/spark/{APP}/connect/operations")).await;
+    assert_eq!(operations.status, 200);
+    assert_eq!(operations.json()[0]["operationId"], "op-1");
+    assert_eq!(mock.hits(&format!("{base}/operations")).await, 1);
+
+    let detail = h
+        .get(&format!(
+            "/api/spark/{APP}/connect/operations/detail?jobTag=tag-1"
+        ))
+        .await;
+    assert_eq!(detail.status, 200);
+    assert_eq!(detail.json()["jobTag"], "tag-1");
+    assert_eq!(
+        mock.hits(&format!("{base}/operations/detail?jobTag=tag-1"))
+            .await,
+        1
+    );
+}
+
+#[tokio::test]
 async fn passthrough_caches_and_revalidates_with_304() {
     let mock = mock_with_app("RUNNING").await;
     mock.json(

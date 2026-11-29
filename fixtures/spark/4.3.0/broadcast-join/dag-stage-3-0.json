@@ -1,0 +1,71 @@
+{
+  "kind": "stage",
+  "granularity": "rdd",
+  "stages": [
+    {
+      "stageId": 3,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 3",
+      "clusters": [
+        {
+          "id": "cluster_spark_plan_124",
+          "name": "AQEShuffleRead",
+          "parentId": null
+        },
+        {
+          "id": "cluster_spark_plan_128",
+          "name": "WholeStageCodegen (3)",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 8,
+          "name": "ShuffledRowRDD",
+          "callsite": "collect at /Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/broadcast_join.py:11",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_124"
+        },
+        {
+          "id": 9,
+          "name": "MapPartitionsRDD",
+          "callsite": "collect at /Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/broadcast_join.py:11",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_128"
+        },
+        {
+          "id": 10,
+          "name": "MapPartitionsRDD",
+          "callsite": "collect at /Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/broadcast_join.py:11",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_128"
+        }
+      ],
+      "edges": [
+        {
+          "from": 8,
+          "to": 9
+        },
+        {
+          "from": 9,
+          "to": 10
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 7,
+      "to": 8,
+      "fromStage": null,
+      "toStage": 3
+    }
+  ]
+}

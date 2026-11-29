@@ -28,7 +28,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 
 const { cleanup, fireEvent, render, screen, within } = await import("@testing-library/react");
-const { ContainerPicker, parseLogsLink } = await import("./ContainerPicker");
+const { ContainerPicker } = await import("./ContainerPicker");
+const { parseLogsLink } = await import("./links");
 const fixture = JSON.parse(readFileSync(resolve(process.cwd(), "../fixtures/rm/app/finished/appattempts.json"), "utf8")) as {
   appAttempts: { appAttempt: AppAttempt[] };
 };

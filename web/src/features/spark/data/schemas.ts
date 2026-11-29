@@ -5,7 +5,8 @@
  *   ApplicationInfo · JobData · StageData · TaskData · ExecutorSummary · RDDStorageInfo · RDDPartitionInfo ·
  *   EnvironmentInfo · SQLExecutionUIData (+ SparkPlanGraphNode/Edge) · StreamingStatistics/BatchInfo/ReceiverInfo.
  *
- * Shapes verified against `fixtures/spark/{3.5.9,4.2.0}/<workload>/rest/*.json` (16 workloads). Where Spark's own UI
+ * Shapes verified against `fixtures/spark/{3.5.9,3.5.10,4.2.0,4.3.0}/<workload>/rest/*.json` (61 workload captures).
+ * Where Spark's own UI
  * computes a value from REST keys (elapsed, fractions, quantile labels) the schema keeps the REST keys verbatim and the
  * UI stamps a `spark.<entity>.derived.*` field id.
  *
@@ -429,6 +430,8 @@ export type SparkEnvironment = z.infer<typeof SparkEnvironmentSchema>;
 export const SparkSqlPlanNodeSchema = obj({
   nodeId: num,
   nodeName: strOpt,
+  /** 4.3 adds the expression/detail line Spark prints under the node name. */
+  desc: strOpt,
   planLine: strOpt,
   wholeStageCodegenId: num.nullish(),
   metrics: listOf(obj({ name: strOpt, value: strOpt })).nullish(),
@@ -454,9 +457,44 @@ export const SparkSqlExecutionSchema = obj({
   successJobIds: listOf(num).nullish(),
   failedJobIds: listOf(num).nullish(),
   errorMessage: strOpt,
+  /** 4.3: runtime SQL configurations changed by this execution. */
+  modifiedConfigs: z.record(str, str).nullish(),
 });
 export type SparkSqlExecution = z.infer<typeof SparkSqlExecutionSchema>;
 export const SparkSqlExecutionsSchema = listOf(SparkSqlExecutionSchema);
+
+/* ── Spark Connect (4.3+) ─────────────────────────────────────────────────────────────────────────────────────── */
+
+export const SparkConnectSessionSchema = obj({
+  sessionId: str,
+  userId: str,
+  startTimestamp: num.nullish(),
+  finishTimestamp: num.nullish(),
+  totalExecution: num.nullish(),
+  totalTime: num.nullish(),
+});
+export type SparkConnectSession = z.infer<typeof SparkConnectSessionSchema>;
+export const SparkConnectSessionsSchema = listOf(SparkConnectSessionSchema);
+
+export const SparkConnectOperationSchema = obj({
+  jobTag: strOpt,
+  operationId: str,
+  sessionId: strOpt,
+  userId: strOpt,
+  statement: strOpt,
+  state: strOpt,
+  startTimestamp: num.nullish(),
+  finishTimestamp: num.nullish(),
+  closeTimestamp: num.nullish(),
+  duration: num.nullish(),
+  executionTime: num.nullish(),
+  sparkSessionTags: listOf(str).nullish(),
+  jobIds: listOf(str).nullish(),
+  sqlExecIds: listOf(str).nullish(),
+  detail: strOpt,
+});
+export type SparkConnectOperation = z.infer<typeof SparkConnectOperationSchema>;
+export const SparkConnectOperationsSchema = listOf(SparkConnectOperationSchema);
 
 /* ── streaming ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -578,3 +616,5 @@ export const taskKey = (taskId: number | string): string => String(taskId);
 export const executorKey = (id: string): string => id;
 export const rddKey = (id: number | string): string => String(id);
 export const sqlKey = (id: number | string): string => String(id);
+export const connectSessionKey = (id: string): string => id;
+export const connectOperationKey = (id: string): string => id;

@@ -204,10 +204,16 @@ GET /api/spark/{appId}/executors   GET …/allexecutors     GET …/executors/{e
 GET /api/spark/{appId}/storage/rdd   GET …/storage/rdd/{rddId}
 GET /api/spark/{appId}/environment
 GET /api/spark/{appId}/sql[?details&planDescription&offset&length]   GET …/sql/{executionId}[?details&planDescription]
+GET /api/spark/{appId}/connect/sessions[?offset&length]              GET …/connect/sessions/{sessionId}?userId={base64url}
+GET /api/spark/{appId}/connect/operations[?offset&length]            GET …/connect/operations/detail?jobTag={encoded}
 GET /api/spark/{appId}/streaming/{statistics|receivers|batches|…}
 ```
 Spark failures map to: `404 not_found` (unknown app/path), `503 unavailable` (`error.code="unavailable"` with `hint`, e.g. no history server
 for a finished app), `502` unreachable.
+
+The four Connect resources exist in Spark 4.3 and newer. On a classic Spark 4.3 application they answer `200` with empty
+arrays; before 4.3 the upstream `404` is preserved. A Connect session's `userId` query is the unpadded URL-safe Base64
+encoding Spark itself expects. `modifiedConfigs` on SQL executions and `desc` on SQL plan nodes are optional 4.3 additions.
 
 For Spark 2.x, SQL list and execution routes retain the same response schema: when Spark's SQL REST route answers 404 and
 the application document reports a 2.x version, burrow reads the Spark UI's SQL list and execution pages and converts their
@@ -234,7 +240,7 @@ type DagNode    = { id: number; name: string; callsite: string; cached: boolean;
                     barrier?: boolean; determinism?: "determinate" | "unordered" | "indeterminate" };
 type DagEdge    = { from: number | null; to: number | null; fromStage?: number | null; toStage?: number | null };
 ```
-Verified against real captures (see `docs/spark-rest-and-dag.md`, fixtures for Spark 4.2.0 and 3.5.9):
+Verified against real captures (see `docs/spark-rest-and-dag.md`, fixtures for Spark 3.5.9, 3.5.10, 4.2.0 and 4.3.0):
 Spark's REST API **never** exposes the RDD operation graph — it is emitted as a DOT graph in the job/stage page HTML
 (`#dag-viz-metadata`); the SQL plan DAG *is* in REST (`/sql/{id}?details=true&planDescription=true` → `nodes[]`/`edges[]`);
 SKIPPED stages have no DAG on their own stage page, so the extractor must read the enclosing **job** page for them;

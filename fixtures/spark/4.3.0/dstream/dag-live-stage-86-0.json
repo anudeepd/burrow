@@ -1,0 +1,72 @@
+{
+  "kind": "stage",
+  "granularity": "rdd",
+  "stages": [
+    {
+      "stageId": 86,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 86",
+      "clusters": [
+        {
+          "id": "cluster_8",
+          "name": "parallelize",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 48,
+          "name": "PythonRDD",
+          "callsite": "RDD at PythonRDD.scala:59",
+          "cached": true,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": null
+        },
+        {
+          "id": 260,
+          "name": "PythonRDD",
+          "callsite": "call at /Users/puppyseal/Documents/code_repos/burrow/.venv/lib/python3.12/site-packages/py4j/clientserver.py:644",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": null
+        },
+        {
+          "id": 261,
+          "name": "PairwiseRDD",
+          "callsite": "call at /Users/puppyseal/Documents/code_repos/burrow/.venv/lib/python3.12/site-packages/py4j/clientserver.py:644",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": null
+        },
+        {
+          "id": 8,
+          "name": "ParallelCollectionRDD",
+          "callsite": "readRDDFromFile at PythonRDD.scala:326",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": "cluster_8"
+        }
+      ],
+      "edges": [
+        {
+          "from": 8,
+          "to": 48
+        },
+        {
+          "from": 48,
+          "to": 260
+        },
+        {
+          "from": 260,
+          "to": 261
+        }
+      ]
+    }
+  ],
+  "edges": []
+}

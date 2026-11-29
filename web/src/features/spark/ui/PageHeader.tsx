@@ -9,6 +9,7 @@ const PAGE_DESCRIPTIONS: Record<string, string> = {
   Storage: "Browse cached RDDs and their partition and memory usage.",
   Environment: "Review Spark properties, runtime details, and classpaths.",
   SQL: "Explore SQL executions and the plans Spark generated for them.",
+  Connect: "Inspect Spark Connect sessions and the operations that ran in them.",
   Streaming: "Track streaming batches, processing rates, and latency.",
 };
 

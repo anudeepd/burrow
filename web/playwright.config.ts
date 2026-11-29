@@ -22,9 +22,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // Fixture pages can mount thousands of rows or hundreds of SVG nodes. Keep local runs from exhausting Chromium
-  // resources and distorting the frame-budget checks; callers can still override with PW_WORKERS or --workers.
-  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : 2,
+  // Fixture pages can mount thousands of rows or hundreds of SVG nodes. One local worker keeps fetch timing and
+  // Chromium resource pressure stable; callers can still override with PW_WORKERS or --workers.
+  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : 1,
   timeout: 45_000,
   expect: {
     timeout: 10_000,

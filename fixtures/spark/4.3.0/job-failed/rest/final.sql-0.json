@@ -1,0 +1,50 @@
+{
+  "id" : 0,
+  "status" : "FAILED",
+  "description" : "collect at /Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/job_failed.py:31",
+  "planDescription" : "== Physical Plan ==\n* Project (3)\n+- ArrowEvalPython (2)\n   +- * Range (1)\n\n\n(1) Range [codegen id : 1]\nOutput [1]: [id#0L]\nArguments: Range (0, 10, step=1, splits=Some(2))\n\n(2) ArrowEvalPython\nInput [1]: [id#0L]\nArguments: [bad(id#0L)#1], [pythonUDF0#3], 101\n\n(3) Project [codegen id : 2]\nOutput [1]: [pythonUDF0#3 AS bad(id)#2]\nInput [2]: [id#0L, pythonUDF0#3]\n\n",
+  "submissionTime" : "2026-11-29T06:18:55.241GMT",
+  "duration" : 760,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ 2 ],
+  "nodes" : [ {
+    "nodeId" : 4,
+    "nodeName" : "Range",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Range (0, 10, step=1, splits=2)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "ArrowEvalPython",
+    "metrics" : [ ],
+    "desc" : "ArrowEvalPython [bad(id#0L)#1], [pythonUDF0#3], 101"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [pythonUDF0#3 AS bad(id)#2]"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 1
+  }, {
+    "fromId" : 4,
+    "toId" : 2
+  } ],
+  "queryId" : "01a225f4-e175-784c-bb84-95f958401f4f",
+  "errorMessage" : "[PYTHON_EXCEPTION] An exception was thrown from the Python worker: Traceback (most recent call last):\n  File \"/Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/job_failed.py\", line 28, in bad\n    return 1 // (x - x)\n           ~~^^~~~~~~~~\nZeroDivisionError: integer division or modulo by zero\n SQLSTATE: 38000",
+  "rootExecutionId" : 0,
+  "modifiedConfigs" : { }
+}

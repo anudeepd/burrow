@@ -72,3 +72,5 @@ jobs:
         run: node web/scripts/check-sonar-quality.mjs
         env:
           SONAR_PROJECT_KEY: ${{ steps.sonar-auth.outputs.project-key }}
+          SONAR_BRANCH: ${{ github.event_name != 'pull_request' && github.ref_name || '' }}
+          SONAR_PULL_REQUEST: ${{ github.event.pull_request.number || '' }}

@@ -1,0 +1,155 @@
+{
+  "kind": "job",
+  "granularity": "rdd",
+  "jobId": 6,
+  "stages": [
+    {
+      "stageId": 12,
+      "attempt": 0,
+      "skipped": true,
+      "label": "Stage 12 (skipped)",
+      "clusters": [
+        {
+          "id": "cluster_1",
+          "name": "parallelize",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 41,
+          "name": "PythonRDD",
+          "callsite": "RDD at PythonRDD.scala:59",
+          "cached": true,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": null
+        },
+        {
+          "id": 101,
+          "name": "PythonRDD",
+          "callsite": "call at /Users/puppyseal/Documents/code_repos/burrow/.venv/lib/python3.12/site-packages/py4j/clientserver.py:644",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": null
+        },
+        {
+          "id": 102,
+          "name": "PairwiseRDD",
+          "callsite": "call at /Users/puppyseal/Documents/code_repos/burrow/.venv/lib/python3.12/site-packages/py4j/clientserver.py:644",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": null
+        },
+        {
+          "id": 1,
+          "name": "ParallelCollectionRDD",
+          "callsite": "readRDDFromFile at PythonRDD.scala:326",
+          "cached": false,
+          "barrier": false,
+          "determinism": "determinate",
+          "clusterId": "cluster_1"
+        }
+      ],
+      "edges": [
+        {
+          "from": 1,
+          "to": 41
+        },
+        {
+          "from": 41,
+          "to": 101
+        },
+        {
+          "from": 101,
+          "to": 102
+        }
+      ]
+    },
+    {
+      "stageId": 13,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 13",
+      "clusters": [
+        {
+          "id": "cluster_74",
+          "name": "partitionBy",
+          "parentId": null
+        },
+        {
+          "id": "cluster_75",
+          "name": "mapPartitions",
+          "parentId": null
+        },
+        {
+          "id": "cluster_43_1795933165000",
+          "name": "foreachRDD @ 11:49:25",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 105,
+          "name": "PythonRDD",
+          "callsite": "RDD at PythonRDD.scala:59",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": null
+        },
+        {
+          "id": 103,
+          "name": "ShuffledRDD",
+          "callsite": "partitionBy at NativeMethodAccessorImpl.java:0",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_74"
+        },
+        {
+          "id": 104,
+          "name": "MapPartitionsRDD",
+          "callsite": "mapPartitions at PythonRDD.scala:197",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_75"
+        },
+        {
+          "id": 119,
+          "name": "PythonRDD",
+          "callsite": "RDD at PythonRDD.scala:59",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_43_1795933165000"
+        }
+      ],
+      "edges": [
+        {
+          "from": 103,
+          "to": 104
+        },
+        {
+          "from": 104,
+          "to": 105
+        },
+        {
+          "from": 105,
+          "to": 119
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 102,
+      "to": 103,
+      "fromStage": 12,
+      "toStage": 13
+    }
+  ]
+}

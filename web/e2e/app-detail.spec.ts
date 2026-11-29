@@ -30,7 +30,7 @@ interface AppFixture {
   app: Record<string, unknown>;
 }
 interface AttemptsFixture {
-  appAttempts: { appAttempt: { appAttemptId: string }[] };
+  appAttempts: { appAttempt: { appAttemptId: string; containerId: string }[] };
 }
 interface ContainersFixture {
   container?: { containerId: string } | { containerId: string }[];
@@ -238,6 +238,42 @@ for (const theme of ["dark", "light"] as const) {
       await page.goto(`/apps/${FINISHED_APP}/attempts/${attemptId}?parity=1`);
       await expect(page.locator('[data-burrow="containers-unavailable"]')).toBeAttached();
       await shoot(page, `finished-attempt-detail-${theme}`);
+    });
+
+    test("finished attempt keeps the empty explanation visible and opens aggregated logs in Burrow", async ({ page }) => {
+      const attempts = fixture<AttemptsFixture>("finished", "appattempts.json").appAttempts.appAttempt;
+      const attemptId = attempts[0]!.appAttemptId;
+      const containerId = attempts[0]!.containerId;
+
+      await page.goto(`/apps/${FINISHED_APP}/attempts/${attemptId}`);
+      const empty = page.locator('[data-burrow="containers-unavailable"]');
+      await expect(empty).toBeVisible();
+
+      const clipping = await empty.evaluate((element) => {
+        const feedback = element.parentElement?.parentElement;
+        if (!feedback) return null;
+        const emptyRect = element.getBoundingClientRect();
+        const feedbackRect = feedback.getBoundingClientRect();
+        return {
+          emptyBottom: emptyRect.bottom,
+          feedbackBottom: feedbackRect.bottom,
+          feedbackClientHeight: feedback.clientHeight,
+          feedbackScrollHeight: feedback.scrollHeight,
+        };
+      });
+
+      expect(clipping).not.toBeNull();
+      expect(clipping!.feedbackScrollHeight).toBeLessThanOrEqual(clipping!.feedbackClientHeight + 1);
+      expect(clipping!.emptyBottom).toBeLessThanOrEqual(clipping!.feedbackBottom + 1);
+
+      const aggregatedLogs = page.getByRole("link", { name: "Open aggregated logs" });
+      await expect(aggregatedLogs).toHaveAttribute("href", new RegExp(`^/apps/${FINISHED_APP}/logs\\?container=`));
+      await aggregatedLogs.click();
+      await expect(page).toHaveURL(new RegExp(`/apps/${FINISHED_APP}/logs\\?container=${containerId}`));
+      await expect(page.getByRole("navigation", { name: "Application sections" }).getByRole("link", { name: "Logs" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
     });
   });
 }

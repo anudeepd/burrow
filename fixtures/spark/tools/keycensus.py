@@ -17,6 +17,8 @@ import sys
 from collections import defaultdict
 
 DYNAMIC_MAPS = {"tasks", "executorSummary", "executorLogs", "killedTasksSummary", "attributes", "resources", "peakMemoryMetrics_"}
+APP_ID = re.compile(r"\b(?:local|application)[-_][\w-]+")
+UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
 def endpoint_of(path: str) -> str:
@@ -25,6 +27,8 @@ def endpoint_of(path: str) -> str:
     for seg in p.split("/"):
         if re.fullmatch(r"\d+", seg):
             parts.append("{n}")
+        elif UUID.fullmatch(seg):
+            parts.append("{id}")
         elif re.fullmatch(r"(local|application)[-_][\w-]+", seg) and seg != "{app}":
             parts.append("{app}")
         else:
@@ -43,7 +47,7 @@ def walk(v, path, acc):
     ent["count"] += 1
     if isinstance(v, dict):
         for k, x in v.items():
-            seg = k
+            seg = APP_ID.sub("{app}", k)
             if re.fullmatch(r"\d+", k) or path.rsplit(".", 1)[-1] in DYNAMIC_MAPS:
                 seg = "{key}"
             walk(x, f"{path}.{seg}" if path else seg, acc)

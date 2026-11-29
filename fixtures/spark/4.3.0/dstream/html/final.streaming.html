@@ -1,0 +1,741 @@
+<!DOCTYPE html><html data-bs-theme="light">
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script src="/static/scroll-button.js" type="module"></script><script nonce="902f2964-b9fb-404b-a360-b2385748dfd5">setUIRoot('')</script>
+        <script nonce="902f2964-b9fb-404b-a360-b2385748dfd5">document.documentElement.setAttribute('data-bs-theme',localStorage.getItem('spark-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))</script>
+        <script nonce="902f2964-b9fb-404b-a360-b2385748dfd5">setAppBasePath('')</script>
+        
+        
+        
+        <link rel="shortcut icon" href="/static/spark-logo.svg"></link>
+        <title>burrow-dstream - Streaming Statistics</title>
+      </head>
+      <body class="d-flex flex-column min-vh-100">
+        <div id="loading-overlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center d-none">
+          <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <h3 class="mt-2">Loading...</h3>
+          </div>
+        </div>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img class="spark-logo" src="/static/spark-logo.svg" alt="Spark Logo" height="36"/>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav me-auto"><li class="nav-item">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li><li class="nav-item active">
+        <a class="nav-link" href="/streaming/">Streaming</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/SQL/">SQL / DataFrame</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="burrow-dstream" class="text-nowrap">burrow-dstream</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+            <button id="theme-toggle" class="btn btn-sm btn-link text-decoration-none fs-5 ms-2 p-0" type="button" title="Toggle dark mode"></button>
+          </div>
+        </nav>
+        <div class="container-fluid flex-fill">
+          <div class="row">
+            <div class="col-12">
+              <h3 class="align-bottom text-nowrap overflow-hidden text-truncate">
+                Streaming Statistics
+                
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <script src="/static/d3.min.js"></script><link rel="stylesheet" href="/static/streaming-page.css" type="text/css"/><script type="module" src="/static/streaming-page.js"></script><script type="module" nonce="902f2964-b9fb-404b-a360-b2385748dfd5">
+import {getOnClickTimelineFunction} from "/static/streaming-page.js";
+
+onClickTimeline = getOnClickTimelineFunction();
+</script><div>Running batches of
+      <strong>
+        1 second 
+      </strong>
+      for
+      <strong>
+        16 seconds 782 ms
+      </strong>
+      since
+      <strong>
+        2026/11/29 11:49:23
+      </strong>
+      (<strong>17</strong>
+      completed batches, <strong>0</strong> records)
+    </div><br/><script nonce="902f2964-b9fb-404b-a360-b2385748dfd5">var timeFormat = {};
+timeFormat[1795933164000] = '11:49:24';
+timeFormat[1795933165000] = '11:49:25';
+timeFormat[1795933166000] = '11:49:26';
+timeFormat[1795933167000] = '11:49:27';
+timeFormat[1795933168000] = '11:49:28';
+timeFormat[1795933169000] = '11:49:29';
+timeFormat[1795933170000] = '11:49:30';
+timeFormat[1795933171000] = '11:49:31';
+timeFormat[1795933172000] = '11:49:32';
+timeFormat[1795933173000] = '11:49:33';
+timeFormat[1795933174000] = '11:49:34';
+timeFormat[1795933175000] = '11:49:35';
+timeFormat[1795933176000] = '11:49:36';
+timeFormat[1795933177000] = '11:49:37';
+timeFormat[1795933178000] = '11:49:38';
+timeFormat[1795933179000] = '11:49:39';
+timeFormat[1795933180000] = '11:49:40';</script><script nonce="902f2964-b9fb-404b-a360-b2385748dfd5">var timeTipStrings = {};
+timeTipStrings[1795933164000] = timeFormat[1795933164000];
+timeTipStrings[1795933165000] = timeFormat[1795933165000];
+timeTipStrings[1795933166000] = timeFormat[1795933166000];
+timeTipStrings[1795933167000] = timeFormat[1795933167000];
+timeTipStrings[1795933168000] = timeFormat[1795933168000];
+timeTipStrings[1795933169000] = timeFormat[1795933169000];
+timeTipStrings[1795933170000] = timeFormat[1795933170000];
+timeTipStrings[1795933171000] = timeFormat[1795933171000];
+timeTipStrings[1795933172000] = timeFormat[1795933172000];
+timeTipStrings[1795933173000] = timeFormat[1795933173000];
+timeTipStrings[1795933174000] = timeFormat[1795933174000];
+timeTipStrings[1795933175000] = timeFormat[1795933175000];
+timeTipStrings[1795933176000] = timeFormat[1795933176000];
+timeTipStrings[1795933177000] = timeFormat[1795933177000];
+timeTipStrings[1795933178000] = timeFormat[1795933178000];
+timeTipStrings[1795933179000] = timeFormat[1795933179000];
+timeTipStrings[1795933180000] = timeFormat[1795933180000];</script><table id="stat-table" class="table table-bordered" style="width: auto">
+      <thead>
+        <tr>
+          <th style="width: 160px;"></th>
+          <th style="width: 492px;">Timelines (Last 17 batches, 0 active, 17 completed)</th>
+          <th style="width: 350px;">Histograms</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="vertical-align: middle;">
+            <div style="width: 160px;">
+              <div>
+              <span class="expand-input-rate">
+                    <span class="expand-input-rate-arrow arrow-closed"></span>
+                    <a data-bs-toggle="tooltip" title="Show/hide details of each receiver">
+      <strong>Input Rate</strong>
+    </a>
+                  </span>
+              </div>
+              
+              <div>Avg: 0.00 records/sec</div>
+            </div>
+          </td>
+          <td class="timeline"><div id="all-stream-records-timeline"></div></td>
+          <td class="histogram"><div id="all-stream-records-histogram"></div></td>
+        </tr>
+      <tr id="inputs-table" class="d-none">
+          <td colspan="3">
+            <table class="table table-bordered" style="width: auto">
+      <thead>
+        <tr>
+          <th style="width: 151px;"></th>
+          <th style="width: 167px; padding: 8px 0 8px 0"><div style="margin: 0 8px 0 8px">Status</div></th>
+          <th style="width: 167px; padding: 8px 0 8px 0"><div style="margin: 0 8px 0 8px">Executor ID / Host</div></th>
+          <th style="width: 166px; padding: 8px 0 8px 0"><div style="margin: 0 8px 0 8px">Last Error Time</div></th>
+          <th>Last Error Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+      <td rowspan="2" style="vertical-align: middle; width: 151px;">
+        <div style="width: 151px;">
+          <div style="word-wrap: break-word;"><strong>Queue stream [0]</strong></div>
+          <div>Avg: 0.00 records/sec</div>
+        </div>
+      </td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td><div style="width: 342px;">-</div></td>
+    </tr><tr>
+      <td colspan="3" class="timeline">
+        <div id="stream-0-records-timeline"></div>
+      </td>
+      <td class="histogram"><div id="stream-0-records-histogram"></div></td>
+    </tr>
+      </tbody>
+    </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: middle;">
+            <div style="width: 160px;">
+              <div><strong>Scheduling Delay <sup>
+      (<a data-bs-toggle="tooltip" title="Time taken by Streaming scheduler to submit jobs of a batch">?</a>)
+    </sup></strong></div>
+              <div>Avg: 5 ms</div>
+            </div>
+          </td>
+          <td class="timeline"><div id="scheduling-delay-timeline"></div></td>
+          <td class="histogram"><div id="scheduling-delay-histogram"></div></td>
+        </tr>
+        <tr>
+          <td style="vertical-align: middle;">
+            <div style="width: 160px;">
+              <div><strong>Processing Time <sup>
+      (<a data-bs-toggle="tooltip" title="Time taken to process all jobs of a batch">?</a>)
+    </sup></strong></div>
+              <div>Avg: 566 ms</div>
+            </div>
+          </td>
+          <td class="timeline"><div id="processing-time-timeline"></div></td>
+          <td class="histogram"><div id="processing-time-histogram"></div></td>
+        </tr>
+        <tr>
+          <td style="vertical-align: middle;">
+            <div style="width: 160px;">
+              <div><strong>Total Delay <sup>
+      (<a data-bs-toggle="tooltip" title="Total time taken to handle a batch">?</a>)
+    </sup></strong></div>
+              <div>Avg: 571 ms</div>
+            </div>
+          </td>
+          <td class="timeline"><div id="total-delay-timeline"></div></td>
+          <td class="histogram"><div id="total-delay-histogram"></div></td>
+        </tr>
+      </tbody>
+    </table><script type="module" nonce="902f2964-b9fb-404b-a360-b2385748dfd5">
+import {registerTimeline} from "/static/streaming-page.js";
+import {drawHistogram} from "/static/streaming-page.js";
+import {registerHistogram} from "/static/streaming-page.js";
+import {drawTimeline} from "/static/streaming-page.js";
+
+$(document).ready(function() {
+    var v1 = [{"x": 1795933164000, "y": 0.0},{"x": 1795933165000, "y": 0.0},{"x": 1795933166000, "y": 0.0},{"x": 1795933167000, "y": 0.0},{"x": 1795933168000, "y": 0.0},{"x": 1795933169000, "y": 0.0},{"x": 1795933170000, "y": 0.0},{"x": 1795933171000, "y": 0.0},{"x": 1795933172000, "y": 0.0},{"x": 1795933173000, "y": 0.0},{"x": 1795933174000, "y": 0.0},{"x": 1795933175000, "y": 0.0},{"x": 1795933176000, "y": 0.0},{"x": 1795933177000, "y": 0.0},{"x": 1795933178000, "y": 0.0},{"x": 1795933179000, "y": 0.0},{"x": 1795933180000, "y": 0.0}];
+var v2 = [{"x": 1795933164000, "y": 0.002},{"x": 1795933165000, "y": 0.081},{"x": 1795933166000, "y": 0.0},{"x": 1795933167000, "y": 0.001},{"x": 1795933168000, "y": 0.0},{"x": 1795933169000, "y": 0.0},{"x": 1795933170000, "y": 0.0},{"x": 1795933171000, "y": 0.001},{"x": 1795933172000, "y": 0.0},{"x": 1795933173000, "y": 0.001},{"x": 1795933174000, "y": 0.0},{"x": 1795933175000, "y": 0.0},{"x": 1795933176000, "y": 0.0},{"x": 1795933177000, "y": 0.0},{"x": 1795933178000, "y": 0.001},{"x": 1795933179000, "y": 0.0},{"x": 1795933180000, "y": 0.0}];
+var v3 = [{"x": 1795933164000, "y": 1.025},{"x": 1795933165000, "y": 0.603},{"x": 1795933166000, "y": 0.544},{"x": 1795933167000, "y": 0.549},{"x": 1795933168000, "y": 0.527},{"x": 1795933169000, "y": 0.539},{"x": 1795933170000, "y": 0.537},{"x": 1795933171000, "y": 0.54},{"x": 1795933172000, "y": 0.535},{"x": 1795933173000, "y": 0.559},{"x": 1795933174000, "y": 0.538},{"x": 1795933175000, "y": 0.509},{"x": 1795933176000, "y": 0.548},{"x": 1795933177000, "y": 0.516},{"x": 1795933178000, "y": 0.516},{"x": 1795933179000, "y": 0.506},{"x": 1795933180000, "y": 0.531}];
+var v4 = [{"x": 1795933164000, "y": 1.027},{"x": 1795933165000, "y": 0.684},{"x": 1795933166000, "y": 0.544},{"x": 1795933167000, "y": 0.55},{"x": 1795933168000, "y": 0.527},{"x": 1795933169000, "y": 0.539},{"x": 1795933170000, "y": 0.537},{"x": 1795933171000, "y": 0.541},{"x": 1795933172000, "y": 0.535},{"x": 1795933173000, "y": 0.56},{"x": 1795933174000, "y": 0.538},{"x": 1795933175000, "y": 0.509},{"x": 1795933176000, "y": 0.548},{"x": 1795933177000, "y": 0.516},{"x": 1795933178000, "y": 0.517},{"x": 1795933179000, "y": 0.506},{"x": 1795933180000, "y": 0.531}];
+registerTimeline(0.0, 0.0);
+registerHistogram(v1.map(function(d) { return d.y; }), 0.0, 0.0);
+var v5 = [{"x": 1795933164000, "y": 0.0},{"x": 1795933165000, "y": 0.0},{"x": 1795933166000, "y": 0.0},{"x": 1795933167000, "y": 0.0},{"x": 1795933168000, "y": 0.0},{"x": 1795933169000, "y": 0.0},{"x": 1795933170000, "y": 0.0},{"x": 1795933171000, "y": 0.0},{"x": 1795933172000, "y": 0.0},{"x": 1795933173000, "y": 0.0},{"x": 1795933174000, "y": 0.0},{"x": 1795933175000, "y": 0.0},{"x": 1795933176000, "y": 0.0},{"x": 1795933177000, "y": 0.0},{"x": 1795933178000, "y": 0.0},{"x": 1795933179000, "y": 0.0},{"x": 1795933180000, "y": 0.0}];
+registerTimeline(0.0, 0.0);
+registerHistogram(v5.map(function(d) { return d.y; }), 0.0, 0.0);
+registerTimeline(0.0, 1.027);
+registerHistogram(v2.map(function(d) { return d.y; }), 0.0, 1.027);
+registerTimeline(0.0, 1.027);
+registerHistogram(v3.map(function(d) { return d.y; }), 0.0, 1.027);
+registerTimeline(0.0, 1.027);
+registerHistogram(v4.map(function(d) { return d.y; }), 0.0, 1.027);
+    drawTimeline('#all-stream-records-timeline', v1, 1795933164000, 1795933180000, 0.0, 0.0, 'records/sec');
+drawHistogram('#all-stream-records-histogram', v1.map(function(d) { return d.y; }), 0.0, 0.0, 'records/sec');
+drawTimeline('#stream-0-records-timeline', v5, 1795933164000, 1795933180000, 0.0, 0.0, 'records/sec');
+drawHistogram('#stream-0-records-histogram', v5.map(function(d) { return d.y; }), 0.0, 0.0, 'records/sec');
+drawTimeline('#scheduling-delay-timeline', v2, 1795933164000, 1795933180000, 0.0, 1.027, 'sec');
+drawHistogram('#scheduling-delay-histogram', v2.map(function(d) { return d.y; }), 0.0, 1.027, 'sec');
+drawTimeline('#processing-time-timeline', v3, 1795933164000, 1795933180000, 0.0, 1.027, 'sec', 1.0);
+drawHistogram('#processing-time-histogram', v3.map(function(d) { return d.y; }), 0.0, 1.027, 'sec', 1.0);
+drawTimeline('#total-delay-timeline', v4, 1795933164000, 1795933180000, 0.0, 1.027, 'sec');
+drawHistogram('#total-delay-histogram', v4.map(function(d) { return d.y; }), 0.0, 1.027, 'sec');
+});</script><div class="row">
+          <div class="col-12">
+            <span id="completedBatches" class="collapse-table" data-bs-toggle="collapse" data-bs-target="#aggregated-completedBatches" aria-expanded="true" aria-controls="aggregated-completedBatches" data-collapse-name="collapse-aggregated-completedBatches">
+              <h4>
+                <span class="collapse-table-arrow arrow-open"></span>
+                <a>Completed Batches (last 17
+                  out of 17)</a>
+              </h4>
+            </span>
+            <div class="collapsible-table collapse show" id="aggregated-completedBatches">
+              <div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center">
+        <span class="pe-1">Page: </span>
+        <ul class="pagination mb-0">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+      <div>
+        <form id="form-completedBatches-table-top-page" method="get" action="/streaming/?&completedBatches.sort=Batch+Time&completedBatches.desc=true#completedBatches" class="d-flex align-items-center gap-1 mb-0">
+          <input type="hidden" name="completedBatches.desc" value="true"/><input type="hidden" name="completedBatches.sort" value="Batch Time"/>
+          <label class="text-nowrap">1 Pages. Jump to</label>
+          <input type="text" name="completedBatches.page" id="form-completedBatches-table-top-page-no" value="1" class="form-control form-control-sm" style="width: 60px;"/>
+
+          <label class="text-nowrap">. Show </label>
+          <input type="text" id="form-completedBatches-table-top-page-size" name="completedBatches.pageSize" value="100" class="form-control form-control-sm" style="width: 60px;"/>
+          <label class="text-nowrap">items in a page.</label>
+
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Go</button>
+        </form>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="completedBatches-table">
+          <thead>
+      <tr><th>
+            <a href="/streaming/?&completedBatches.sort=Batch+Time&completedBatches.desc=false&completedBatches.pageSize=100#completedBatches">
+              <span data-bs-toggle="tooltip" title="">
+      Batch Time&nbsp;&#x25BE;
+    </span>
+            </a>
+          </th><th>
+              <a href="/streaming/?&completedBatches.sort=Records&completedBatches.pageSize=100#completedBatches">
+                <span data-bs-toggle="tooltip" title="">
+      Records
+    </span>
+              </a>
+            </th><th>
+              <a href="/streaming/?&completedBatches.sort=Scheduling+Delay&completedBatches.pageSize=100#completedBatches">
+                <span data-bs-toggle="tooltip" title="Time taken by Streaming scheduler to submit jobs of a batch">
+      Scheduling Delay
+    </span>
+              </a>
+            </th><th>
+              <a href="/streaming/?&completedBatches.sort=Processing+Time&completedBatches.pageSize=100#completedBatches">
+                <span data-bs-toggle="tooltip" title="Time taken to process all jobs of a batch">
+      Processing Time
+    </span>
+              </a>
+            </th><th>
+              <a href="/streaming/?&completedBatches.sort=Total+Delay&completedBatches.pageSize=100#completedBatches">
+                <span data-bs-toggle="tooltip" title="Total time taken to handle a batch">
+      Total Delay
+    </span>
+              </a>
+            </th><th>
+              <span data-bs-toggle="tooltip" title="">
+      Output Ops: Succeeded/Total
+    </span>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr>
+      <td id="batch-1795933180000" isFailed="false">
+        <a href="batch?id=1795933180000">
+          2026/11/29 11:49:40
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933179000" isFailed="false">
+        <a href="batch?id=1795933179000">
+          2026/11/29 11:49:39
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933178000" isFailed="false">
+        <a href="batch?id=1795933178000">
+          2026/11/29 11:49:38
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 1 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933177000" isFailed="false">
+        <a href="batch?id=1795933177000">
+          2026/11/29 11:49:37
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933176000" isFailed="false">
+        <a href="batch?id=1795933176000">
+          2026/11/29 11:49:36
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933175000" isFailed="false">
+        <a href="batch?id=1795933175000">
+          2026/11/29 11:49:35
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933174000" isFailed="false">
+        <a href="batch?id=1795933174000">
+          2026/11/29 11:49:34
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933173000" isFailed="false">
+        <a href="batch?id=1795933173000">
+          2026/11/29 11:49:33
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 1 ms </td>
+      <td> 0.6 s </td>
+      <td> 0.6 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933172000" isFailed="false">
+        <a href="batch?id=1795933172000">
+          2026/11/29 11:49:32
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933171000" isFailed="false">
+        <a href="batch?id=1795933171000">
+          2026/11/29 11:49:31
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 1 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933170000" isFailed="false">
+        <a href="batch?id=1795933170000">
+          2026/11/29 11:49:30
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933169000" isFailed="false">
+        <a href="batch?id=1795933169000">
+          2026/11/29 11:49:29
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933168000" isFailed="false">
+        <a href="batch?id=1795933168000">
+          2026/11/29 11:49:28
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933167000" isFailed="false">
+        <a href="batch?id=1795933167000">
+          2026/11/29 11:49:27
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 1 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.6 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933166000" isFailed="false">
+        <a href="batch?id=1795933166000">
+          2026/11/29 11:49:26
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 0 ms </td>
+      <td> 0.5 s </td>
+      <td> 0.5 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933165000" isFailed="false">
+        <a href="batch?id=1795933165000">
+          2026/11/29 11:49:25
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 81 ms </td>
+      <td> 0.6 s </td>
+      <td> 0.7 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr><tr>
+      <td id="batch-1795933164000" isFailed="false">
+        <a href="batch?id=1795933164000">
+          2026/11/29 11:49:24
+        </a>
+      </td>
+      <td> 0 records </td>
+      <td> 2 ms </td>
+      <td> 1 s </td>
+      <td> 1 s </td><td class="progress-cell">
+      <div class="progress-stacked" title="3/3">
+      <span class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center">
+        3/3
+      </span>
+      <div class="progress" role="progressbar" aria-label="Completed" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100.0%">
+        <div class="progress-bar progress-completed"></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Running" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0.0%">
+        <div class="progress-bar progress-started"></div>
+      </div>
+    </div>
+    </td>
+    </tr>
+          </tbody>
+        </table>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center">
+        <span class="pe-1">Page: </span>
+        <ul class="pagination mb-0">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+      <div>
+        <form id="form-completedBatches-table-bottom-page" method="get" action="/streaming/?&completedBatches.sort=Batch+Time&completedBatches.desc=true#completedBatches" class="d-flex align-items-center gap-1 mb-0">
+          <input type="hidden" name="completedBatches.desc" value="true"/><input type="hidden" name="completedBatches.sort" value="Batch Time"/>
+          <label class="text-nowrap">1 Pages. Jump to</label>
+          <input type="text" name="completedBatches.page" id="form-completedBatches-table-bottom-page-no" value="1" class="form-control form-control-sm" style="width: 60px;"/>
+
+          <label class="text-nowrap">. Show </label>
+          <input type="text" id="form-completedBatches-table-bottom-page-size" name="completedBatches.pageSize" value="100" class="form-control form-control-sm" style="width: 60px;"/>
+          <label class="text-nowrap">items in a page.</label>
+
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Go</button>
+        </form>
+      </div>
+    </div>
+      </div>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+        <footer class="footer mt-auto py-2 bg-body-tertiary border-top">
+      <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center small text-body-secondary">
+          <span>4.3.0</span>
+          <span>Started: 2026/11/29 11:49:22</span><span id="footer-uptime" data-start-time="1795933162062"></span>
+          <span>puppyseal</span>
+        </div>
+      </div>
+    </footer>
+      </body>
+    </html>

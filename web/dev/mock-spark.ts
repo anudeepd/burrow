@@ -1,7 +1,7 @@
 /**
  * Dev-mock of the Spark slice of the burrow API (docs/contracts/api.md §4).
  *
- * Everything replayed here is a REAL captured payload from `fixtures/spark/{4.2.0,3.5.9}/<workload>/rest/**`
+ * Everything replayed here is a REAL captured payload from `fixtures/spark/{3.5.9,3.5.10,4.2.0,4.3.0}/<workload>/rest/**`
  * (indexed from each workload's `MANIFEST.json`). The only synthesized routes are `/source`, the RM identity of the
  * fixture apps (the workloads ran on `local[2]`, so no RM ever had them — see `rmIdentityResponse`), the `/dag/*` route
  * (persisted goldens parsed from Spark's HTML dot pages) and the Spark-exact `taskList` pagination/sort/status and
@@ -16,7 +16,7 @@ import { errorResponse, jsonResponse, MOCK_RM_HOST, MOCK_SHS_HOST } from "./mock
 export interface SparkScenario {
   appId: string;
   workload: string;
-  version: "4.2.0" | "3.5.9";
+  version: "3.5.9" | "3.5.10" | "4.2.0" | "4.3.0";
   phase: "final" | "live";
 }
 
@@ -38,6 +38,8 @@ export const SPARK_SCENARIOS: readonly SparkScenario[] = [
   { appId: "application_1791010000001_0014", workload: "barrier-scopes", version: "4.2.0", phase: "final" },
   { appId: "application_1791010000001_0015", workload: "long-running", version: "4.2.0", phase: "final" },
   { appId: "application_1791010000001_0016", workload: "rdd-wordcount", version: "3.5.9", phase: "final" },
+  { appId: "application_1791010000001_0017", workload: "spark-connect", version: "4.3.0", phase: "final" },
+  { appId: "application_1791010000001_0018", workload: "rdd-wordcount", version: "3.5.10", phase: "final" },
 ];
 
 /** Deliberately resolvable-but-unavailable app (SHS has no event log) so the SPA's honest path is reachable. */
@@ -438,7 +440,12 @@ async function rmIdentityResponse(path: string, req: Request): Promise<Response 
 
 /* ── synthesized: /dag/* ────────────────────────────────────────────────────────────────────────────────────── */
 
-const OTHER_VERSION: Record<string, string> = { "4.2.0": "3.5.9", "3.5.9": "4.2.0" };
+const OTHER_VERSION: Record<string, string> = {
+  "4.3.0": "4.2.0",
+  "4.2.0": "3.5.9",
+  "3.5.10": "3.5.9",
+  "3.5.9": "4.2.0",
+};
 
 async function serveDag(sc: SparkScenario, kind: "job" | "stage", ids: string, jobId: string | null, req: Request): Promise<Response> {
   const golden = `dag-${kind}-${ids}.json`;

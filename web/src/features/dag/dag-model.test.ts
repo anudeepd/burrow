@@ -458,6 +458,19 @@ describe("SQL plan adaptation", () => {
     expect(graph.nodes[0]?.detail).toBe("Range (0, 10000, step=1, splits=4)");
   });
 
+  it("uses Spark 4.3's per-node desc before reconstructing a plan line", () => {
+    const graph = buildSqlPlanGraph({
+      id: 3,
+      status: "COMPLETED",
+      description: "select id from range",
+      planDescription: "Range (0, 10, step=1, splits=4)",
+      nodes: [{ nodeId: 1, nodeName: "Range", desc: "Range (0, 10, step=1, splits=4)" }],
+      edges: [],
+    });
+
+    expect(graph.nodes[0]?.detail).toBe("Range (0, 10, step=1, splits=4)");
+  });
+
   it("counts nullable or unnamed operators without inventing codegen boundary nodes", () => {
     expect(planOperatorCount(undefined)).toBe(0);
     expect(planOperatorCount(null)).toBe(0);

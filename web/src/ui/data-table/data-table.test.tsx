@@ -65,7 +65,7 @@ vi.mock("../scroll-bottom-fade", async (importOriginal) => {
 
 window.__BURROW_PARITY__ = true;
 
-const { cleanup, createEvent, fireEvent, render, screen } = await import("@testing-library/react");
+const { act, cleanup, createEvent, fireEvent, render, screen } = await import("@testing-library/react");
 const { DataTable, defaultVisibilityOf } = await import("./data-table");
 const { Datum } = await import("../datum");
 const { EmptyState, ErrorState } = await import("../feedback");
@@ -888,6 +888,50 @@ describe("DataTable", () => {
     renderTable({ data: [], error: <ErrorState title="Unavailable" message="Try again" /> });
     expect(screen.getByRole("alert").className).toContain("flex-row");
     expect(screen.getByText("Try again")).toBeTruthy();
+  });
+
+  it("measures empty feedback and applies its min-height while the table chrome is visible", () => {
+    const observers: ResizeObserverCallback[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observers.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    const view = renderTable({ data: [], empty: <EmptyState title="Nothing matched" /> });
+    const root = view.container.querySelector<HTMLElement>("[data-burrow-table-root]")!;
+    const table = screen.getByRole("table", { name: "Nodes" });
+    const content = table.firstElementChild as HTMLElement;
+    const feedback = screen.getByText("Nothing matched").closest<HTMLElement>(".w-full")!;
+    Object.defineProperty(root, "offsetHeight", { configurable: true, value: 500 });
+    Object.defineProperty(table, "offsetHeight", { configurable: true, value: 300 });
+    Object.defineProperty(content, "offsetHeight", { configurable: true, value: 100 });
+    Object.defineProperty(feedback, "scrollHeight", { configurable: true, value: 120 });
+
+    act(() => {
+      for (const observe of observers) observe([], {} as ResizeObserver);
+    });
+    expect(root.style.minHeight).toBeTruthy();
+
+    act(() => {
+      for (const observe of observers) observe([], {} as ResizeObserver);
+    });
+    Object.defineProperty(feedback, "scrollHeight", { configurable: true, value: 140 });
+    act(() => {
+      for (const observe of observers) observe([], {} as ResizeObserver);
+    });
+    expect(root.style.minHeight).toBeTruthy();
+  });
+
+  it("leaves feedback sizing to the browser when ResizeObserver is unavailable", () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    renderTable({ data: [], empty: <EmptyState title="Nothing matched" /> });
+    expect(screen.getByText("Nothing matched")).toBeTruthy();
   });
 
   it("preserves the declared default sort without offering to remove it", () => {

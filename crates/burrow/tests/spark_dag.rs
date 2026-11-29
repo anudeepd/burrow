@@ -1,16 +1,12 @@
 //! Fixture-oracle test for the Spark DAG extractor (no JVM, no network).
 //!
-//! `fixtures/spark/{4.2.0,3.5.9}/<workload>/html/*.html` are real captured Spark UI pages, and
+//! `fixtures/spark/{3.5.9,3.5.10,4.2.0,4.3.0}/<workload>/html/*.html` are real captured Spark UI pages, and
 //! `dag-*.json` next to them are the reference parser's output
 //! (`fixtures/spark/tools/dagparse.py`, itself machine-checked by `--verify`). This test reparses every
 //! captured job/stage page with `burrow_core::spark::dag` and asserts the produced JSON **deep-equals**
 //! the golden (structure-equal; key order and number formatting are irrelevant).
 //!
-//! Expected inventory per Spark version (verified against the fixtures, 2026-10-03):
-//! * 361 job/stage HTML pages, of which **276 carry a graph** and 85 are placeholders (`#no-info` for an
-//!   unknown id, or the "No tasks have started yet" page of a SKIPPED stage) ⇒ no golden;
-//! * **90** REST-only fallback goldens (`dag-fallback-job-N.json`, built from `rest/final.{job-N,stages}.json`)
-//!   ⇒ **366 goldens per version**, exactly the number `dagparse.py --verify` reports.
+//! The exact inventory per version is asserted below; 4.3.0 includes the Spark Connect corpus.
 //!
 //! Error shapes are pinned too: unknown stage / unknown job, a missing-metadata placeholder, truncated HTML
 //! and HTML that is not valid UTF-8 (a "foreign charset" capture) must never yield a silent partial DAG.
@@ -286,34 +282,42 @@ fn first_difference(expected: &Value, actual: &Value) -> String {
 
 #[test]
 fn every_captured_page_reproduces_its_golden() {
-    let mut t = Tally::default();
-    for version in ["4.2.0", "3.5.9"] {
+    let expected = [
+        ("3.5.9", 15, 361, 276, 85, 90),
+        ("3.5.10", 15, 352, 267, 85, 89),
+        ("4.2.0", 15, 361, 276, 85, 90),
+        ("4.3.0", 16, 429, 321, 108, 101),
+    ];
+    for (version, workload_count, pages, goldens, no_graph, fallback) in expected {
+        let mut t = Tally::default();
         check_version(version, &mut t);
+        assert!(
+            t.mismatches.is_empty(),
+            "{version}: {} DAG mismatch(es):\n{}",
+            t.mismatches.len(),
+            t.mismatches.join("\n")
+        );
+        assert_eq!(
+            workloads(version).len(),
+            workload_count,
+            "{version} workload count"
+        );
+        assert_eq!(t.pages, pages, "{version} pages");
+        assert_eq!(t.goldens, goldens, "{version} graph goldens");
+        assert_eq!(t.no_graph, no_graph, "{version} placeholder pages");
+        assert_eq!(t.fallback_goldens, fallback, "{version} fallback goldens");
+        println!(
+            "{version}: pages={} goldens(rdd)={} placeholders={} goldens(fallback)={} | \
+             largest DAG: {} stages / {} nodes / {} edges",
+            t.pages,
+            t.goldens,
+            t.no_graph,
+            t.fallback_goldens,
+            t.max_stages,
+            t.max_nodes,
+            t.max_edges
+        );
     }
-    println!(
-        "spark fixtures: pages={} goldens(rdd)={} placeholder-pages={} goldens(fallback)={} \
-         mismatches={} | largest DAG: {} stages / {} nodes / {} edges",
-        t.pages,
-        t.goldens,
-        t.no_graph,
-        t.fallback_goldens,
-        t.mismatches.len(),
-        t.max_stages,
-        t.max_nodes,
-        t.max_edges
-    );
-    assert!(
-        t.mismatches.is_empty(),
-        "{} DAG mismatch(es):\n{}",
-        t.mismatches.len(),
-        t.mismatches.join("\n")
-    );
-    // Two versions: 361 pages, 276 RDD goldens, 85 placeholders, 90 fallback goldens each ⇒ 366 goldens.
-    assert_eq!(t.pages, 722);
-    assert_eq!(t.goldens, 552);
-    assert_eq!(t.no_graph, 170);
-    assert_eq!(t.fallback_goldens, 180);
-    assert_eq!(t.goldens + t.fallback_goldens, 732, "366 per Spark version");
 }
 
 #[test]

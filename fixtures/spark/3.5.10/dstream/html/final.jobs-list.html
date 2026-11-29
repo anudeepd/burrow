@@ -1,0 +1,3961 @@
+<!DOCTYPE html><html>
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/vis-timeline-graph2d.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><link rel="stylesheet" href="/static/timeline-view.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery-3.5.1.min.js"></script><script src="/static/vis-timeline-graph2d.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/timeline-view.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script>setUIRoot('')</script>
+        <script>setAppBasePath('')</script>
+        
+        
+        <link rel="shortcut icon" href="/static/spark-logo-77x50px-hd.png"></link>
+        <title>burrow-dstream - Spark Jobs</title>
+      </head>
+      <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img src="/static/spark-logo-77x50px-hd.png"/>
+                <span class="version">3.5.10</span>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav mr-auto"><li class="nav-item active">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/streaming/">Streaming</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="burrow-dstream" class="text-nowrap">burrow-dstream</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+          </div>
+        </nav>
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-12">
+              <h3 style="vertical-align: bottom; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis;">
+                Spark Jobs
+                <sup>
+      (<a data-toggle="tooltip" data-placement="top" title="A job is triggered by an action, like count() or saveAsTextFile(). Click on a job to see information about the stages of tasks inside it.">?</a>)
+    </sup>
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div>
+        <ul class="list-unstyled">
+          <li>
+
+            <strong>User:</strong>
+            puppyseal
+          </li>
+          <li>
+            <strong>Total Uptime:</strong>
+            18 s
+          </li>
+          <li>
+            <strong>Scheduling Mode: </strong>
+            FIFO
+          </li>
+          
+          <li id="completed-summary">
+                <a href="#completed"><strong>Completed Jobs:</strong></a>
+                85
+              </li>
+          
+        </ul>
+      </div><span class="expand-application-timeline">
+      <span class="expand-application-timeline-arrow arrow-closed"></span>
+      <a data-toggle="tooltip" title="Shows when jobs started and ended and when executors joined or left. Drag to scroll.
+       Click Enable Zooming and use mouse wheel to zoom in/out." data-placement="top">
+        Event Timeline
+      </a>
+    </span><div id="application-timeline" class="collapsed">
+      
+      
+      <div class="control-panel">
+        <div id="application-timeline-zoom-lock">
+          <input type="checkbox"></input>
+          <span>Enable zooming</span>
+        </div>
+      </div>
+    </div><script type="text/javascript">
+      drawApplicationTimeline(
+[
+  {
+    'id': 'executors',
+    'content': '<div>Executors</div><div class="legend-area"><svg width="150px" height="55px">      <rect class="executor-added-legend" x="5px" y="5px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="17px">Added</text>      <rect class="executor-removed-legend" x="5px" y="30px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="42px">Removed</text>    </svg></div>',
+  },
+  {
+    'id': 'jobs',
+    'content': '<div>Jobs</div><div class="legend-area"><svg width="150px" height="85px">      <rect class="succeeded-job-legend" x="5px" y="5px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="17px">Succeeded</text>      <rect class="failed-job-legend" x="5px" y="30px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="42px">Failed</text>      <rect class="running-job-legend" x="5px" y="55px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="67px">Running</text>    </svg></div>',
+  }
+]
+        ,[
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932786082),
+  'end': new Date(1795932786527),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:06] (Job 0)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:06' +
+     '<br>Completed: 2026/11/29 11:43:06">' +
+    'Streaming job from [output operation 0, batch time 11:43:06] (Job 0)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932786534),
+  'end': new Date(1795932786590),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:06] (Job 1)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:06' +
+     '<br>Completed: 2026/11/29 11:43:06">' +
+    'Streaming job from [output operation 0, batch time 11:43:06] (Job 1)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932786605),
+  'end': new Date(1795932786728),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:06] (Job 2)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:06' +
+     '<br>Completed: 2026/11/29 11:43:06">' +
+    'Streaming job from [output operation 1, batch time 11:43:06] (Job 2)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932786740),
+  'end': new Date(1795932786841),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:06] (Job 3)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:06' +
+     '<br>Completed: 2026/11/29 11:43:06">' +
+    'Streaming job from [output operation 2, batch time 11:43:06] (Job 3)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932786848),
+  'end': new Date(1795932786901),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:06] (Job 4)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:06' +
+     '<br>Completed: 2026/11/29 11:43:06">' +
+    'Streaming job from [output operation 2, batch time 11:43:06] (Job 4)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932787051),
+  'end': new Date(1795932787209),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:07] (Job 5)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:07' +
+     '<br>Completed: 2026/11/29 11:43:07">' +
+    'Streaming job from [output operation 0, batch time 11:43:07] (Job 5)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932787215),
+  'end': new Date(1795932787264),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:07] (Job 6)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:07' +
+     '<br>Completed: 2026/11/29 11:43:07">' +
+    'Streaming job from [output operation 0, batch time 11:43:07] (Job 6)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932787276),
+  'end': new Date(1795932787424),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:07] (Job 7)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:07' +
+     '<br>Completed: 2026/11/29 11:43:07">' +
+    'Streaming job from [output operation 1, batch time 11:43:07] (Job 7)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932787435),
+  'end': new Date(1795932787539),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:07] (Job 8)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:07' +
+     '<br>Completed: 2026/11/29 11:43:07">' +
+    'Streaming job from [output operation 2, batch time 11:43:07] (Job 8)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932787545),
+  'end': new Date(1795932787598),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:07] (Job 9)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:07' +
+     '<br>Completed: 2026/11/29 11:43:07">' +
+    'Streaming job from [output operation 2, batch time 11:43:07] (Job 9)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932788083),
+  'end': new Date(1795932788231),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:08] (Job 10)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:08' +
+     '<br>Completed: 2026/11/29 11:43:08">' +
+    'Streaming job from [output operation 0, batch time 11:43:08] (Job 10)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932788236),
+  'end': new Date(1795932788287),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:08] (Job 11)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:08' +
+     '<br>Completed: 2026/11/29 11:43:08">' +
+    'Streaming job from [output operation 0, batch time 11:43:08] (Job 11)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932788298),
+  'end': new Date(1795932788454),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:08] (Job 12)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:08' +
+     '<br>Completed: 2026/11/29 11:43:08">' +
+    'Streaming job from [output operation 1, batch time 11:43:08] (Job 12)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932788466),
+  'end': new Date(1795932788566),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:08] (Job 13)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:08' +
+     '<br>Completed: 2026/11/29 11:43:08">' +
+    'Streaming job from [output operation 2, batch time 11:43:08] (Job 13)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932788572),
+  'end': new Date(1795932788618),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:08] (Job 14)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:08' +
+     '<br>Completed: 2026/11/29 11:43:08">' +
+    'Streaming job from [output operation 2, batch time 11:43:08] (Job 14)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932789078),
+  'end': new Date(1795932789225),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:09] (Job 15)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:09' +
+     '<br>Completed: 2026/11/29 11:43:09">' +
+    'Streaming job from [output operation 0, batch time 11:43:09] (Job 15)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932789230),
+  'end': new Date(1795932789288),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:09] (Job 16)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:09' +
+     '<br>Completed: 2026/11/29 11:43:09">' +
+    'Streaming job from [output operation 0, batch time 11:43:09] (Job 16)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932789298),
+  'end': new Date(1795932789441),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:09] (Job 17)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:09' +
+     '<br>Completed: 2026/11/29 11:43:09">' +
+    'Streaming job from [output operation 1, batch time 11:43:09] (Job 17)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932789451),
+  'end': new Date(1795932789553),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:09] (Job 18)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:09' +
+     '<br>Completed: 2026/11/29 11:43:09">' +
+    'Streaming job from [output operation 2, batch time 11:43:09] (Job 18)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932789558),
+  'end': new Date(1795932789606),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:09] (Job 19)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:09' +
+     '<br>Completed: 2026/11/29 11:43:09">' +
+    'Streaming job from [output operation 2, batch time 11:43:09] (Job 19)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932790079),
+  'end': new Date(1795932790226),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:10] (Job 20)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:10' +
+     '<br>Completed: 2026/11/29 11:43:10">' +
+    'Streaming job from [output operation 0, batch time 11:43:10] (Job 20)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932790231),
+  'end': new Date(1795932790279),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:10] (Job 21)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:10' +
+     '<br>Completed: 2026/11/29 11:43:10">' +
+    'Streaming job from [output operation 0, batch time 11:43:10] (Job 21)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932790289),
+  'end': new Date(1795932790438),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:10] (Job 22)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:10' +
+     '<br>Completed: 2026/11/29 11:43:10">' +
+    'Streaming job from [output operation 1, batch time 11:43:10] (Job 22)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932790449),
+  'end': new Date(1795932790546),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:10] (Job 23)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:10' +
+     '<br>Completed: 2026/11/29 11:43:10">' +
+    'Streaming job from [output operation 2, batch time 11:43:10] (Job 23)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932790551),
+  'end': new Date(1795932790599),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:10] (Job 24)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:10' +
+     '<br>Completed: 2026/11/29 11:43:10">' +
+    'Streaming job from [output operation 2, batch time 11:43:10] (Job 24)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932791076),
+  'end': new Date(1795932791218),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:11] (Job 25)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:11' +
+     '<br>Completed: 2026/11/29 11:43:11">' +
+    'Streaming job from [output operation 0, batch time 11:43:11] (Job 25)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932791223),
+  'end': new Date(1795932791271),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:11] (Job 26)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:11' +
+     '<br>Completed: 2026/11/29 11:43:11">' +
+    'Streaming job from [output operation 0, batch time 11:43:11] (Job 26)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932791281),
+  'end': new Date(1795932791425),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:11] (Job 27)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:11' +
+     '<br>Completed: 2026/11/29 11:43:11">' +
+    'Streaming job from [output operation 1, batch time 11:43:11] (Job 27)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932791435),
+  'end': new Date(1795932791537),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:11] (Job 28)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:11' +
+     '<br>Completed: 2026/11/29 11:43:11">' +
+    'Streaming job from [output operation 2, batch time 11:43:11] (Job 28)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932791542),
+  'end': new Date(1795932791591),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:11] (Job 29)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:11' +
+     '<br>Completed: 2026/11/29 11:43:11">' +
+    'Streaming job from [output operation 2, batch time 11:43:11] (Job 29)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932792059),
+  'end': new Date(1795932792196),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:12] (Job 30)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:12' +
+     '<br>Completed: 2026/11/29 11:43:12">' +
+    'Streaming job from [output operation 0, batch time 11:43:12] (Job 30)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932792201),
+  'end': new Date(1795932792248),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:12] (Job 31)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:12' +
+     '<br>Completed: 2026/11/29 11:43:12">' +
+    'Streaming job from [output operation 0, batch time 11:43:12] (Job 31)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932792257),
+  'end': new Date(1795932792399),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:12] (Job 32)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:12' +
+     '<br>Completed: 2026/11/29 11:43:12">' +
+    'Streaming job from [output operation 1, batch time 11:43:12] (Job 32)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932792408),
+  'end': new Date(1795932792504),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:12] (Job 33)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:12' +
+     '<br>Completed: 2026/11/29 11:43:12">' +
+    'Streaming job from [output operation 2, batch time 11:43:12] (Job 33)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932792510),
+  'end': new Date(1795932792558),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:12] (Job 34)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:12' +
+     '<br>Completed: 2026/11/29 11:43:12">' +
+    'Streaming job from [output operation 2, batch time 11:43:12] (Job 34)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932793080),
+  'end': new Date(1795932793225),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:13] (Job 35)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:13' +
+     '<br>Completed: 2026/11/29 11:43:13">' +
+    'Streaming job from [output operation 0, batch time 11:43:13] (Job 35)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932793229),
+  'end': new Date(1795932793280),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:13] (Job 36)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:13' +
+     '<br>Completed: 2026/11/29 11:43:13">' +
+    'Streaming job from [output operation 0, batch time 11:43:13] (Job 36)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932793290),
+  'end': new Date(1795932793435),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:13] (Job 37)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:13' +
+     '<br>Completed: 2026/11/29 11:43:13">' +
+    'Streaming job from [output operation 1, batch time 11:43:13] (Job 37)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932793444),
+  'end': new Date(1795932793549),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:13] (Job 38)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:13' +
+     '<br>Completed: 2026/11/29 11:43:13">' +
+    'Streaming job from [output operation 2, batch time 11:43:13] (Job 38)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932793554),
+  'end': new Date(1795932793601),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:13] (Job 39)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:13' +
+     '<br>Completed: 2026/11/29 11:43:13">' +
+    'Streaming job from [output operation 2, batch time 11:43:13] (Job 39)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932794075),
+  'end': new Date(1795932794211),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:14] (Job 40)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:14' +
+     '<br>Completed: 2026/11/29 11:43:14">' +
+    'Streaming job from [output operation 0, batch time 11:43:14] (Job 40)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932794215),
+  'end': new Date(1795932794267),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:14] (Job 41)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:14' +
+     '<br>Completed: 2026/11/29 11:43:14">' +
+    'Streaming job from [output operation 0, batch time 11:43:14] (Job 41)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932794277),
+  'end': new Date(1795932794417),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:14] (Job 42)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:14' +
+     '<br>Completed: 2026/11/29 11:43:14">' +
+    'Streaming job from [output operation 1, batch time 11:43:14] (Job 42)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932794427),
+  'end': new Date(1795932794521),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:14] (Job 43)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:14' +
+     '<br>Completed: 2026/11/29 11:43:14">' +
+    'Streaming job from [output operation 2, batch time 11:43:14] (Job 43)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932794525),
+  'end': new Date(1795932794576),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:14] (Job 44)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:14' +
+     '<br>Completed: 2026/11/29 11:43:14">' +
+    'Streaming job from [output operation 2, batch time 11:43:14] (Job 44)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932795043),
+  'end': new Date(1795932795190),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:15] (Job 45)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:15' +
+     '<br>Completed: 2026/11/29 11:43:15">' +
+    'Streaming job from [output operation 0, batch time 11:43:15] (Job 45)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932795200),
+  'end': new Date(1795932795248),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:15] (Job 46)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:15' +
+     '<br>Completed: 2026/11/29 11:43:15">' +
+    'Streaming job from [output operation 0, batch time 11:43:15] (Job 46)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932795262),
+  'end': new Date(1795932795415),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:15] (Job 47)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:15' +
+     '<br>Completed: 2026/11/29 11:43:15">' +
+    'Streaming job from [output operation 1, batch time 11:43:15] (Job 47)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932795428),
+  'end': new Date(1795932795529),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:15] (Job 48)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:15' +
+     '<br>Completed: 2026/11/29 11:43:15">' +
+    'Streaming job from [output operation 2, batch time 11:43:15] (Job 48)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932795534),
+  'end': new Date(1795932795584),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:15] (Job 49)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:15' +
+     '<br>Completed: 2026/11/29 11:43:15">' +
+    'Streaming job from [output operation 2, batch time 11:43:15] (Job 49)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932796058),
+  'end': new Date(1795932796194),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:16] (Job 50)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:16' +
+     '<br>Completed: 2026/11/29 11:43:16">' +
+    'Streaming job from [output operation 0, batch time 11:43:16] (Job 50)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932796199),
+  'end': new Date(1795932796245),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:16] (Job 51)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:16' +
+     '<br>Completed: 2026/11/29 11:43:16">' +
+    'Streaming job from [output operation 0, batch time 11:43:16] (Job 51)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932796255),
+  'end': new Date(1795932796396),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:16] (Job 52)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:16' +
+     '<br>Completed: 2026/11/29 11:43:16">' +
+    'Streaming job from [output operation 1, batch time 11:43:16] (Job 52)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932796405),
+  'end': new Date(1795932796499),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:16] (Job 53)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:16' +
+     '<br>Completed: 2026/11/29 11:43:16">' +
+    'Streaming job from [output operation 2, batch time 11:43:16] (Job 53)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932796503),
+  'end': new Date(1795932796555),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:16] (Job 54)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:16' +
+     '<br>Completed: 2026/11/29 11:43:16">' +
+    'Streaming job from [output operation 2, batch time 11:43:16] (Job 54)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932797082),
+  'end': new Date(1795932797223),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:17] (Job 55)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:17' +
+     '<br>Completed: 2026/11/29 11:43:17">' +
+    'Streaming job from [output operation 0, batch time 11:43:17] (Job 55)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932797228),
+  'end': new Date(1795932797273),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:17] (Job 56)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:17' +
+     '<br>Completed: 2026/11/29 11:43:17">' +
+    'Streaming job from [output operation 0, batch time 11:43:17] (Job 56)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932797283),
+  'end': new Date(1795932797423),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:17] (Job 57)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:17' +
+     '<br>Completed: 2026/11/29 11:43:17">' +
+    'Streaming job from [output operation 1, batch time 11:43:17] (Job 57)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932797433),
+  'end': new Date(1795932797532),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:17] (Job 58)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:17' +
+     '<br>Completed: 2026/11/29 11:43:17">' +
+    'Streaming job from [output operation 2, batch time 11:43:17] (Job 58)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932797536),
+  'end': new Date(1795932797591),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:17] (Job 59)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:17' +
+     '<br>Completed: 2026/11/29 11:43:17">' +
+    'Streaming job from [output operation 2, batch time 11:43:17] (Job 59)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932798076),
+  'end': new Date(1795932798209),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:18] (Job 60)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:18' +
+     '<br>Completed: 2026/11/29 11:43:18">' +
+    'Streaming job from [output operation 0, batch time 11:43:18] (Job 60)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932798215),
+  'end': new Date(1795932798267),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:18] (Job 61)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:18' +
+     '<br>Completed: 2026/11/29 11:43:18">' +
+    'Streaming job from [output operation 0, batch time 11:43:18] (Job 61)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932798276),
+  'end': new Date(1795932798416),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:18] (Job 62)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:18' +
+     '<br>Completed: 2026/11/29 11:43:18">' +
+    'Streaming job from [output operation 1, batch time 11:43:18] (Job 62)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932798426),
+  'end': new Date(1795932798517),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:18] (Job 63)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:18' +
+     '<br>Completed: 2026/11/29 11:43:18">' +
+    'Streaming job from [output operation 2, batch time 11:43:18] (Job 63)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932798521),
+  'end': new Date(1795932798568),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:18] (Job 64)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:18' +
+     '<br>Completed: 2026/11/29 11:43:18">' +
+    'Streaming job from [output operation 2, batch time 11:43:18] (Job 64)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932799078),
+  'end': new Date(1795932799227),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:19] (Job 65)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:19' +
+     '<br>Completed: 2026/11/29 11:43:19">' +
+    'Streaming job from [output operation 0, batch time 11:43:19] (Job 65)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932799231),
+  'end': new Date(1795932799279),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:19] (Job 66)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:19' +
+     '<br>Completed: 2026/11/29 11:43:19">' +
+    'Streaming job from [output operation 0, batch time 11:43:19] (Job 66)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932799289),
+  'end': new Date(1795932799433),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:19] (Job 67)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:19' +
+     '<br>Completed: 2026/11/29 11:43:19">' +
+    'Streaming job from [output operation 1, batch time 11:43:19] (Job 67)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932799443),
+  'end': new Date(1795932799541),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:19] (Job 68)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:19' +
+     '<br>Completed: 2026/11/29 11:43:19">' +
+    'Streaming job from [output operation 2, batch time 11:43:19] (Job 68)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932799545),
+  'end': new Date(1795932799602),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:19] (Job 69)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:19' +
+     '<br>Completed: 2026/11/29 11:43:19">' +
+    'Streaming job from [output operation 2, batch time 11:43:19] (Job 69)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932800042),
+  'end': new Date(1795932800175),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:20] (Job 70)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:20' +
+     '<br>Completed: 2026/11/29 11:43:20">' +
+    'Streaming job from [output operation 0, batch time 11:43:20] (Job 70)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932800180),
+  'end': new Date(1795932800234),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:20] (Job 71)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:20' +
+     '<br>Completed: 2026/11/29 11:43:20">' +
+    'Streaming job from [output operation 0, batch time 11:43:20] (Job 71)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932800244),
+  'end': new Date(1795932800381),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:20] (Job 72)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:20' +
+     '<br>Completed: 2026/11/29 11:43:20">' +
+    'Streaming job from [output operation 1, batch time 11:43:20] (Job 72)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932800390),
+  'end': new Date(1795932800481),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:20] (Job 73)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:20' +
+     '<br>Completed: 2026/11/29 11:43:20">' +
+    'Streaming job from [output operation 2, batch time 11:43:20] (Job 73)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932800486),
+  'end': new Date(1795932800536),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:20] (Job 74)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:20' +
+     '<br>Completed: 2026/11/29 11:43:20">' +
+    'Streaming job from [output operation 2, batch time 11:43:20] (Job 74)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932801080),
+  'end': new Date(1795932801232),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:21] (Job 75)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:21' +
+     '<br>Completed: 2026/11/29 11:43:21">' +
+    'Streaming job from [output operation 0, batch time 11:43:21] (Job 75)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932801237),
+  'end': new Date(1795932801291),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:21] (Job 76)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:21' +
+     '<br>Completed: 2026/11/29 11:43:21">' +
+    'Streaming job from [output operation 0, batch time 11:43:21] (Job 76)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932801300),
+  'end': new Date(1795932801442),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:21] (Job 77)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:21' +
+     '<br>Completed: 2026/11/29 11:43:21">' +
+    'Streaming job from [output operation 1, batch time 11:43:21] (Job 77)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932801451),
+  'end': new Date(1795932801551),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:21] (Job 78)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:21' +
+     '<br>Completed: 2026/11/29 11:43:21">' +
+    'Streaming job from [output operation 2, batch time 11:43:21] (Job 78)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932801555),
+  'end': new Date(1795932801605),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:21] (Job 79)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:21' +
+     '<br>Completed: 2026/11/29 11:43:21">' +
+    'Streaming job from [output operation 2, batch time 11:43:21] (Job 79)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932802076),
+  'end': new Date(1795932802219),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:22] (Job 80)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:22' +
+     '<br>Completed: 2026/11/29 11:43:22">' +
+    'Streaming job from [output operation 0, batch time 11:43:22] (Job 80)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932802223),
+  'end': new Date(1795932802269),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 0, batch time 11:43:22] (Job 81)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:22' +
+     '<br>Completed: 2026/11/29 11:43:22">' +
+    'Streaming job from [output operation 0, batch time 11:43:22] (Job 81)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932802278),
+  'end': new Date(1795932802424),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 1, batch time 11:43:22] (Job 82)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:22' +
+     '<br>Completed: 2026/11/29 11:43:22">' +
+    'Streaming job from [output operation 1, batch time 11:43:22] (Job 82)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932802436),
+  'end': new Date(1795932802529),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:22] (Job 83)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:22' +
+     '<br>Completed: 2026/11/29 11:43:22">' +
+    'Streaming job from [output operation 2, batch time 11:43:22] (Job 83)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1795932802536),
+  'end': new Date(1795932802584),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="Streaming job from [output operation 2, batch time 11:43:22] (Job 84)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/11/29 11:43:22' +
+     '<br>Completed: 2026/11/29 11:43:22">' +
+    'Streaming job from [output operation 2, batch time 11:43:22] (Job 84)</div>'
+}
+         ,
+{
+  'className': 'executor added',
+  'group': 'executors',
+  'start': new Date(1795932785138),
+  'content': '<div class="executor-event-content"' +
+    'data-toggle="tooltip" data-placement="top"' +
+    'data-title="Executor driver<br>' +
+    'Added at 2026/11/29 11:43:05"' +
+    'data-html="true">Executor driver added</div>'
+}
+         ], 1795932784901, 330);
+    </script><span id="completed" class="collapse-aggregated-completedJobs collapse-table" onClick="collapseTable('collapse-aggregated-completedJobs','aggregated-completedJobs')">
+          <h4>
+            <span class="collapse-table-arrow arrow-open"></span>
+            <a>Completed Jobs (85)</a>
+          </h4>
+        </span><div class="aggregated-completedJobs collapsible-table">
+          <div>
+        <div>
+      <div>
+        <form id="form-completedJob-table-top-page" method="get" action="/jobs/?&completedJob.sort=Job+Id&completedJob.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completedJob.sort" value="Job Id"/><input type="hidden" name="completedJob.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completedJob.page" id="form-completedJob-table-top-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completedJob-table-top-page-size" name="completedJob.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="completedJob-table">
+          <thead>
+      <tr><th>
+            <a href="/jobs/?&completedJob.sort=Job+Id&completedJob.desc=false&completedJob.pageSize=100#completed">
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Job Id&nbsp;&#x25BE;
+              </span>
+            </a>
+          </th><th>
+              <a href="/jobs/?&completedJob.sort=Description&completedJob.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Description
+                </span>
+              </a>
+            </th><th>
+              <a href="/jobs/?&completedJob.sort=Submitted&completedJob.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Submitted
+                </span>
+              </a>
+            </th><th>
+              <a href="/jobs/?&completedJob.sort=Duration&completedJob.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Elapsed time since the job was submitted until execution completion of all its stages.">
+                  Duration
+                </span>
+              </a>
+            </th><th>
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Stages: Succeeded/Total
+              </span>
+            </th><th>
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Tasks (for all stages): Succeeded/Total
+              </span>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr id="job-84">
+      <td>
+        84 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932802000">[output operation 2, batch time 11:43:22]</a></span> 
+        <a href="/jobs/job/?id=84" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:22
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-83">
+      <td>
+        83 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932802000">[output operation 2, batch time 11:43:22]</a></span> 
+        <a href="/jobs/job/?id=83" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:22
+      </td>
+      <td>93 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-82">
+      <td>
+        82 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932802000">[output operation 1, batch time 11:43:22]</a></span> 
+        <a href="/jobs/job/?id=82" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:22
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-81">
+      <td>
+        81 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932802000">[output operation 0, batch time 11:43:22]</a></span> 
+        <a href="/jobs/job/?id=81" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:22
+      </td>
+      <td>46 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-80">
+      <td>
+        80 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932802000">[output operation 0, batch time 11:43:22]</a></span> 
+        <a href="/jobs/job/?id=80" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:22
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-79">
+      <td>
+        79 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932801000">[output operation 2, batch time 11:43:21]</a></span> 
+        <a href="/jobs/job/?id=79" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:21
+      </td>
+      <td>50 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-78">
+      <td>
+        78 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932801000">[output operation 2, batch time 11:43:21]</a></span> 
+        <a href="/jobs/job/?id=78" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:21
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-77">
+      <td>
+        77 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932801000">[output operation 1, batch time 11:43:21]</a></span> 
+        <a href="/jobs/job/?id=77" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:21
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-76">
+      <td>
+        76 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932801000">[output operation 0, batch time 11:43:21]</a></span> 
+        <a href="/jobs/job/?id=76" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:21
+      </td>
+      <td>54 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-75">
+      <td>
+        75 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932801000">[output operation 0, batch time 11:43:21]</a></span> 
+        <a href="/jobs/job/?id=75" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:21
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-74">
+      <td>
+        74 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932800000">[output operation 2, batch time 11:43:20]</a></span> 
+        <a href="/jobs/job/?id=74" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:20
+      </td>
+      <td>50 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-73">
+      <td>
+        73 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932800000">[output operation 2, batch time 11:43:20]</a></span> 
+        <a href="/jobs/job/?id=73" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:20
+      </td>
+      <td>91 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-72">
+      <td>
+        72 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932800000">[output operation 1, batch time 11:43:20]</a></span> 
+        <a href="/jobs/job/?id=72" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:20
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-71">
+      <td>
+        71 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932800000">[output operation 0, batch time 11:43:20]</a></span> 
+        <a href="/jobs/job/?id=71" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:20
+      </td>
+      <td>54 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-70">
+      <td>
+        70 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932800000">[output operation 0, batch time 11:43:20]</a></span> 
+        <a href="/jobs/job/?id=70" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:20
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-69">
+      <td>
+        69 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932799000">[output operation 2, batch time 11:43:19]</a></span> 
+        <a href="/jobs/job/?id=69" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:19
+      </td>
+      <td>57 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-68">
+      <td>
+        68 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932799000">[output operation 2, batch time 11:43:19]</a></span> 
+        <a href="/jobs/job/?id=68" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:19
+      </td>
+      <td>98 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-67">
+      <td>
+        67 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932799000">[output operation 1, batch time 11:43:19]</a></span> 
+        <a href="/jobs/job/?id=67" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:19
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-66">
+      <td>
+        66 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932799000">[output operation 0, batch time 11:43:19]</a></span> 
+        <a href="/jobs/job/?id=66" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:19
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-65">
+      <td>
+        65 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932799000">[output operation 0, batch time 11:43:19]</a></span> 
+        <a href="/jobs/job/?id=65" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:19
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-64">
+      <td>
+        64 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932798000">[output operation 2, batch time 11:43:18]</a></span> 
+        <a href="/jobs/job/?id=64" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:18
+      </td>
+      <td>47 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-63">
+      <td>
+        63 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932798000">[output operation 2, batch time 11:43:18]</a></span> 
+        <a href="/jobs/job/?id=63" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:18
+      </td>
+      <td>91 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-62">
+      <td>
+        62 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932798000">[output operation 1, batch time 11:43:18]</a></span> 
+        <a href="/jobs/job/?id=62" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:18
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-61">
+      <td>
+        61 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932798000">[output operation 0, batch time 11:43:18]</a></span> 
+        <a href="/jobs/job/?id=61" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:18
+      </td>
+      <td>52 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-60">
+      <td>
+        60 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932798000">[output operation 0, batch time 11:43:18]</a></span> 
+        <a href="/jobs/job/?id=60" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:18
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-59">
+      <td>
+        59 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932797000">[output operation 2, batch time 11:43:17]</a></span> 
+        <a href="/jobs/job/?id=59" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:17
+      </td>
+      <td>55 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-58">
+      <td>
+        58 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932797000">[output operation 2, batch time 11:43:17]</a></span> 
+        <a href="/jobs/job/?id=58" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:17
+      </td>
+      <td>99 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-57">
+      <td>
+        57 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932797000">[output operation 1, batch time 11:43:17]</a></span> 
+        <a href="/jobs/job/?id=57" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:17
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-56">
+      <td>
+        56 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932797000">[output operation 0, batch time 11:43:17]</a></span> 
+        <a href="/jobs/job/?id=56" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:17
+      </td>
+      <td>45 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-55">
+      <td>
+        55 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932797000">[output operation 0, batch time 11:43:17]</a></span> 
+        <a href="/jobs/job/?id=55" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:17
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-54">
+      <td>
+        54 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932796000">[output operation 2, batch time 11:43:16]</a></span> 
+        <a href="/jobs/job/?id=54" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:16
+      </td>
+      <td>52 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-53">
+      <td>
+        53 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932796000">[output operation 2, batch time 11:43:16]</a></span> 
+        <a href="/jobs/job/?id=53" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:16
+      </td>
+      <td>94 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-52">
+      <td>
+        52 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932796000">[output operation 1, batch time 11:43:16]</a></span> 
+        <a href="/jobs/job/?id=52" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:16
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-51">
+      <td>
+        51 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932796000">[output operation 0, batch time 11:43:16]</a></span> 
+        <a href="/jobs/job/?id=51" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:16
+      </td>
+      <td>46 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-50">
+      <td>
+        50 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932796000">[output operation 0, batch time 11:43:16]</a></span> 
+        <a href="/jobs/job/?id=50" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:16
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-49">
+      <td>
+        49 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932795000">[output operation 2, batch time 11:43:15]</a></span> 
+        <a href="/jobs/job/?id=49" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:15
+      </td>
+      <td>50 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-48">
+      <td>
+        48 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932795000">[output operation 2, batch time 11:43:15]</a></span> 
+        <a href="/jobs/job/?id=48" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:15
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-47">
+      <td>
+        47 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932795000">[output operation 1, batch time 11:43:15]</a></span> 
+        <a href="/jobs/job/?id=47" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:15
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-46">
+      <td>
+        46 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932795000">[output operation 0, batch time 11:43:15]</a></span> 
+        <a href="/jobs/job/?id=46" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:15
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-45">
+      <td>
+        45 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932795000">[output operation 0, batch time 11:43:15]</a></span> 
+        <a href="/jobs/job/?id=45" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:15
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-44">
+      <td>
+        44 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932794000">[output operation 2, batch time 11:43:14]</a></span> 
+        <a href="/jobs/job/?id=44" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:14
+      </td>
+      <td>51 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-43">
+      <td>
+        43 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932794000">[output operation 2, batch time 11:43:14]</a></span> 
+        <a href="/jobs/job/?id=43" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:14
+      </td>
+      <td>94 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-42">
+      <td>
+        42 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932794000">[output operation 1, batch time 11:43:14]</a></span> 
+        <a href="/jobs/job/?id=42" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:14
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-41">
+      <td>
+        41 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932794000">[output operation 0, batch time 11:43:14]</a></span> 
+        <a href="/jobs/job/?id=41" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:14
+      </td>
+      <td>52 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-40">
+      <td>
+        40 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932794000">[output operation 0, batch time 11:43:14]</a></span> 
+        <a href="/jobs/job/?id=40" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:14
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-39">
+      <td>
+        39 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932793000">[output operation 2, batch time 11:43:13]</a></span> 
+        <a href="/jobs/job/?id=39" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:13
+      </td>
+      <td>47 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-38">
+      <td>
+        38 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932793000">[output operation 2, batch time 11:43:13]</a></span> 
+        <a href="/jobs/job/?id=38" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:13
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-37">
+      <td>
+        37 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932793000">[output operation 1, batch time 11:43:13]</a></span> 
+        <a href="/jobs/job/?id=37" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:13
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-36">
+      <td>
+        36 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932793000">[output operation 0, batch time 11:43:13]</a></span> 
+        <a href="/jobs/job/?id=36" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:13
+      </td>
+      <td>51 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-35">
+      <td>
+        35 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932793000">[output operation 0, batch time 11:43:13]</a></span> 
+        <a href="/jobs/job/?id=35" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:13
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-34">
+      <td>
+        34 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932792000">[output operation 2, batch time 11:43:12]</a></span> 
+        <a href="/jobs/job/?id=34" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:12
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-33">
+      <td>
+        33 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932792000">[output operation 2, batch time 11:43:12]</a></span> 
+        <a href="/jobs/job/?id=33" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:12
+      </td>
+      <td>96 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-32">
+      <td>
+        32 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932792000">[output operation 1, batch time 11:43:12]</a></span> 
+        <a href="/jobs/job/?id=32" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:12
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-31">
+      <td>
+        31 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932792000">[output operation 0, batch time 11:43:12]</a></span> 
+        <a href="/jobs/job/?id=31" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:12
+      </td>
+      <td>47 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-30">
+      <td>
+        30 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932792000">[output operation 0, batch time 11:43:12]</a></span> 
+        <a href="/jobs/job/?id=30" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:12
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-29">
+      <td>
+        29 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932791000">[output operation 2, batch time 11:43:11]</a></span> 
+        <a href="/jobs/job/?id=29" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:11
+      </td>
+      <td>49 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-28">
+      <td>
+        28 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932791000">[output operation 2, batch time 11:43:11]</a></span> 
+        <a href="/jobs/job/?id=28" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:11
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-27">
+      <td>
+        27 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932791000">[output operation 1, batch time 11:43:11]</a></span> 
+        <a href="/jobs/job/?id=27" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:11
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-26">
+      <td>
+        26 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932791000">[output operation 0, batch time 11:43:11]</a></span> 
+        <a href="/jobs/job/?id=26" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:11
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-25">
+      <td>
+        25 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932791000">[output operation 0, batch time 11:43:11]</a></span> 
+        <a href="/jobs/job/?id=25" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:11
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-24">
+      <td>
+        24 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932790000">[output operation 2, batch time 11:43:10]</a></span> 
+        <a href="/jobs/job/?id=24" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:10
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-23">
+      <td>
+        23 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932790000">[output operation 2, batch time 11:43:10]</a></span> 
+        <a href="/jobs/job/?id=23" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:10
+      </td>
+      <td>97 ms</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-22">
+      <td>
+        22 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932790000">[output operation 1, batch time 11:43:10]</a></span> 
+        <a href="/jobs/job/?id=22" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:10
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-21">
+      <td>
+        21 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932790000">[output operation 0, batch time 11:43:10]</a></span> 
+        <a href="/jobs/job/?id=21" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:10
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-20">
+      <td>
+        20 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932790000">[output operation 0, batch time 11:43:10]</a></span> 
+        <a href="/jobs/job/?id=20" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:10
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-19">
+      <td>
+        19 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932789000">[output operation 2, batch time 11:43:09]</a></span> 
+        <a href="/jobs/job/?id=19" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:09
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-18">
+      <td>
+        18 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932789000">[output operation 2, batch time 11:43:09]</a></span> 
+        <a href="/jobs/job/?id=18" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:09
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-17">
+      <td>
+        17 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932789000">[output operation 1, batch time 11:43:09]</a></span> 
+        <a href="/jobs/job/?id=17" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:09
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-16">
+      <td>
+        16 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932789000">[output operation 0, batch time 11:43:09]</a></span> 
+        <a href="/jobs/job/?id=16" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:09
+      </td>
+      <td>58 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-15">
+      <td>
+        15 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932789000">[output operation 0, batch time 11:43:09]</a></span> 
+        <a href="/jobs/job/?id=15" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:09
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-14">
+      <td>
+        14 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932788000">[output operation 2, batch time 11:43:08]</a></span> 
+        <a href="/jobs/job/?id=14" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:08
+      </td>
+      <td>46 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-13">
+      <td>
+        13 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932788000">[output operation 2, batch time 11:43:08]</a></span> 
+        <a href="/jobs/job/?id=13" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:08
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-12">
+      <td>
+        12 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932788000">[output operation 1, batch time 11:43:08]</a></span> 
+        <a href="/jobs/job/?id=12" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:08
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        7/7
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-11">
+      <td>
+        11 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932788000">[output operation 0, batch time 11:43:08]</a></span> 
+        <a href="/jobs/job/?id=11" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:08
+      </td>
+      <td>51 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-10">
+      <td>
+        10 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932788000">[output operation 0, batch time 11:43:08]</a></span> 
+        <a href="/jobs/job/?id=10" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:08
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-9">
+      <td>
+        9 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932787000">[output operation 2, batch time 11:43:07]</a></span> 
+        <a href="/jobs/job/?id=9" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:07
+      </td>
+      <td>53 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-8">
+      <td>
+        8 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932787000">[output operation 2, batch time 11:43:07]</a></span> 
+        <a href="/jobs/job/?id=8" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:07
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-7">
+      <td>
+        7 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932787000">[output operation 1, batch time 11:43:07]</a></span> 
+        <a href="/jobs/job/?id=7" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:07
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        5/5
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-6">
+      <td>
+        6 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932787000">[output operation 0, batch time 11:43:07]</a></span> 
+        <a href="/jobs/job/?id=6" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:07
+      </td>
+      <td>49 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-5">
+      <td>
+        5 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932787000">[output operation 0, batch time 11:43:07]</a></span> 
+        <a href="/jobs/job/?id=5" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:07
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-4">
+      <td>
+        4 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932786000">[output operation 2, batch time 11:43:06]</a></span> 
+        <a href="/jobs/job/?id=4" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:06
+      </td>
+      <td>53 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-3">
+      <td>
+        3 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932786000">[output operation 2, batch time 11:43:06]</a></span> 
+        <a href="/jobs/job/?id=3" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:06
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-2">
+      <td>
+        2 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932786000">[output operation 1, batch time 11:43:06]</a></span> 
+        <a href="/jobs/job/?id=2" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:06
+      </td>
+      <td>0.1 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-1">
+      <td>
+        1 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932786000">[output operation 0, batch time 11:43:06]</a></span> 
+        <a href="/jobs/job/?id=1" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:06
+      </td>
+      <td>56 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (2 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-0">
+      <td>
+        0 
+      </td>
+      <td>
+        <span class="description-input">Streaming job from <a href="/streaming/batch/?id=1795932786000">[output operation 0, batch time 11:43:06]</a></span> 
+        <a href="/jobs/job/?id=0" class="name-link">runJob at PythonRDD.scala:181</a>
+      </td>
+      <td>
+        2026/11/29 11:43:06
+      </td>
+      <td>0.4 s</td>
+      <td class="stage-progress-cell">
+        2/2
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr>
+          </tbody>
+        </table>
+        <div>
+      <div>
+        <form id="form-completedJob-table-bottom-page" method="get" action="/jobs/?&completedJob.sort=Job+Id&completedJob.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completedJob.sort" value="Job Id"/><input type="hidden" name="completedJob.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completedJob.page" id="form-completedJob-table-bottom-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completedJob-table-bottom-page-size" name="completedJob.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+      </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>

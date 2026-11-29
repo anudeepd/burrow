@@ -4,19 +4,25 @@ SHELL := /bin/bash
 ROOT  := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 VENV  := $(ROOT)/.venv
 PY    := $(VENV)/bin/python
+SPARK3510_VENV := $(ROOT)/.venv-spark3510
 CLUSTER := $(PY) $(ROOT)/cluster/cluster.py
+export BURROW_SPARK_PYTHON ?= $(PY)
 
 .DEFAULT_GOAL := help
 .PHONY: help venv cluster-setup cluster-up cluster-down cluster-status cluster-seed cluster-selftest \
-        web-install web-dev web-build web-test web-typecheck web-e2e assets backend run test lint \
-        parity parity-record wheel install-smoke clean fmt
+        venv-spark3510 web-install web-dev web-build web-test web-typecheck web-e2e assets backend run test lint \
+        parity parity-record sonar wheel install-smoke clean fmt
 
 help: ## show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 venv: ## create the project venv (python 3.12) and install dev tooling
 	uv venv --python 3.12 $(VENV)
-	uv pip install --python $(PY) pyspark==4.2.0 maturin pytest
+	uv pip install --python $(PY) pyspark==4.3.0 maturin pytest
+
+venv-spark3510: ## create the Spark 3.5.10 verification venv
+	uv venv --python 3.11 $(SPARK3510_VENV)
+	uv pip install --python $(SPARK3510_VENV)/bin/python pyspark==3.5.10 maturin pytest
 
 # ---------------------------------------------------------------- test cluster
 cluster-setup: ## render Hadoop/Spark configs for the local test cluster
@@ -71,6 +77,10 @@ lint:
 fmt:
 	cargo fmt --all
 	cd $(ROOT)/web && bun run format
+
+# --------------------------------------------------------------------- quality
+sonar: ## reproduce the SonarCloud CI analysis on the current feature branch
+	bash $(ROOT)/scripts/sonar-local.sh
 
 # -------------------------------------------------------------------- parity
 acceptance: ## build everything and run the full end-to-end acceptance (parity harness vs live cluster)

@@ -13,6 +13,10 @@ import { type Query, apiGet, topicOf } from "~/api/client";
 import { adaptive, type RefetchKind } from "~/api/refetch";
 import {
   SparkApplicationSchema,
+  SparkConnectOperationSchema,
+  SparkConnectOperationsSchema,
+  SparkConnectSessionSchema,
+  SparkConnectSessionsSchema,
   SparkDagSchema,
   SparkEnvironmentSchema,
   SparkExecutorsSchema,
@@ -252,6 +256,42 @@ export const sp = {
       query,
     );
   },
+
+  connectSessions: (appId: string, kind: Kind = "live", attempt?: string | null) =>
+    spark(
+      ["spark", appId, "connect", "sessions"],
+      `spark/${enc(appId)}/connect/sessions`,
+      SparkConnectSessionsSchema,
+      kind,
+      attempt ? { attempt } : undefined,
+    ),
+
+  connectOperations: (appId: string, kind: Kind = "live", attempt?: string | null) =>
+    spark(
+      ["spark", appId, "connect", "operations"],
+      `spark/${enc(appId)}/connect/operations`,
+      SparkConnectOperationsSchema,
+      kind,
+      attempt ? { attempt } : undefined,
+    ),
+
+  connectSession: (appId: string, sessionId: string, userId: string, kind: Kind = "live", attempt?: string | null) =>
+    spark(
+      ["spark", appId, "connect", "sessions", sessionId],
+      `spark/${enc(appId)}/connect/sessions/${enc(sessionId)}`,
+      SparkConnectSessionSchema,
+      kind,
+      { userId, ...(attempt ? { attempt } : {}) },
+    ),
+
+  connectOperation: (appId: string, jobTag: string, kind: Kind = "live", attempt?: string | null) =>
+    spark(
+      ["spark", appId, "connect", "operations", "detail", jobTag],
+      `spark/${enc(appId)}/connect/operations/detail`,
+      SparkConnectOperationSchema,
+      kind,
+      { jobTag, ...(attempt ? { attempt } : {}) },
+    ),
 
   streamingStatistics: (appId: string, kind: Kind = "live", attempt?: string | null) =>
     spark(

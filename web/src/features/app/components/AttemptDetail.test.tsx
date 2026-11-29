@@ -253,7 +253,8 @@ describe("AttemptDetail", () => {
       nodeId: "",
       nodeHttpAddress: undefined,
       exportPorts: "null",
-      logsLink: "http://rm:8088/jobhistory/logs/container",
+      logsLink:
+        "http://127.0.0.1:19888/jobhistory/logs/127.0.0.4:8041/container_1791010984040_0001_01_000001/container_1791010984040_0001_01_000001/bob",
       finishedTime: 2_000,
       appAttemptState: "FINISHED",
     } as unknown as AppAttempt;
@@ -265,12 +266,28 @@ describe("AttemptDetail", () => {
       detail: { appAttemptId: attemptId, host: "N/A", rpcPort: -1, trackingUrl: "", appAttemptState: "FINISHED" },
     });
     expect(await screen.findByText("Container records are no longer retained for this finished attempt.")).toBeTruthy();
-    expect(screen.getByText(/Aggregated logs are available above/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open the ApplicationMaster log in Burrow." })).toBeTruthy();
     expect(screen.getByText("None reported")).toBeTruthy();
     expect(screen.getByRole("table", { name: "Outstanding resource requests" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open aggregated logs" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "History" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Application UI" })).toBeNull();
+  });
+
+  it("opens aggregated logs in Burrow instead of the JobHistory UI", async () => {
+    const logsLink = `http://127.0.0.1:19888/jobhistory/logs/127.0.0.4:8041/${attempt.containerId}/${attempt.containerId}/bob`;
+    renderDetail({
+      attempt: { ...attempt, logsLink },
+      containers: [],
+      containersUnavailable: true,
+    });
+
+    const link = await screen.findByRole("link", { name: "Open aggregated logs" });
+    expect(link.getAttribute("href")).toBe(
+      `/apps/${appPayload.id}/logs?container=${encodeURIComponent(attempt.containerId)}&node=${encodeURIComponent(
+        "127.0.0.4:8042",
+      )}&user=bob`,
+    );
   });
 
   it("distinguishes an empty container response from errors and finished-history retention", async () => {

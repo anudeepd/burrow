@@ -340,9 +340,12 @@ test.describe("/apps", () => {
     await page.getByRole("menuitem", { name: "Show all columns" }).click();
     await page.getByRole("button", { name: /Filter by final status: Succeeded/i }).click();
     await expect(page).toHaveURL(/final=SUCCEEDED/);
-    const finals = (await page.locator('[data-yf="app.finalStatus"]').allTextContents()).map((value) => value.trim());
-    expect(finals.length).toBeGreaterThan(0);
-    expect(new Set(finals)).toEqual(new Set(["Succeeded"]));
+    await expect
+      .poll(async () => {
+        const finals = (await page.locator('[data-yf="app.finalStatus"]').allTextContents()).map((value) => value.trim());
+        return [...new Set(finals)];
+      })
+      .toEqual(["Succeeded"]);
   });
 
   test("filters by user, queue, type and tag, and clears them", async ({ page }) => {

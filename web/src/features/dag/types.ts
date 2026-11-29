@@ -85,6 +85,8 @@ export interface SqlPlanMetric {
 export interface SqlPlanNode {
   nodeId: number;
   nodeName: string;
+  /** Spark 4.3's operator description, for example `Sort [id#0L ASC NULLS FIRST], false, 0`. */
+  desc?: string;
   /** Operator hover text supplied by the Spark 2.4 SQL UI compatibility adapter. */
   planLine?: string;
   wholeStageCodegenId?: number;

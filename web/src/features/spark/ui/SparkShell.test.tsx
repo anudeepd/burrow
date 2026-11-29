@@ -59,7 +59,7 @@ function renderShell(
         </SparkShell>
       ),
     });
-  const pages = ["jobs", "stages", "executors", "storage", "environment", "sql", "streaming", "timeline"].map(page);
+  const pages = ["jobs", "stages", "executors", "storage", "environment", "sql", "connect", "streaming", "timeline"].map(page);
   const router = createRouter({
     routeTree: root.addChildren([app.addChildren([spark.addChildren(pages)])]),
     history: createMemoryHistory({ initialEntries: [`/apps/${APP_ID}/spark/jobs${search}`] }),
@@ -144,6 +144,43 @@ describe("SparkShell", () => {
       fireEvent.click(screen.getByRole("link", { name: label }));
       await waitFor(() => expect(screen.getByRole("link", { name: label }).getAttribute("aria-current")).toBe("page"));
     }
+  });
+
+  it("adds the Connect page and prefetches both 4.3 REST resources", async () => {
+    const { client } = renderShell("", "live-proxy", (queryClient) => {
+      queryClient.setQueryData(sp.application(APP_ID, "live").queryKey, {
+        ...application,
+        attempts: [{ attemptId: "1", appSparkVersion: "4.3.0" }],
+      });
+    });
+    await screen.findByRole("heading", { name: "word count stream" });
+    const nav = screen.getByRole("navigation", { name: "Spark pages" });
+    expect(nav.querySelectorAll("a")).toHaveLength(9);
+    expect(screen.getByRole("link", { name: "Connect" })).toBeTruthy();
+
+    const sessions = sp.connectSessions(APP_ID, "live", null);
+    const operations = sp.connectOperations(APP_ID, "live", null);
+    client.setQueryData(sessions.queryKey, []);
+    client.setQueryData(operations.queryKey, []);
+    fireEvent.click(screen.getByRole("link", { name: "Connect" }));
+    await waitFor(() => expect(screen.getByRole("link", { name: "Connect" }).getAttribute("aria-current")).toBe("page"));
+  });
+
+  it("fetches both Connect resources when the Connect tab has no cached data", async () => {
+    const { client } = renderShell("", "live-proxy", (queryClient) => {
+      queryClient.setQueryData(sp.application(APP_ID, "live").queryKey, {
+        ...application,
+        attempts: [{ attemptId: "1", appSparkVersion: "4.3.0" }],
+      });
+    });
+    await screen.findByRole("heading", { name: "word count stream" });
+    const prefetch = vi.spyOn(client, "prefetchQuery");
+    fireEvent.click(screen.getByRole("link", { name: "Connect" }));
+
+    await waitFor(() => expect(prefetch).toHaveBeenCalledTimes(2));
+    expect(prefetch.mock.calls.map(([options]) => options.queryKey)).toEqual(
+      expect.arrayContaining([sp.connectSessions(APP_ID, "live", null).queryKey, sp.connectOperations(APP_ID, "live", null).queryKey]),
+    );
   });
 
   it("ignores a click already handled by the browser", async () => {

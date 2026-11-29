@@ -106,6 +106,7 @@ export function SqlDetailPage() {
   const failed = useMemo(() => exec?.failedJobIds ?? [], [exec?.failedJobIds]);
   const jobIds = useMemo(() => [...new Set([...running, ...success, ...failed])], [running, success, failed]);
   const jobKeyStr = jobIds.join(",");
+  const modifiedConfigs = useMemo(() => Object.entries(exec?.modifiedConfigs ?? {}), [exec?.modifiedConfigs]);
 
   const jobsQ = useStableQuery({ ...sp.jobs(appId, { kind: "static", attempt }), enabled: jobIds.length > 0 });
   const stageIds = useMemo(() => {
@@ -189,6 +190,22 @@ export function SqlDetailPage() {
           </MetricStrip>
         </Entity>
       </TabContent>
+
+      {modifiedConfigs.length > 0 && (
+        <section aria-label={`Modified SQL configurations of execution ${exec.id}`} className="flex flex-col gap-2">
+          <h3 className="text-body font-semibold text-ink">Modified configurations</h3>
+          <dl className="grid gap-x-6 gap-y-1 rounded-lg border border-seam bg-fabric p-3 sm:grid-cols-[minmax(12rem,auto)_minmax(0,1fr)]">
+            {modifiedConfigs.map(([key, value]) => (
+              <div key={key} className="contents">
+                <dt className="min-w-0 break-all font-mono text-small text-ink-3">{key}</dt>
+                <dd className="min-w-0 break-all font-mono text-small text-ink-2">
+                  <Datum field={`spark.sql.modifiedConfigs.${key}`} raw={value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {exec.errorMessage && (
         <section id="error" aria-label={`Error of SQL execution ${exec.id}`} className="flex flex-col gap-2">

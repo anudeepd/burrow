@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import type {
   SparkEnvironment,
+  SparkConnectOperation,
+  SparkConnectSession,
   SparkExecutor,
   SparkJob,
   SparkRdd,
@@ -39,6 +41,7 @@ const { TimelinePage } = await import("./TimelinePage");
 const { StageDetailPage } = await import("./StageDetailPage");
 const { RddDetailPage } = await import("./RddDetailPage");
 const { SqlDetailPage } = await import("./SqlDetailPage");
+const { ConnectPage } = await import("./ConnectPage");
 const { firstLine } = await import("../ui/StageTable");
 const { SparkProvider } = await import("../ui/context");
 const { Entity } = await import("~/ui/datum");
@@ -69,9 +72,13 @@ const stageAttempts = readJson("final.stage-0.json") as SparkStage[];
 const stageTasks = readJson("final.stage-0-0.taskList.json") as SparkTask[];
 const successfulTasks = readJson("final.stage-0-0.taskList.status-success.json") as SparkTask[];
 const taskSummary = readJson("final.stage-0-0.taskSummary.json") as SparkTaskSummary;
+const CONNECT_FIXTURE = resolve(process.cwd(), "../fixtures/spark/4.3.0/spark-connect/rest");
+const readConnect = (name: string) => JSON.parse(readFileSync(`${CONNECT_FIXTURE}/${name}`, "utf8")) as unknown;
+const connectSessions = readConnect("final.connect.sessions.json") as SparkConnectSession[];
+const connectOperations = readConnect("final.connect.operations.json") as SparkConnectOperation[];
 
 function renderListPage(
-  page: "executors" | "jobs" | "stages" | "environment" | "storage" | "timeline" | "stage-detail" | "sql-detail",
+  page: "executors" | "jobs" | "stages" | "environment" | "storage" | "timeline" | "stage-detail" | "sql-detail" | "connect",
   search = "",
   configure?: (client: InstanceType<typeof QueryClient>) => void,
   kind: "static" | "live" = "static",
@@ -103,6 +110,7 @@ function renderListPage(
     routeFor("stages/$stageId/$attemptId", () => <StageDetailPage />),
     routeFor("storage/$rddId", () => <RddDetailPage />),
     routeFor("sql/$executionId", () => <SqlDetailPage />),
+    routeFor("connect", () => <ConnectPage />),
   ];
   const router = createRouter({
     routeTree: root.addChildren([app.addChildren([spark.addChildren(pageRoutes)])]),
@@ -126,6 +134,13 @@ function renderListPage(
     edges: [],
   } as SparkSqlExecution;
   client.setQueryData(sp.sqlExecution(APP_ID, 0, { kind, attempt }).queryKey, sqlDetail);
+  client.setQueryData(sp.connectSessions(APP_ID, kind, attempt).queryKey, connectSessions);
+  client.setQueryData(sp.connectOperations(APP_ID, kind, attempt).queryKey, connectOperations);
+  client.setQueryData(
+    sp.connectSession(APP_ID, connectSessions[0]!.sessionId, connectSessions[0]!.userId, kind, attempt).queryKey,
+    connectSessions[0],
+  );
+  client.setQueryData(sp.connectOperation(APP_ID, connectOperations[0]!.jobTag!, kind, attempt).queryKey, connectOperations[0]);
   client.setQueryData(sp.stages(APP_ID, { kind, attempt: null }).queryKey, allStages);
   client.setQueryData(
     sp.stageAttempt(APP_ID, 0, 0, { details: true, withSummaries: true, quantiles: [0.05, 0.25, 0.5, 0.75, 0.95], kind, attempt: null })
@@ -1476,6 +1491,7 @@ describe("Spark list pages", () => {
       status: null,
       description: "Fixture SQL execution",
       errorMessage: "Query failed",
+      modifiedConfigs: { "spark.sql.adaptive.enabled": "true" },
       successJobIds: [0],
       nodes: [],
       edges: null,
@@ -1494,6 +1510,9 @@ describe("Spark list pages", () => {
 
     expect((await screen.findAllByText("UNKNOWN")).length).toBeGreaterThan(0);
     expect(screen.getByRole("region", { name: "Error of SQL execution 0" }).textContent).toContain("Query failed");
+    expect(screen.getByRole("region", { name: "Modified SQL configurations of execution 0" }).textContent).toContain(
+      "spark.sql.adaptive.enabled",
+    );
     expect(screen.getByText(/0 nodes · 0 edges/)).toBeTruthy();
     const stageLink = await screen.findByRole("link", { name: "stage 8" });
     expect(stageLink.getAttribute("href")).toContain("&attempt=attempt-7");
@@ -1933,5 +1952,49 @@ describe("Spark list pages", () => {
       client.setQueryData(summaryOptions.queryKey, {} as SparkTaskSummary);
     });
     expect(await screen.findByText("No task summary metrics have been reported for this stage attempt.")).toBeTruthy();
+  });
+
+  it("renders Spark 4.3 Connect sessions and operations from real captures", async () => {
+    renderListPage("connect");
+
+    const sessions = await screen.findByRole("table", { name: "Spark Connect sessions" });
+    const operations = screen.getByRole("table", { name: "Spark Connect operations" });
+    expect(sessions.textContent).toContain(connectSessions[0]!.sessionId);
+    expect(sessions.textContent).toContain(connectSessions[0]!.userId);
+    expect(operations.textContent).toContain(connectOperations[0]!.operationId);
+    expect(operations.textContent).toContain("CLOSED");
+    expect(operations.textContent).toContain("SQL");
+  });
+
+  it("renders explicit empty states for a classic Spark 4.3 application", async () => {
+    renderListPage("connect", "", (client) => {
+      client.setQueryData(sp.connectSessions(APP_ID, "static", null).queryKey, []);
+      client.setQueryData(sp.connectOperations(APP_ID, "static", null).queryKey, []);
+    });
+
+    expect(await screen.findByText("No Spark Connect sessions")).toBeTruthy();
+    expect(screen.getByText("No Spark Connect operations")).toBeTruthy();
+  });
+
+  it("opens the Connect session and operation detail resources from their table rows", async () => {
+    renderListPage("connect");
+
+    const sessionsTable = await screen.findByRole("table", { name: "Spark Connect sessions" });
+    fireEvent.click(within(sessionsTable).getByText(connectSessions[0]!.sessionId));
+    const sessionDetail = await screen.findByRole("region", {
+      name: `Details for Spark Connect session ${connectSessions[0]!.sessionId}`,
+    });
+    expect(sessionDetail.textContent).toContain(connectSessions[0]!.userId);
+    expect(sessionDetail.textContent).toContain(String(connectSessions[0]!.totalExecution));
+
+    const operationsTable = screen.getByRole("table", { name: "Spark Connect operations" });
+    fireEvent.click(within(operationsTable).getByText(connectOperations[0]!.operationId));
+    const operationDetail = await screen.findByRole("region", {
+      name: `Details for Spark Connect operation ${connectOperations[0]!.operationId}`,
+    });
+    expect(operationDetail.textContent).toContain(connectOperations[0]!.state!);
+    const jobLink = within(operationDetail).getByRole("link", { name: connectOperations[0]!.jobIds![0]! });
+    expect(jobLink.getAttribute("href")).toContain(`/spark/jobs/${connectOperations[0]!.jobIds![0]}`);
+    expect(operationDetail.textContent).toContain(connectOperations[0]!.jobTag!);
   });
 });

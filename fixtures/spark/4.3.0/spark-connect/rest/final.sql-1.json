@@ -1,0 +1,327 @@
+{
+  "id" : 1,
+  "status" : "COMPLETED",
+  "description" : "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+  "planDescription" : "== Physical Plan ==\nAdaptiveSparkPlan (17)\n+- == Final Plan ==\n   ResultQueryStage (12), Statistics(sizeInBytes=8.0 EiB)\n   +- * Sort (11)\n      +- AQEShuffleRead (10), coalesced\n         +- ShuffleQueryStage (9), Statistics(sizeInBytes=224.0 B, rowCount=7)\n            +- Exchange (8)\n               +- * HashAggregate (7)\n                  +- AQEShuffleRead (6), coalesced\n                     +- ShuffleQueryStage (5), Statistics(sizeInBytes=448.0 B, rowCount=14)\n                        +- Exchange (4)\n                           +- * HashAggregate (3)\n                              +- * Project (2)\n                                 +- * Range (1)\n+- == Initial Plan ==\n   Sort (16)\n   +- Exchange (15)\n      +- HashAggregate (14)\n         +- Exchange (13)\n            +- HashAggregate (3)\n               +- Project (2)\n                  +- Range (1)\n\n\n(1) Range [codegen id : 1]\nOutput [1]: [id#1L]\nArguments: Range (0, 128, step=1, splits=Some(2))\n\n(2) Project [codegen id : 1]\nOutput [2]: [(id#1L % 7) AS bucket#2L, (id#1L * 3) AS scaled#3L]\nInput [1]: [id#1L]\n\n(3) HashAggregate [codegen id : 1]\nInput [2]: [bucket#2L, scaled#3L]\nKeys [1]: [bucket#2L]\nFunctions [2]: [partial_count(1), partial_sum(scaled#3L)]\nAggregate Attributes [2]: [count#14L, sum#15L]\nResults [3]: [bucket#2L, count#16L, sum#17L]\n\n(4) Exchange\nInput [3]: [bucket#2L, count#16L, sum#17L]\nArguments: hashpartitioning(bucket#2L, 4), ENSURE_REQUIREMENTS, [plan_id=41]\n\n(5) ShuffleQueryStage\nOutput [3]: [bucket#2L, count#16L, sum#17L]\nArguments: 0\n\n(6) AQEShuffleRead\nInput [3]: [bucket#2L, count#16L, sum#17L]\nArguments: coalesced\n\n(7) HashAggregate [codegen id : 2]\nInput [3]: [bucket#2L, count#16L, sum#17L]\nKeys [1]: [bucket#2L]\nFunctions [2]: [count(1), sum(scaled#3L)]\nAggregate Attributes [2]: [count(1)#12L, sum(scaled#3L)#13L]\nResults [3]: [bucket#2L, count(1)#12L AS count#10L, sum(scaled#3L)#13L AS total#11L]\n\n(8) Exchange\nInput [3]: [bucket#2L, count#10L, total#11L]\nArguments: rangepartitioning(bucket#2L ASC NULLS FIRST, 4), ENSURE_REQUIREMENTS, [plan_id=66]\n\n(9) ShuffleQueryStage\nOutput [3]: [bucket#2L, count#10L, total#11L]\nArguments: 1\n\n(10) AQEShuffleRead\nInput [3]: [bucket#2L, count#10L, total#11L]\nArguments: coalesced\n\n(11) Sort [codegen id : 3]\nInput [3]: [bucket#2L, count#10L, total#11L]\nArguments: [bucket#2L ASC NULLS FIRST], true, 0\n\n(12) ResultQueryStage\nOutput [3]: [bucket#2L, count#10L, total#11L]\nArguments: 2\n\n(13) Exchange\nInput [3]: [bucket#2L, count#16L, sum#17L]\nArguments: hashpartitioning(bucket#2L, 4), ENSURE_REQUIREMENTS, [plan_id=22]\n\n(14) HashAggregate\nInput [3]: [bucket#2L, count#16L, sum#17L]\nKeys [1]: [bucket#2L]\nFunctions [2]: [count(1), sum(scaled#3L)]\nAggregate Attributes [2]: [count(1)#12L, sum(scaled#3L)#13L]\nResults [3]: [bucket#2L, count(1)#12L AS count#10L, sum(scaled#3L)#13L AS total#11L]\n\n(15) Exchange\nInput [3]: [bucket#2L, count#10L, total#11L]\nArguments: rangepartitioning(bucket#2L ASC NULLS FIRST, 4), ENSURE_REQUIREMENTS, [plan_id=25]\n\n(16) Sort\nInput [3]: [bucket#2L, count#10L, total#11L]\nArguments: [bucket#2L ASC NULLS FIRST], true, 0\n\n(17) AdaptiveSparkPlan\nOutput [3]: [bucket#2L, count#10L, total#11L]\nArguments: isFinalPlan=true\n\n",
+  "submissionTime" : "2026-11-29T06:17:50.216GMT",
+  "duration" : 706,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 0, 1, 2, 3 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 12,
+    "nodeName" : "Range",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "128"
+    } ],
+    "desc" : "Range (0, 128, step=1, splits=2)"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [(id#1L % 7) AS bucket#2L, (id#1L * 3) AS scaled#3L]"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n2 ms (1 ms, 1 ms, 1 ms (stage 0.0: task 0))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n512.0 KiB (256.0 KiB, 256.0 KiB, 256.0 KiB (stage 0.0: task 0))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "14"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "0"
+    } ],
+    "desc" : "HashAggregate(keys=[bucket#2L], functions=[partial_count(1), partial_sum(scaled#3L)])"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n112 ms (56 ms, 56 ms, 56 ms (stage 0.0: task 0))"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "14"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "28"
+    }, {
+      "name" : "local bytes read",
+      "value" : "total (min, med, max (stageId: taskId))\n1048.0 B (524.0 B, 524.0 B, 524.0 B (stage 2.0: task 2))"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "4"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "total (min, med, max (stageId: taskId))\n448.0 B (224.0 B, 224.0 B, 224.0 B (stage 0.0: task 0))"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "total (min, med, max (stageId: taskId))\n6 ms (3 ms, 3 ms, 3 ms (stage 0.0: task 0))"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 2.0: task 2))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "total (min, med, max (stageId: taskId))\n524.0 B (257.0 B, 267.0 B, 267.0 B (stage 0.0: task 1))"
+    } ],
+    "desc" : "Exchange hashpartitioning(bucket#2L, 4), ENSURE_REQUIREMENTS, [plan_id=41]"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "AQEShuffleRead",
+    "metrics" : [ {
+      "name" : "number of partitions",
+      "value" : "1"
+    }, {
+      "name" : "number of empty partitions",
+      "value" : "1"
+    }, {
+      "name" : "partition data size",
+      "value" : "550.0 B"
+    }, {
+      "name" : "number of coalesced partitions",
+      "value" : "1"
+    } ],
+    "desc" : "AQEShuffleRead coalesced"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n2 ms (0 ms, 2 ms, 2 ms (stage 2.0: task 2))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n16.5 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 2.0: task 2))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "14"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 2.0: task 2))"
+    } ],
+    "desc" : "HashAggregate(keys=[bucket#2L], functions=[count(1), sum(scaled#3L)])"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n7 ms (2 ms, 5 ms, 5 ms (stage 2.0: task 2))"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "7"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "7"
+    }, {
+      "name" : "local bytes read",
+      "value" : "309.0 B"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "4"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "224.0 B"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "309.0 B"
+    } ],
+    "desc" : "Exchange rangepartitioning(bucket#2L ASC NULLS FIRST, 4), ENSURE_REQUIREMENTS, [plan_id=66]"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "AQEShuffleRead",
+    "metrics" : [ {
+      "name" : "number of partitions",
+      "value" : "1"
+    }, {
+      "name" : "number of empty partitions",
+      "value" : "0"
+    }, {
+      "name" : "partition data size",
+      "value" : "328.0 B"
+    }, {
+      "name" : "number of coalesced partitions",
+      "value" : "1"
+    } ],
+    "desc" : "AQEShuffleRead coalesced"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "Sort",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "sort time",
+      "value" : "0 ms"
+    }, {
+      "name" : "peak memory",
+      "value" : "8.1 MiB"
+    }, {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    } ],
+    "desc" : "Sort [bucket#2L ASC NULLS FIRST], true, 0"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "117 ms"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "AdaptiveSparkPlan",
+    "metrics" : [ ],
+    "desc" : "AdaptiveSparkPlan isFinalPlan=true"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 4,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 4
+  }, {
+    "fromId" : 7,
+    "toId" : 6
+  }, {
+    "fromId" : 8,
+    "toId" : 7
+  }, {
+    "fromId" : 10,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 10
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  } ],
+  "queryId" : "01a225f3-e345-7a9a-b3de-c771208cec11",
+  "errorMessage" : "",
+  "rootExecutionId" : 1,
+  "modifiedConfigs" : { }
+}

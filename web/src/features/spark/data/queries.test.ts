@@ -1,12 +1,18 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sp } from "./queries";
+import { connectOperationKey, connectSessionKey } from "./schemas";
 import { compact, serializeColumns } from "./search";
 
 const APP = "application_123_0001";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Spark task capture", () => {
+  it("keeps Connect entity keys opaque", () => {
+    expect(connectSessionKey("session/1")).toBe("session/1");
+    expect(connectOperationKey("operation/1")).toBe("operation/1");
+  });
+
   it("executes a Spark query through the API client and validates its payload", async () => {
     const requests: URL[] = [];
     vi.stubGlobal("fetch", async (input: string) => {
@@ -78,6 +84,10 @@ describe("Spark task capture", () => {
       sp.environment(APP),
       sp.sql(APP),
       sp.sqlExecution(APP, 5),
+      sp.connectSessions(APP),
+      sp.connectOperations(APP),
+      sp.connectSession(APP, "s-1", "alice"),
+      sp.connectOperation(APP, "tag-1"),
       sp.streamingStatistics(APP),
       sp.streamingReceivers(APP),
       sp.streamingBatches(APP),
@@ -107,6 +117,10 @@ describe("Spark task capture", () => {
       sp.environment(APP, "2"),
       sp.sql(APP, { details: true, planDescription: true, offset: 0, length: 20, kind: "static", attempt: "2" }),
       sp.sqlExecution(APP, 5, { details: false, planDescription: false, kind: "live", attempt: "2" }),
+      sp.connectSessions(APP, "static", "2"),
+      sp.connectOperations(APP, "static", "2"),
+      sp.connectSession(APP, "s-1", "alice", "static", "2"),
+      sp.connectOperation(APP, "tag-1", "static", "2"),
       sp.streamingStatistics(APP, "static", "2"),
       sp.streamingReceivers(APP, "static", "2"),
       sp.streamingBatches(APP, "live", "2"),

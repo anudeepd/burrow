@@ -1,0 +1,89 @@
+{
+  "kind": "stage",
+  "granularity": "rdd",
+  "stages": [
+    {
+      "stageId": 83,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 83",
+      "clusters": [
+        {
+          "id": "cluster_348",
+          "name": "partitionBy",
+          "parentId": null
+        },
+        {
+          "id": "cluster_349",
+          "name": "mapPartitions",
+          "parentId": null
+        },
+        {
+          "id": "cluster_43_1795933172000",
+          "name": "foreachRDD @ 11:49:32",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 253,
+          "name": "PythonRDD",
+          "callsite": "RDD at PythonRDD.scala:59",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": null
+        },
+        {
+          "id": 251,
+          "name": "ShuffledRDD",
+          "callsite": "partitionBy at <unknown>:0",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_348"
+        },
+        {
+          "id": 252,
+          "name": "MapPartitionsRDD",
+          "callsite": "mapPartitions at PythonRDD.scala:197",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_349"
+        },
+        {
+          "id": 266,
+          "name": "PythonRDD",
+          "callsite": "RDD at PythonRDD.scala:59",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_43_1795933172000"
+        }
+      ],
+      "edges": [
+        {
+          "from": 251,
+          "to": 252
+        },
+        {
+          "from": 252,
+          "to": 253
+        },
+        {
+          "from": 253,
+          "to": 266
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 250,
+      "to": 251,
+      "fromStage": null,
+      "toStage": 83
+    }
+  ]
+}

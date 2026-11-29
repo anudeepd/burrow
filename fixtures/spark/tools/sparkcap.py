@@ -16,6 +16,7 @@ Layout::
 """
 from __future__ import annotations
 
+import base64
 import datetime as _dt
 import hashlib
 import json
@@ -161,13 +162,14 @@ class Capture:
     # ---- the crawl ---------------------------------------------------------------------------------------
     def snapshot(self, phase: str, *, env: bool = False, details_cap: int = 8, html: bool = True,
                  sql_pages: bool = True, streaming: str | None = None, quirks: bool = False,
-                 item_cap: int = 40):
+                 connect: bool = False, item_cap: int = 40):
         """Capture every endpoint of contract section 4 plus the UI pages that carry data REST lacks.
 
         ``details_cap`` limits how many stage attempts get the large ``details`` / ``withSummaries`` variants.
         ``item_cap``: max jobs / stage attempts / SQL executions that get individual REST+HTML captures.
         ``quirks``: also capture error shapes / huge-but-boring responses (thread dump, unknown ids, bad sortBy, metrics).
         ``streaming``: ``"dstream"`` → /streaming/* REST + /streaming/ pages; ``"structured"`` → /StreamingQuery/ pages.
+        ``connect``: also capture Spark 4.3 Connect sessions and operations.
         """
         assert self.app_id, "discover_app() first"
         R = lambda name, path, q="", **kw: self.rest(phase, name, path, q, **kw)
@@ -267,6 +269,39 @@ class Capture:
                     R(f"sql-{eid}.nodetails", f"sql/{eid}", "details=false&planDescription=false")
         if quirks:
             R("sql-9999", "sql/9999")
+
+        # --- Spark Connect (4.3+). These endpoints are absent from older Spark; capture the 404 shapes too.
+        if connect:
+            sessions = R("connect.sessions", "connect/sessions")
+            R("connect.sessions.page", "connect/sessions", "offset=0&length=2")
+            if sessions["status"] == 200:
+                rows = self.read_json_file(f"rest/{phase}.connect.sessions.json")
+                if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+                    row = rows[0]
+                    session_id = row.get("sessionId") or row.get("id")
+                    user_id = row.get("userId")
+                    if session_id and user_id:
+                        encoded_user = base64.urlsafe_b64encode(str(user_id).encode()).decode().rstrip("=")
+                        R(
+                            "connect.session-0",
+                            f"connect/sessions/{urllib.parse.quote(str(session_id), safe='')}",
+                            f"userId={urllib.parse.quote(encoded_user, safe='')}",
+                        )
+            operations = R("connect.operations", "connect/operations")
+            R("connect.operations.page", "connect/operations", "offset=0&length=2")
+            if operations["status"] == 200:
+                rows = self.read_json_file(f"rest/{phase}.connect.operations.json")
+                if isinstance(rows, list) and rows and isinstance(rows[0], dict):
+                    tag = rows[0].get("jobTag") or rows[0].get("jobGroup")
+                    if tag:
+                        R(
+                            "connect.operation-0",
+                            "connect/operations/detail",
+                            f"jobTag={urllib.parse.quote(str(tag), safe='')}",
+                        )
+            if quirks:
+                R("connect.sessions.nonexistent", "connect/sessions/not-a-session", "userId=eA")
+                R("connect.operations.nonexistent", "connect/operations/detail", "jobTag=not-a-job")
 
         # --- streaming (DStream)
         if streaming == "dstream":

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The corpus gate: **every** captured golden (Spark 3.5.9 and 4.2.0, 732 files) must adapt and lay out without errors
+ * The corpus gate: **every** captured golden (Spark 3.5.9, 3.5.10, 4.2.0 and 4.3.0) must adapt and lay out without errors
  * and without overlapping nodes. This is the programmatic form of acceptance criterion #1.
  *
  * Layout is the expensive part (~10-60 ms per graph, all of it synchronous), so the corpus is split across three specs
@@ -87,13 +87,13 @@ describe("DAG corpus", () => {
     expect(readCapturedStages("4.2.0", "missing-workload")).toBeNull();
   });
 
-  it("finds both goldens sets", () => {
+  it("finds every goldens set", () => {
     const versions = sparkVersions();
-    expect(versions).toEqual(expect.arrayContaining(["3.5.9", "4.2.0"]));
+    expect(versions).toEqual(expect.arrayContaining(["3.5.9", "3.5.10", "4.2.0", "4.3.0"]));
     expect(allGoldens().length).toBeGreaterThan(700);
   });
 
-  for (const version of ["4.2.0", "3.5.9"]) {
+  for (const version of ["3.5.9", "3.5.10", "4.2.0", "4.3.0"]) {
     const goldens = goldensFor(version);
     // Chunked so each spec stays well under the timing budget and failures name a small range.
     const chunks: (typeof goldens)[] = [];

@@ -19,4 +19,9 @@ describe("dynamic route titles", () => {
     const { Route } = await import("./tools/logs");
     expect(titleOf(Route.options.head)).toBe("Daemon logs · Burrow");
   });
+
+  it("names the Spark Connect page", async () => {
+    const { Route } = await import("./apps/$appId/spark/connect");
+    expect(titleOf(Route.options.head, { appId: "application_1" })).toBe("Spark Connect · application_1 · Burrow");
+  });
 });

@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { evaluateSonarMetrics } from "../../scripts/check-sonar-quality.mjs";
+import { evaluateSonarMetrics, fetchSonarMetrics } from "../../scripts/check-sonar-quality.mjs";
+import { fetchNewCodeIssues, formatIssue } from "../../../scripts/sonar-report.mjs";
 
 const passing = {
   coverage: "100.0",
@@ -32,5 +33,99 @@ describe("Sonar quality guard", () => {
 
   it("rejects missing measures", () => {
     expect(evaluateSonarMetrics({})).toHaveLength(5);
+  });
+});
+
+describe("Sonar API scope", () => {
+  const response = {
+    ok: true,
+    json: async () => ({ component: { measures: [{ metric: "coverage", value: "100.0" }] } }),
+  };
+  const fetchedUrl = (fetcher: ReturnType<typeof vi.fn>) => {
+    const url = fetcher.mock.calls[0]?.[0];
+    if (!(url instanceof URL)) throw new Error("fetch was not called with a URL");
+    return url;
+  };
+
+  it("queries the branch analysis instead of the main branch", async () => {
+    const fetcher = vi.fn().mockResolvedValue(response);
+
+    await fetchSonarMetrics({
+      host: "https://sonarcloud.io",
+      project: "anudeepd_burrow",
+      branch: "fix/sonar",
+      fetcher: fetcher as unknown as typeof fetch,
+    });
+
+    const url = fetchedUrl(fetcher);
+    expect(url.searchParams.get("branch")).toBe("fix/sonar");
+    expect(url.searchParams.has("pullRequest")).toBe(false);
+  });
+
+  it("queries the pull request analysis", async () => {
+    const fetcher = vi.fn().mockResolvedValue(response);
+
+    await fetchSonarMetrics({
+      host: "https://sonarcloud.io",
+      project: "anudeepd_burrow",
+      pullRequest: "42",
+      fetcher: fetcher as unknown as typeof fetch,
+    });
+
+    const url = fetchedUrl(fetcher);
+    expect(url.searchParams.get("pullRequest")).toBe("42");
+    expect(url.searchParams.has("branch")).toBe(false);
+  });
+
+  it("rejects an ambiguous branch and pull request scope", async () => {
+    await expect(
+      fetchSonarMetrics({
+        host: "https://sonarcloud.io",
+        project: "anudeepd_burrow",
+        branch: "fix/sonar",
+        pullRequest: "42",
+        fetcher: vi.fn() as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow("cannot contain both");
+  });
+});
+
+describe("Sonar local report", () => {
+  it("lists only new-code issues for the selected branch", async () => {
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        total: 1,
+        issues: [{ component: "anudeepd_burrow:web/src/app.tsx", line: 12, message: "Simplify this." }],
+      }),
+    });
+
+    const result = await fetchNewCodeIssues({
+      host: "https://sonarcloud.io",
+      project: "anudeepd_burrow",
+      branch: "fix/sonar",
+      fetcher: fetcher as unknown as typeof fetch,
+    });
+
+    const url = fetcher.mock.calls[0]?.[0];
+    if (!(url instanceof URL)) throw new Error("fetch was not called with a URL");
+    expect(url.searchParams.get("inNewCodePeriod")).toBe("true");
+    expect(url.searchParams.get("branch")).toBe("fix/sonar");
+    expect(result.total).toBe(1);
+  });
+
+  it("prints a repository-relative issue location", () => {
+    expect(
+      formatIssue(
+        {
+          severity: "MAJOR",
+          rule: "typescript:S123",
+          component: "anudeepd_burrow:web/src/app.tsx",
+          line: 12,
+          message: "Simplify this.",
+        },
+        "anudeepd_burrow",
+      ),
+    ).toBe("MAJOR    typescript:S123              web/src/app.tsx:12  Simplify this.");
   });
 });

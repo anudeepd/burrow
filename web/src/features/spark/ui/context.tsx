@@ -34,6 +34,13 @@ export function sparkVersionForSelection(
   return (find(attempt) ?? find(sourceAttempt) ?? attempts[0])?.appSparkVersion ?? null;
 }
 
+/** Spark 4.3's Connect REST resources are absent before 4.3. */
+export function sparkSupportsConnect(version: string | null | undefined): boolean {
+  if (!version) return false;
+  const [major, minor] = version.split(".").map((part) => Number.parseInt(part, 10));
+  return Number.isFinite(major) && Number.isFinite(minor) && (major! > 4 || (major === 4 && minor! >= 3));
+}
+
 const Ctx = createContext<SparkContextValue | null>(null);
 
 export const SparkProvider = Ctx.Provider;

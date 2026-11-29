@@ -1,7 +1,8 @@
-# Spark REST API & DAG discovery (Spark 3.5.9 vs 4.2.0; SQL compatibility for Spark 2.x)
+# Spark REST API & DAG discovery (Spark 3.5.x, 4.2.x and 4.3; SQL compatibility for Spark 2.x)
 
 > Evidence base for the Spark half of burrow. The cross-version REST and RDD-DAG measurements use **real captures** from
-> 2026-10-03 in local mode (`local[N]`), Temurin JDK 17.0.20.1, PySpark **4.2.0** (Python 3.12) and **3.5.9** (Python 3.11).
+> 2026-10-03 and 2026-11-28/29 in local mode (`local[N]`), Temurin JDK 17, PySpark **3.5.9** and **3.5.10**
+> (Python 3.11), and **4.2.0** and **4.3.0** (Python 3.12).
 > The Spark 2.4 SQL compatibility section is grounded in a real YARN application captured on 2026-10-12; source, UI pages, and
 > adapted API output are in `fixtures/spark/2.4.0/sql-demo/`. Version-specific field sets and shapes come from those fixtures.
 >
@@ -13,7 +14,9 @@
 > 3. A **standalone stage page carries no DAG for SKIPPED stages** (it renders a placeholder). The DAG of a skipped stage
 >    is only available from the **job page** that contains it. This is the single most important discovery rule.
 > 4. Structured Streaming has **no REST at all**; its UI is server-rendered HTML.
-> 5. Version deltas are small but real (see [§9](#9-spark-359-vs-420-real-deltas)).
+> 5. Spark **4.3** adds four Spark Connect REST resources. A classic application returns empty arrays; Connect API mode
+>    populates them. `SPARK-57941` records the feature.
+> 6. Version deltas are small but real (see [§9](#9-cross-version-deltas)).
 
 ---
 
@@ -26,12 +29,15 @@ fixtures/spark/
 ├─ tools/
 │  ├─ sparkcap.py      # Capture: raw HTTP -> rest/*.json + html/*.html, MANIFEST.json (no re-serialisation)
 │  ├─ run_workload.py  # boot one local-mode SparkSession, import workloads/<name>.py, snapshot("final")
+│  ├─ run_connect_workload.py # boot an in-process Spark Connect server and capture its session/operations
 │  ├─ run_all.sh       # run every workload sequentially, one JVM at a time
 │  ├─ dagparse.py      # REFERENCE DAG extractor (HTML -> Dag JSON) + regen/check/verify
 │  └─ keycensus.py     # enumerate every JSON key path/type/nullability per endpoint -> rest-keys.json
-├─ workloads/*.py      # 15 scenarios (one job per module)
-├─ 4.2.0/<workload>/{MANIFEST.json, rest/, html/, dag-*.json}
-└─ 3.5.9/<workload>/{…}
+├─ workloads/*.py      # 15 scenarios plus spark-connect for 4.3
+├─ 3.5.9/<workload>/{MANIFEST.json, rest/, html/, dag-*.json}
+├─ 3.5.10/<workload>/{…}
+├─ 4.2.0/<workload>/{…}
+└─ 4.3.0/<workload>/{…}
 ```
 
 `MANIFEST.json` records, for **every captured file**: the exact request `{method, path, query}`, HTTP `status`,
@@ -42,12 +48,15 @@ fixtures/spark/
 
 ```bash
 # one workload (the Python interpreter picks the Spark version)
-.venv/bin/python        fixtures/spark/tools/run_workload.py rdd-wordcount     # -> 4.2.0/rdd-wordcount
-.venv-spark35/bin/python fixtures/spark/tools/run_workload.py rdd-wordcount    # -> 3.5.9/rdd-workcount
+.venv/bin/python           fixtures/spark/tools/run_workload.py rdd-wordcount  # -> 4.3.0/rdd-wordcount
+.venv-spark3510/bin/python fixtures/spark/tools/run_workload.py rdd-wordcount  # -> 3.5.10/rdd-wordcount
+
+# Spark 4.3 Connect resources need a session that stays open while the capture runs
+.venv/bin/python fixtures/spark/tools/run_connect_workload.py
 
 # all workloads, one JVM at a time (default driver memory 1g, UI port 4140)
 WORKLOADS="… " bash fixtures/spark/tools/run_all.sh .venv/bin/python
-WORKLOADS="… " bash fixtures/spark/tools/run_all.sh .venv-spark35/bin/python
+WORKLOADS="… " bash fixtures/spark/tools/run_all.sh .venv-spark3510/bin/python
 
 # DAG goldens
 .venv/bin/python fixtures/spark/tools/dagparse.py regen  fixtures/spark/4.2.0   # (re)write dag-*.json
@@ -59,19 +68,19 @@ WORKLOADS="… " bash fixtures/spark/tools/run_all.sh .venv-spark35/bin/python
 
 ### 1.3 Captured volume
 
-| | Spark 4.2.0 | Spark 3.5.9 |
-|---|---|---|
-| workloads | 15 | 15 |
-| raw bytes (`rest/`+`html/`+`dag-*`+`MANIFEST`) | **43 121 215** (41.1 MiB) | **41 300 118** (39.4 MiB) |
-| REST response files | 2 687 | 2 684 |
-| HTML pages | 553 | 551 |
-| golden `dag-*.json` | **366** | **366** |
-| REST endpoints (census) | 26 | 26 |
-| distinct REST key paths | 1 878 | 1 813 |
-| `--verify` | 366 validated, 0 invalid, 0 drifted | 366 validated, 0 invalid, 0 drifted |
+| | Spark 3.5.9 | Spark 3.5.10 | Spark 4.2.0 | Spark 4.3.0 |
+|---|---:|---:|---:|---:|
+| workloads | 15 | 15 | 15 | **16** |
+| raw bytes (`rest/`+`html/`+`dag-*`+`MANIFEST`) | 41 300 118 | 37 932 733 | 43 121 215 | 44 855 316 |
+| REST response files | 2 684 | 2 619 | 2 687 | 3 067 |
+| HTML pages | 551 | 538 | 553 | 639 |
+| golden `dag-*.json` | 366 | 356 | 366 | 422 |
+| REST endpoints (census) | 26 | 26 | 26 | **30** |
+| distinct REST key paths | 1 813 | 1 812 | 1 878 | 1 951 |
+| `--verify` | 366 validated, 0 drifted | 356 validated, 0 drifted | 366 validated, 0 drifted | 422 validated, 0 drifted |
 
-`du -sh` reports ~50 MB / ~48 MB (filesystem block rounding); the byte totals above are exact. No JSON `null` was
-emitted in any 200 response in either version (scanned: 0 files contain `: null`).
+`du -sh` reports ~48 MB, ~47 MB, ~50 MB and ~56 MB respectively (filesystem block rounding); the byte totals above are
+exact. No JSON `null` was emitted in any 200 response in any version (scanned: 0 files contain `: null`).
 
 ### 1.4 Workloads (scenario coverage)
 
@@ -92,6 +101,7 @@ emitted in any 200 response in either version (scanned: 0 files contain `: null`
 | `dstream` | DStream / `streaming/*` REST + `/streaming/` pages |
 | `structured-streaming` | StreamingQuery UI (HTML only) |
 | `long-running` | mid-flight captures (`live`, `live1`, `live2` phases) + final; running apps |
+| `spark-connect` | Spark 4.3 Connect session and operations; kept alive while captured |
 
 ---
 
@@ -127,6 +137,10 @@ All responses are `Content-Type: application/json` unless noted. **Spark omits n
 | `applications/{app}/logs` | — | **ZIP** (`application/octet-stream`) | event-log download, not JSON |
 | `applications/{app}/sql` | `details`, `planDescription`, `offset`, `length` | `[]` of execution | SQL/DataFrame executions |
 | `applications/{app}/sql/{executionId}` | `details`, `planDescription` | object | `nodes[]`,`edges[]` when `details=true&planDescription=true` |
+| `applications/{app}/connect/sessions` | `offset`, `length` | `[]` of session | Spark 4.3+; empty for a classic app |
+| `applications/{app}/connect/sessions/{sessionId}` | `userId` (unpadded base64url) | object | Spark 4.3+ |
+| `applications/{app}/connect/operations` | `offset`, `length` | `[]` of operation | Spark 4.3+ |
+| `applications/{app}/connect/operations/detail` | `jobTag` | object | Spark 4.3+ |
 | `applications/{app}/streaming/statistics` | — | object | DStream only |
 | `applications/{app}/streaming/receivers` | — | `[]` | DStream only |
 | `applications/{app}/streaming/batches` | — | `[]` | DStream only |
@@ -498,7 +512,9 @@ fixtures `structured-streaming/html/{live,final}.streamingquery*.html` are the r
 
 ---
 
-## 9. Spark 3.5.9 vs 4.2.0 (real deltas)
+## 9. Cross-version deltas
+
+### 9.1 Spark 3.5.9 vs 4.2.0
 
 Both versions were captured with the **same workload sources** (same `workloadSourceSha256`), same master, same conf,
 same JDK. 26 endpoints and the same endpoint set were observed in both. Deltas (keycensus diff, dynamic keys collapsed):
@@ -528,6 +544,44 @@ Non-census behavioural deltas (from the same fixture files):
 SQL ids/errorMessage) as optional in the Rust types (serde `Option`/`#[serde(default)]`), and treat 3.5.9's
 `killedTasksSummary`/`blockedByThreadId` as optional too.
 
+### 9.2 Spark 4.2.0 vs 4.3.0
+
+The 4.3 corpus has 16 workloads: the same 15 plus `spark-connect`. The key census adds **four endpoints** and **73**
+distinct key paths over 4.2.0. No endpoint or key path was removed.
+
+| endpoint | 4.3.0 adds |
+|---|---|
+| `connect/sessions` | top-level array; `sessionId`, `userId`, `startTimestamp`, `finishTimestamp`, `totalExecution`, `totalTime` |
+| `connect/sessions/{sessionId}` | the same session object; requires `userId` as unpadded URL-safe base64 |
+| `connect/operations` | top-level array; `jobTag`, `operationId`, `sessionId`, `userId`, `statement`, `state`, timestamps, `duration`, `executionTime`, `sparkSessionTags`, `jobIds`, `sqlExecIds`, `detail` |
+| `connect/operations/detail` | one operation object selected by `jobTag` |
+| `sql`, `sql/{id}` | `modifiedConfigs` map; non-empty when an execution changed a runtime SQL config |
+| `sql`, `sql/{id}` | `nodes[].desc`, Spark's per-operator description |
+| `jobs`, `jobs/{id}`, `stages` | the `killedTasksSummary` key is present across the list/detail variants again; its values remain workload-dependent |
+
+A classic 4.3 app still exposes the Connect URLs and answers `200 []`. To populate them, submit an app in Connect API
+mode. Setting only `spark-submit --conf spark.api.mode=connect` is not sufficient for PySpark's builder; the workload
+must set it on the builder, as `cluster/workloads/connect_demo.py` does:
+
+```python
+SparkSession.builder.config("spark.api.mode", "connect").master("yarn").getOrCreate()
+```
+
+Live YARN runs on 2026-11-29 returned one session, three operations and the matching operation detail through the
+backend. The first run used the live RM proxy. The second (`application_1795940776181_0038`) used the finished app and
+the History Server. `connect/sessions/{id}` needs the attempt-scoped History Server path just like every other Spark
+resource; the backend's resolver supplies that segment. The Connect page fetches both detail resources when a table row
+opens and shows the full statement, job links and SQL links.
+
+### 9.3 Spark 3.5.9 vs 3.5.10
+
+The endpoint set is unchanged. The only census delta is `executors/{id}/threads`:
+
+* 3.5.9 emits `blockedByThreadId`; 3.5.10 did not in this corpus.
+
+The web schema already treats that field as optional, so 3.5.10 needs no parser branch. Its corpus contains 15 workloads,
+352 job/stage pages, 267 graph goldens, 85 placeholders and 89 REST fallback goldens.
+
 ---
 
 ## 10. Recommended backend TTLs
@@ -547,6 +601,8 @@ serve it from cache with a long TTL and revalidate cheaply (weak ETag on the bod
 | `storage/rdd` | 2 s | 300 s |
 | `environment` | 10 s | 3600 s |
 | `sql`, `sql/{id}` | 1 s | 300 s |
+| `connect/sessions`, `connect/operations`, `connect/operations/detail` | 1 s | 300 s |
+| `connect/sessions/{id}` | 1 s | 300 s |
 | `streaming/*` (DStream) | 1 s | 300 s |
 | `version` | 3600 s | 3600 s |
 | `/metrics/*` | 1 s | n/a |
@@ -620,15 +676,16 @@ stays in REST order.
 10. **Never fetch `/stages?details=true`** for a live app (2–2.6× payload); fetch the single-stage endpoint instead.
 11. **SQL plan DOT is a different dialect** (`nodeN` ids, no clusters/flags) — keep the two parsers separate; prefer the
     REST `nodes[]`/`edges[]`.
-12. Mirror `dagparse.py` in Rust and unit-test against the golden `dag-*.json` (366 per version). `--verify` is the
-    Python-side oracle; the Rust test should assert byte-equality of the serialised DAG against the goldens.
+12. Mirror `dagparse.py` in Rust and unit-test against every golden `dag-*.json` (1,510 across four versions). `--verify`
+    is the Python-side oracle; the Rust test should assert byte-equality of the serialised DAG against the goldens.
 
 ---
 
 ## 13. Endpoint coverage & documented absences
 
-Per workload (4.2.0): all 15 carry `MANIFEST.json`, per-file request/status/type/hash/timestamp, `rest/` for the §4
-endpoint set, `html/` for jobs/stages/storage/executors/environment/SQL, and golden DAGs.
+Per workload (3.5.9, 3.5.10 and 4.2.0): all 15 carry `MANIFEST.json`, per-file request/status/type/hash/timestamp,
+`rest/` for the §4 endpoint set, `html/` for jobs/stages/storage/executors/environment/SQL, and golden DAGs. Spark 4.3
+has 16: the same set plus `spark-connect`.
 
 | endpoint | captured in |
 |---|---|
@@ -640,6 +697,7 @@ endpoint set, `html/` for jobs/stages/storage/executors/environment/SQL, and gol
 | `storage/rdd`, `storage/rdd/{id}` | all 15 |
 | `environment` | **all 15** (rest+html) |
 | `sql`, `sql/{id}` | the 6 SQL workloads (window-sql, sql-cache-union, df-join-aqe, broadcast-join, python-udf, structured-streaming); others legitimately have zero executions (`sql: []`) |
+| `connect/sessions`, `connect/sessions/{id}`, `connect/operations`, `connect/operations/detail` | `spark-connect` in 4.3 only; classic apps return `[]` |
 | `streaming/statistics|receivers|batches|batches/{id}|operations` | `dstream` only (correct — DStream is the only thing that serves these) |
 | `logs` | all 15 (ZIP binary; recorded as a `_binary` summary) |
 | `executors/{id}/threads` | `rdd-wordcount` (driver, 200) — the numeric `0` variant returns 404 text/plain; that error shape is captured too |
@@ -656,19 +714,16 @@ Deliberately **not** captured per workload (documented absence):
 
 ## 14. Known gaps / not reproduced
 
-* **No YARN-cluster Spark capture.** All captures are local mode. The live-proxy path (RM `/proxy/{appId}/`) was *not*
-  exercised here (the running cluster was used only as an optional sanity check, per the brief). The REST/DAG formats
-  are identical in cluster mode (same driver web UI), but the proxy handshake and the History-Server replay of a fully
-  finished app are untested by this slice.
-  **Closed by the backend slice (2026-10-03, cluster `1791015583684`):** the RM proxy answered `200` with no
-  `proxyapproved`/cookie handshake under simple auth; a live cluster-mode driver reported `attempts[0]` **without** an
-  `attemptId` and 404s on `/applications/{id}/{attemptId}`, while the SHS reports `attemptId:"1"` and needs the
-  attempt segment (see `crates/burrow-core/src/spark/resolve.rs` and `docs/architecture-backend.md` §Findings).
-  The HTML path in history mode is `/history/{appId}[/{attempt}]/{page}`.
+* **No YARN-cluster Spark capture in this fixture corpus.** All `fixtures/spark/**` captures are local mode. The live
+  product matrix closes the proxy and History Server path separately: the RM proxy answered `200` with no
+  `proxyapproved`/cookie handshake under simple auth; a live cluster-mode driver reports `attempts[0]` **without** an
+  `attemptId` and 404s on `/applications/{id}/{attemptId}`, while the SHS reports `attemptId:"1"` and needs the attempt
+  segment (see `crates/burrow-core/src/spark/resolve.rs` and `docs/architecture-backend.md` §Findings). The HTML path in
+  history mode is `/history/{appId}[/{attempt}]/{page}`. The 2026-11-29 live runs include a YARN Spark Connect app.
 * **Task-level DAG of a running stage during shuffle** is covered only by the `live*` phases of `long-running`,
   `dstream`, `stage-retry`, `structured-streaming`.
 * **Structured Streaming** has no REST; only HTML parsing is possible (captured).
 * **`outgoing-edge` / `barrier-rdd` / `indeterminate-rdd`** divs do not exist in either version (handled defensively in
   `dagparse.py`, never emitted by Spark 3.5.9/4.2.0).
-* **16 vs 15 workloads.** The brief says "16 captured workloads"; there are **15** workload modules and 15 capture dirs —
-  the count in the brief is off by one (no workload is missing). All 15 complete end-to-end in both versions.
+* **Workload count.** The 3.5.9, 3.5.10 and 4.2.0 corpora contain 15 workloads. Spark 4.3 contains 16 because
+  `spark-connect` captures resources that do not exist in the older REST API.

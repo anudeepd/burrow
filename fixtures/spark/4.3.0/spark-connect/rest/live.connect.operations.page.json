@@ -1,0 +1,33 @@
+[ {
+  "jobTag" : "SparkConnect_OperationTag_User_puppyseal_Session_703db823-54ee-4ab5-a402-194a4e165639_Operation_1c072442-273f-4a55-b6f7-80d219ff6784",
+  "operationId" : "1c072442-273f-4a55-b6f7-80d219ff6784",
+  "sessionId" : "703db823-54ee-4ab5-a402-194a4e165639",
+  "userId" : "puppyseal",
+  "statement" : "common {\n  plan_id: 9\n}\nsort {\n  input {\n    common {\n      plan_id: 8\n    }\n    deduplicate {\n      input {\n        common {\n          plan_id: 7\n        }\n        project {\n          input {\n            common {\n              plan_id: 1\n            }\n            project {\n              input {\n                common {\n                }\n                range {\n                }\n              }\n              expressions {\n                expression_string {\n                }\n              }\n              expressions {\n                expression_string {\n                }\n              }\n              expressions {\n                expression_string {\n                }\n              }\n            }\n          }\n          expressions {\n            expression_string {\n              expression: \"bucket\"\n            }\n          }\n        }\n      }\n      all_columns_as_keys: true\n      within_watermark: false\n    }\n  }\n  order {\n    child {\n      unresolved_attribute {\n        unparsed_identifier: \"bucket\"\n        is_metadata_column: false\n      }\n      common {\n        origin {\n          python_origin {\n            fragment: \"col\"\n            call_site: \"/Users/puppyseal/Documents/code_repos/burrow/fixtures/spark/workloads/spark_connect.py:25\"\n          }\n        }\n      }\n    }\n    direction: SORT_DIRECTION_ASCENDING\n    null_ordering: SORT_NULLS_FIRST\n  }\n  is_global: true\n}\n",
+  "state" : "CLOSED",
+  "startTimestamp" : 1795933071177,
+  "finishTimestamp" : 1795933071312,
+  "closeTimestamp" : 1795933071317,
+  "duration" : 140,
+  "executionTime" : 135,
+  "sparkSessionTags" : [ ],
+  "jobIds" : [ "8", "9", "10", "11" ],
+  "sqlExecIds" : [ "3" ],
+  "detail" : ""
+}, {
+  "jobTag" : "SparkConnect_OperationTag_User_puppyseal_Session_703db823-54ee-4ab5-a402-194a4e165639_Operation_2f21ee3a-86e2-466d-823a-6c3abaf4fdc9",
+  "operationId" : "2f21ee3a-86e2-466d-823a-6c3abaf4fdc9",
+  "sessionId" : "703db823-54ee-4ab5-a402-194a4e165639",
+  "userId" : "puppyseal",
+  "statement" : "common {\n  plan_id: 4\n}\nsql {\n  query: \"SELECT bucket, COUNT(*) AS count, SUM(scaled) AS total FROM connect_numbers GROUP BY bucket ORDER BY bucket\"\n}\n",
+  "state" : "CLOSED",
+  "startTimestamp" : 1795933070147,
+  "finishTimestamp" : 1795933070919,
+  "closeTimestamp" : 1795933070940,
+  "duration" : 793,
+  "executionTime" : 772,
+  "sparkSessionTags" : [ ],
+  "jobIds" : [ "0", "1", "2", "3" ],
+  "sqlExecIds" : [ "1" ],
+  "detail" : ""
+} ]

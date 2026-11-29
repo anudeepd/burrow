@@ -1,0 +1,76 @@
+{
+  "kind": "stage",
+  "granularity": "rdd",
+  "stages": [
+    {
+      "stageId": 15,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 15",
+      "clusters": [
+        {
+          "id": "cluster_spark_plan_163",
+          "name": "AQEShuffleRead",
+          "parentId": null
+        },
+        {
+          "id": "cluster_spark_plan_167",
+          "name": "WholeStageCodegen (3)",
+          "parentId": null
+        },
+        {
+          "id": "cluster_45",
+          "name": "mapPartitionsInternal",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 23,
+          "name": "ShuffledRowRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_163"
+        },
+        {
+          "id": 24,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_167"
+        },
+        {
+          "id": 25,
+          "name": "MapPartitionsRDD",
+          "callsite": "Spark Connect - session_id: \"703db823-54ee-4ab5-a402-194a4e165639\"\nuser_context {\n  user_id: \"puppyseal\"\n}\nplan {\n  root {\n    common {\n     ...",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_45"
+        }
+      ],
+      "edges": [
+        {
+          "from": 23,
+          "to": 24
+        },
+        {
+          "from": 24,
+          "to": 25
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 22,
+      "to": 23,
+      "fromStage": null,
+      "toStage": 15
+    }
+  ]
+}

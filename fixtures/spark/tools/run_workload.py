@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Run one workload from fixtures/spark/workloads/<name>.py under local-mode PySpark and capture REST+HTML.
 
-    .venv/bin/python fixtures/spark/tools/run_workload.py rdd-wordcount            # -> fixtures/spark/4.2.0/rdd-wordcount
-    .venv-spark35/bin/python fixtures/spark/tools/run_workload.py rdd-wordcount    # -> fixtures/spark/3.5.9/rdd-wordcount
+    .venv/bin/python fixtures/spark/tools/run_workload.py rdd-wordcount          # -> fixtures/spark/4.3.0/rdd-wordcount
+    .venv-spark3510/bin/python fixtures/spark/tools/run_workload.py rdd-wordcount # -> fixtures/spark/3.5.10/rdd-wordcount
 
 The Python running this script decides the Spark version (pip pyspark). JAVA_HOME defaults to .cluster/jdk17.
 

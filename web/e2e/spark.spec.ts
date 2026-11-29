@@ -11,7 +11,8 @@
  * Scenario → appId (mock table):
  *   0001 rdd-wordcount · 0002 df-join-aqe · 0003 job-failed · 0004 task-retries · 0005 stage-retry (RUNNING)
  *   0006 big-dag · 0007 dstream · 0008 structured-streaming · 0009 sql-cache-union · 0010 window-sql
- *   0015 long-running · 0016 3.5.9 rdd-wordcount · 0099 unavailable source
+ *   0015 long-running · 0016 3.5.9 rdd-wordcount · 0017 4.3.0 Spark Connect · 0018 3.5.10 rdd-wordcount
+ *   0099 unavailable source
  *
  * Assertions are contract-shaped: data-yf field ids and data-ye entity keys from docs/contracts/parity-dom.md. Runtime
  * motion is frozen through prefs (theme + `motion:"reduced"` + paused live polling) so dark/light screenshots are stable.
@@ -36,6 +37,8 @@ const APPS = {
   windowSql: "application_1791010000001_0010",
   longRunning: "application_1791010000001_0015",
   v359: "application_1791010000001_0016",
+  connect: "application_1791010000001_0017",
+  v3510: "application_1791010000001_0018",
   unavailable: "application_1791010000001_0099",
 } as const;
 
@@ -125,6 +128,11 @@ const PAGES: PageCase[] = [
     url: sparkPath(APPS.rddWordcount, "timeline"),
     fields: [],
   },
+  {
+    name: "connect",
+    url: sparkPath(APPS.connect, "connect"),
+    fields: ["spark.connect.sessions.sessionId", "spark.connect.operations.operationId"],
+  },
 ];
 
 for (const pageCase of PAGES) {
@@ -197,6 +205,37 @@ test.describe("spark version + retry deltas", () => {
   test("3.5.9 rdd-wordcount jobs page renders", async ({ page }) => {
     await open(page, sparkPath(APPS.v359, "jobs"), "dark");
     await expect(page.locator('[data-yf="spark.job.jobId"]').first()).toBeVisible();
+  });
+
+  test("3.5.10 rdd-wordcount jobs page renders", async ({ page }) => {
+    await open(page, sparkPath(APPS.v3510, "jobs"), "dark");
+    await expect(page.locator('[data-yf="spark.job.jobId"]').first()).toBeVisible();
+  });
+
+  test("4.3 Connect tab lists captured sessions and operations", async ({ page }) => {
+    const detailRequests: string[] = [];
+    page.on("request", (request) => {
+      if (/\/connect\/(?:sessions\/[^/?]+|operations\/detail)/.test(request.url())) detailRequests.push(request.url());
+    });
+    await open(page, sparkPath(APPS.connect, "connect"), "dark");
+    await expect(page.getByRole("link", { name: "Connect" })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('[data-burrow-table="spark-connect-sessions"]')).toBeVisible();
+    await expect(page.locator('[data-burrow-table="spark-connect-operations"]')).toBeVisible();
+    await expect(page.locator('[data-yf="spark.connect.operations.operationId"]').first()).toBeVisible();
+    await expect(page.locator('[data-yf="spark.connect.operations.state"]').first()).toHaveAttribute("data-yv", "CLOSED");
+
+    const sessionId = await page.locator('[data-yf="spark.connect.sessions.sessionId"]').first().getAttribute("data-yv");
+    await page.locator('[data-yf="spark.connect.sessions.sessionId"]').first().click();
+    const sessionDetail = page.getByRole("region", { name: `Details for Spark Connect session ${sessionId}` });
+    await expect(sessionDetail).toBeVisible();
+
+    const operationId = await page.locator('[data-yf="spark.connect.operations.operationId"]').first().getAttribute("data-yv");
+    await page.locator('[data-yf="spark.connect.operations.operationId"]').first().click();
+    const operationDetail = page.getByRole("region", { name: `Details for Spark Connect operation ${operationId}` });
+    await expect(operationDetail).toBeVisible();
+    await expect(operationDetail.getByText("Statement")).toBeVisible();
+    expect(detailRequests.some((url) => url.includes("/connect/sessions/"))).toBe(true);
+    expect(detailRequests.some((url) => url.includes("/connect/operations/detail?"))).toBe(true);
   });
 
   test("Spark 2.4 SQL list and execution render the captured compatibility response", async ({ page }) => {

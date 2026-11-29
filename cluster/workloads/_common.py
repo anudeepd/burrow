@@ -17,9 +17,13 @@ def parser(description, **knobs):
     return p
 
 
-def session(default_name):
+def session(default_name, conf=None):
     from pyspark.sql import SparkSession
-    return SparkSession.builder.appName(default_name).getOrCreate()
+
+    builder = SparkSession.builder.appName(default_name)
+    for key, value in (conf or {}).items():
+        builder = builder.config(key, value)
+    return builder.getOrCreate()
 
 
 def summary(spark, **kv):

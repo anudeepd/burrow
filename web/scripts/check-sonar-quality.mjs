@@ -7,6 +7,23 @@ const DEFAULT_PROJECT = "anudeepd_burrow";
 const METRICS = ["coverage", "line_coverage", "branch_coverage", "duplicated_lines", "duplicated_lines_density"];
 
 /**
+ * Add the branch or pull-request selector to a Sonar API URL.
+ *
+ * @param {URL} url
+ * @param {{branch?: string, pullRequest?: string}} scope
+ */
+export function applySonarScope(url, { branch, pullRequest }) {
+  if (branch && pullRequest) {
+    throw new Error("Sonar scope cannot contain both a branch and a pull request");
+  }
+  if (pullRequest) {
+    url.searchParams.set("pullRequest", pullRequest);
+  } else if (branch) {
+    url.searchParams.set("branch", branch);
+  }
+}
+
+/**
  * Compare Sonar measures with Burrow's required quality threshold.
  *
  * @param {Record<string, number | string | null | undefined>} measures
@@ -37,13 +54,14 @@ export function evaluateSonarMetrics(measures) {
 }
 
 /**
- * @param {{host: string, project: string, token?: string, fetcher?: typeof fetch}} options
+ * @param {{host: string, project: string, token?: string, branch?: string, pullRequest?: string, fetcher?: typeof fetch}} options
  * @returns {Promise<Record<string, string>>}
  */
-export async function fetchSonarMetrics({ host, project, token, fetcher = fetch }) {
+export async function fetchSonarMetrics({ host, project, token, branch, pullRequest, fetcher = fetch }) {
   const url = new URL("/api/measures/component", host);
   url.searchParams.set("component", project);
   url.searchParams.set("metricKeys", METRICS.join(","));
+  applySonarScope(url, { branch, pullRequest });
   const headers = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -61,6 +79,8 @@ export async function main() {
     host: process.env.SONAR_HOST_URL || DEFAULT_HOST,
     project: process.env.SONAR_PROJECT_KEY || DEFAULT_PROJECT,
     token: process.env.SONAR_TOKEN,
+    branch: process.env.SONAR_BRANCH || undefined,
+    pullRequest: process.env.SONAR_PULL_REQUEST || undefined,
   });
   const failures = evaluateSonarMetrics(measures);
   if (failures.length) {

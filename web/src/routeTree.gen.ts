@@ -33,6 +33,7 @@ import { Route as AppsAppIdAttemptsIndexRouteImport } from './routes/apps/$appId
 import { Route as AppsAppIdAttemptsAttemptIdRouteImport } from './routes/apps/$appId/attempts/$attemptId'
 import { Route as AppsAppIdContainersContainerIdRouteImport } from './routes/apps/$appId/containers/$containerId'
 import { Route as AppsAppIdSparkIndexRouteImport } from './routes/apps/$appId/spark/index'
+import { Route as AppsAppIdSparkConnectRouteImport } from './routes/apps/$appId/spark/connect'
 import { Route as AppsAppIdSparkEnvironmentRouteImport } from './routes/apps/$appId/spark/environment'
 import { Route as AppsAppIdSparkExecutorsRouteImport } from './routes/apps/$appId/spark/executors'
 import { Route as AppsAppIdSparkJobsRouteImport } from './routes/apps/$appId/spark/jobs'
@@ -172,6 +173,11 @@ const AppsAppIdSparkIndexRoute = AppsAppIdSparkIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppsAppIdSparkRouteRoute,
 } as any)
+const AppsAppIdSparkConnectRoute = AppsAppIdSparkConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => AppsAppIdSparkRouteRoute,
+} as any)
 const AppsAppIdSparkEnvironmentRoute =
   AppsAppIdSparkEnvironmentRouteImport.update({
     id: '/environment',
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/apps/$appId/': typeof AppsAppIdIndexRoute
   '/apps/$appId/attempts/$attemptId': typeof AppsAppIdAttemptsAttemptIdRoute
   '/apps/$appId/containers/$containerId': typeof AppsAppIdContainersContainerIdRoute
+  '/apps/$appId/spark/connect': typeof AppsAppIdSparkConnectRoute
   '/apps/$appId/spark/environment': typeof AppsAppIdSparkEnvironmentRoute
   '/apps/$appId/spark/executors': typeof AppsAppIdSparkExecutorsRoute
   '/apps/$appId/spark/jobs': typeof AppsAppIdSparkJobsRouteWithChildren
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/apps/$appId': typeof AppsAppIdIndexRoute
   '/apps/$appId/attempts/$attemptId': typeof AppsAppIdAttemptsAttemptIdRoute
   '/apps/$appId/containers/$containerId': typeof AppsAppIdContainersContainerIdRoute
+  '/apps/$appId/spark/connect': typeof AppsAppIdSparkConnectRoute
   '/apps/$appId/spark/environment': typeof AppsAppIdSparkEnvironmentRoute
   '/apps/$appId/spark/executors': typeof AppsAppIdSparkExecutorsRoute
   '/apps/$appId/spark/streaming': typeof AppsAppIdSparkStreamingRoute
@@ -357,6 +365,7 @@ export interface FileRoutesById {
   '/apps/$appId/': typeof AppsAppIdIndexRoute
   '/apps/$appId/attempts/$attemptId': typeof AppsAppIdAttemptsAttemptIdRoute
   '/apps/$appId/containers/$containerId': typeof AppsAppIdContainersContainerIdRoute
+  '/apps/$appId/spark/connect': typeof AppsAppIdSparkConnectRoute
   '/apps/$appId/spark/environment': typeof AppsAppIdSparkEnvironmentRoute
   '/apps/$appId/spark/executors': typeof AppsAppIdSparkExecutorsRoute
   '/apps/$appId/spark/jobs': typeof AppsAppIdSparkJobsRouteWithChildren
@@ -401,6 +410,7 @@ export interface FileRouteTypes {
     | '/apps/$appId/'
     | '/apps/$appId/attempts/$attemptId'
     | '/apps/$appId/containers/$containerId'
+    | '/apps/$appId/spark/connect'
     | '/apps/$appId/spark/environment'
     | '/apps/$appId/spark/executors'
     | '/apps/$appId/spark/jobs'
@@ -437,6 +447,7 @@ export interface FileRouteTypes {
     | '/apps/$appId'
     | '/apps/$appId/attempts/$attemptId'
     | '/apps/$appId/containers/$containerId'
+    | '/apps/$appId/spark/connect'
     | '/apps/$appId/spark/environment'
     | '/apps/$appId/spark/executors'
     | '/apps/$appId/spark/streaming'
@@ -475,6 +486,7 @@ export interface FileRouteTypes {
     | '/apps/$appId/'
     | '/apps/$appId/attempts/$attemptId'
     | '/apps/$appId/containers/$containerId'
+    | '/apps/$appId/spark/connect'
     | '/apps/$appId/spark/environment'
     | '/apps/$appId/spark/executors'
     | '/apps/$appId/spark/jobs'
@@ -678,6 +690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsAppIdSparkIndexRouteImport
       parentRoute: typeof AppsAppIdSparkRouteRoute
     }
+    '/apps/$appId/spark/connect': {
+      id: '/apps/$appId/spark/connect'
+      path: '/connect'
+      fullPath: '/apps/$appId/spark/connect'
+      preLoaderRoute: typeof AppsAppIdSparkConnectRouteImport
+      parentRoute: typeof AppsAppIdSparkRouteRoute
+    }
     '/apps/$appId/spark/environment': {
       id: '/apps/$appId/spark/environment'
       path: '/environment'
@@ -849,6 +868,7 @@ const AppsAppIdSparkStorageRouteWithChildren =
   )
 
 interface AppsAppIdSparkRouteRouteChildren {
+  AppsAppIdSparkConnectRoute: typeof AppsAppIdSparkConnectRoute
   AppsAppIdSparkEnvironmentRoute: typeof AppsAppIdSparkEnvironmentRoute
   AppsAppIdSparkExecutorsRoute: typeof AppsAppIdSparkExecutorsRoute
   AppsAppIdSparkJobsRoute: typeof AppsAppIdSparkJobsRouteWithChildren
@@ -861,6 +881,7 @@ interface AppsAppIdSparkRouteRouteChildren {
 }
 
 const AppsAppIdSparkRouteRouteChildren: AppsAppIdSparkRouteRouteChildren = {
+  AppsAppIdSparkConnectRoute: AppsAppIdSparkConnectRoute,
   AppsAppIdSparkEnvironmentRoute: AppsAppIdSparkEnvironmentRoute,
   AppsAppIdSparkExecutorsRoute: AppsAppIdSparkExecutorsRoute,
   AppsAppIdSparkJobsRoute: AppsAppIdSparkJobsRouteWithChildren,

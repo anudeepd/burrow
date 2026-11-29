@@ -26,7 +26,7 @@ import { parseSparkTime } from "../data/format";
 import { sp } from "../data/queries";
 import type { SparkApplication, SparkAttempt, SparkSource } from "../data/schemas";
 import { classifySparkError } from "./errors";
-import { SparkProvider } from "./context";
+import { SparkProvider, sparkSupportsConnect, sparkVersionForSelection } from "./context";
 import { OptionalTooltip } from "~/ui/tooltip";
 
 export interface SparkPageDef {
@@ -39,6 +39,7 @@ export interface SparkPageDef {
     | "/apps/$appId/spark/storage"
     | "/apps/$appId/spark/environment"
     | "/apps/$appId/spark/sql"
+    | "/apps/$appId/spark/connect"
     | "/apps/$appId/spark/streaming"
     | "/apps/$appId/spark/timeline";
 }
@@ -53,6 +54,16 @@ export const SPARK_PAGES: readonly SparkPageDef[] = [
   { key: "streaming", label: "Streaming", to: "/apps/$appId/spark/streaming" },
   { key: "timeline", label: "Timeline", to: "/apps/$appId/spark/timeline" },
 ] as const;
+
+export const SPARK_CONNECT_PAGE: SparkPageDef = {
+  key: "connect",
+  label: "Connect",
+  to: "/apps/$appId/spark/connect",
+};
+
+export function sparkPagesForVersion(version: string | null | undefined): readonly SparkPageDef[] {
+  return sparkSupportsConnect(version) ? [...SPARK_PAGES, SPARK_CONNECT_PAGE] : SPARK_PAGES;
+}
 
 /** Attempt selector value: Spark's `attemptId` when present, else the attempt's index. */
 export function attemptValue(a: SparkAttempt, index: number): string {
@@ -81,6 +92,8 @@ export function SparkShell({ appId, children }: { appId: string; children: React
           : "live";
 
   const attempts = application?.attempts ?? [];
+  const selectedVersion = sparkVersionForSelection(application, attempt, source?.attempt ?? null);
+  const pages = useMemo(() => sparkPagesForVersion(selectedVersion), [selectedVersion]);
 
   const value = useMemo(
     () => ({
@@ -111,7 +124,7 @@ export function SparkShell({ appId, children }: { appId: string; children: React
           kind={kind}
           loading={sourceQ.isPending && appQ.isPending}
         />
-        <SparkNav appId={appId} attempt={attempt} kind={kind} />
+        <SparkNav appId={appId} attempt={attempt} kind={kind} pages={pages} />
         <div data-page-motion="content" className="flex flex-col gap-4 py-4">
           {children}
         </div>
@@ -333,12 +346,22 @@ function SourceBanner({ source, error, onRetry }: { source: SparkSource | null; 
   );
 }
 
-function SparkNav({ appId, attempt, kind }: { appId: string; attempt: string | null; kind: RefetchKind }) {
+function SparkNav({
+  appId,
+  attempt,
+  kind,
+  pages,
+}: {
+  appId: string;
+  attempt: string | null;
+  kind: RefetchKind;
+  pages: readonly SparkPageDef[];
+}) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const location = useLocation();
   const navRef = useRef<HTMLElement>(null);
-  const cues = useHorizontalScrollCues(navRef, true, SPARK_PAGES);
+  const cues = useHorizontalScrollCues(navRef, true, pages);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [visiblePendingKey, setVisiblePendingKey] = useState<string | null>(null);
   const navigationToken = useRef(0);
@@ -413,7 +436,7 @@ function SparkNav({ appId, attempt, kind }: { appId: string; attempt: string | n
   return (
     <div className="relative min-w-0">
       <nav ref={navRef} aria-label="Spark pages" onScroll={cues.onScroll} className={TAB_STRIP_CLASS}>
-        {SPARK_PAGES.map((p) => (
+        {pages.map((p) => (
           <Link
             key={p.key}
             to={p.to}
@@ -484,6 +507,13 @@ function sparkPagePrefetches(
         add(options, () => queryClient.prefetchQuery(options));
       }
       break;
+    case "connect": {
+      const sessions = sp.connectSessions(appId, kind, attempt);
+      const operations = sp.connectOperations(appId, kind, attempt);
+      add(sessions, () => queryClient.prefetchQuery(sessions));
+      add(operations, () => queryClient.prefetchQuery(operations));
+      break;
+    }
     case "streaming":
       {
         const options = { ...sp.streamingStatistics(appId, kind, attempt), retry: false };

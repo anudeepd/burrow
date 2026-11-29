@@ -1,0 +1,71 @@
+{
+  "kind": "stage",
+  "granularity": "rdd",
+  "stages": [
+    {
+      "stageId": 27,
+      "attempt": 0,
+      "skipped": false,
+      "label": "Stage 27",
+      "clusters": [
+        {
+          "id": "cluster_spark_plan_378",
+          "name": "Exchange",
+          "parentId": null
+        },
+        {
+          "id": "cluster_spark_plan_388",
+          "name": "WholeStageCodegen (2)",
+          "parentId": null
+        }
+      ],
+      "nodes": [
+        {
+          "id": 60,
+          "name": "ShuffledRowRDD",
+          "callsite": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_378"
+        },
+        {
+          "id": 61,
+          "name": "MapPartitionsRDD",
+          "callsite": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_388"
+        },
+        {
+          "id": 62,
+          "name": "MapPartitionsRDD",
+          "callsite": "$anonfun$withThreadLocalCaptured$1 at CompletableFuture.java:1768",
+          "cached": false,
+          "barrier": false,
+          "determinism": "unordered",
+          "clusterId": "cluster_spark_plan_388"
+        }
+      ],
+      "edges": [
+        {
+          "from": 60,
+          "to": 61
+        },
+        {
+          "from": 61,
+          "to": 62
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": 59,
+      "to": 60,
+      "fromStage": null,
+      "toStage": 27
+    }
+  ]
+}

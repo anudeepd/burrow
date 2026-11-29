@@ -25,6 +25,49 @@ make install-smoke # install a locally built wheel in a throwaway venv and smoke
 
 The Python distribution built by `make wheel` is `yarn-burrow`; the installed executable remains `burrow`.
 
+## Sonar before a pull request
+
+`make sonar` runs the same web coverage, production build, Rust coverage and SonarScanner analysis as the SonarQube Cloud workflow. Install the scanner once:
+
+```bash
+brew install sonar-scanner
+```
+
+Put a [SonarQube Cloud user token](https://docs.sonarsource.com/sonarqube-cloud/managing-your-account/managing-tokens/) in the environment, or store it in the macOS Keychain so it is not written to shell history:
+
+```bash
+export SONAR_TOKEN=...
+
+# Alternative: Keychain. The command prompts for the token.
+security add-generic-password -a "$USER" -s sonarcloud-token -w
+```
+
+Run the check from a feature branch:
+
+```bash
+git switch -c fix/sonar-cleanup
+make sonar
+```
+
+The command uploads a feature-branch analysis, lists open new-code issues, checks the quality gate, and enforces 100% line, branch and overall coverage with zero duplicated lines. It refuses to overwrite the `master` analysis. For an existing pull request, pass its number:
+
+```bash
+SONAR_PULL_REQUEST=123 make sonar
+```
+
+To scan the current working tree without switching branches, give it an explicit short-lived branch name:
+
+```bash
+SONAR_BRANCH=local/working-tree make sonar
+```
+
+Use `SONAR_REUSE_COVERAGE=1 make sonar` to skip the test and build phases when the LCOV files are already current. `SONAR_ALLOW_MAIN=1` is only for a deliberate main-branch analysis.
+Use `SONAR_DRY_RUN=1 make sonar` to print the branch or pull-request scanner target without uploading anything.
+
+SonarQube Cloud's [official MCP server](https://docs.sonarsource.com/sonarqube-mcp-server/) is useful for agent-side issue and quality-gate queries, and for snippet analysis. It does not replace the scanner because it does not produce full-project coverage or duplication results. Use the [configuration generator](https://mcp.sonarqube.com/config-generator.html) if you want MCP access in addition to `make sonar`; never commit the token.
+
+SonarQube for IDE connected mode can provide earlier editor feedback. It also does not replace the full project analysis.
+
 ## Release
 
 The GitHub Actions **Burrow CI and Release** workflow (`ci.yml`) runs only when manually dispatched. Successful runs upload the built web assets and parity report; publishing runs also build and upload six platform wheels. Publishing or an explicit Linux snapshot refresh first updates only Playwright tests tagged `@snapshot`, then runs one full browser verification. Non-publishing runs skip release-version calculation and wheel packaging; they never publish or commit refreshed screenshot baselines. An explicit snapshot refresh uploads the Linux baseline artifact for review. The workflow no longer deletes previous runs or artifacts; GitHub’s retention policy applies.

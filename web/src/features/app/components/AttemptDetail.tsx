@@ -21,6 +21,7 @@ import { Skeleton } from "~/ui/feedback";
 import { LogLink } from "./LogLink";
 import { rewriteUpstreamUrl, useUpstreamBases } from "~/lib/upstream-url";
 import { CopyButton, Section } from "./Field";
+import { logTargetForAttempt, logViewerHref } from "~/features/logs/links";
 import {
   LOCALITY_MATRIX,
   attemptElapsedMs,
@@ -238,6 +239,8 @@ export function AttemptDetail({
   const trackingText = detail ? attemptTrackingText(detail.trackingUrl, detail.appAttemptState) : null;
   const diagnostics = detail?.diagnosticsInfo ?? null;
   const amContainer = containers.find((c) => c.containerId === attempt.containerId);
+  const logTarget = logTargetForAttempt(attempt);
+  const logHref = logTarget ? logViewerHref(app.id, logTarget) : null;
   const containerTable = useLocalTableState(CONTAINER_VISIBILITY);
   const requestTable = useLocalTableState(REQUEST_VISIBILITY);
 
@@ -374,13 +377,8 @@ export function AttemptDetail({
                 )}
               </DetailRow>
               <DetailRow label="Aggregated logs" field="attempt.logsLink" raw={attempt.logsLink || null}>
-                {attempt.logsLink ? (
-                  <a
-                    href={rewriteUpstreamUrl(attempt.logsLink, bases).href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="text-live underline-offset-2 hover:underline"
-                  >
+                {logHref ? (
+                  <a href={logHref} className="text-live underline-offset-2 hover:underline">
                     Open aggregated logs
                   </a>
                 ) : (
@@ -420,10 +418,12 @@ export function AttemptDetail({
           !containersUnavailable && <span className="text-small text-ink-3 tnum">{containers.length} retained</span>
         }
       >
-        <div className="flex min-h-0 flex-col" style={{ height: containersLoading ? 300 : Math.min(420, 140 + containers.length * 34) }}>
+        <div className="flex min-h-0 flex-col">
           <DataTable<Container>
             data={containers}
             loading={containersLoading}
+            stableViewport
+            maxHeight={420}
             contentIdentity={attempt.appAttemptId}
             empty={
               <div
@@ -441,9 +441,16 @@ export function AttemptDetail({
                   {containersError
                     ? "The ResourceManager did not return a usable container list; see the error above and retry."
                     : containersUnavailable
-                      ? "The original allocation count is unavailable."
+                      ? "YARN drops container records when an attempt finishes. The attempt record still keeps the ApplicationMaster's aggregated-log link."
                       : "The ResourceManager has not returned any containers for this attempt."}
-                  {containersUnavailable && attempt.logsLink && " Aggregated logs are available above."}
+                  {containersUnavailable && logHref && (
+                    <>
+                      {" "}
+                      <a href={logHref} className="text-live underline-offset-2 hover:underline">
+                        Open the ApplicationMaster log in Burrow.
+                      </a>
+                    </>
+                  )}
                 </p>
               </div>
             }
@@ -483,9 +490,10 @@ export function AttemptDetail({
             No outstanding resource requests.
           </div>
         ) : (
-          <div className="flex min-h-0 flex-col" style={{ height: Math.min(352, 100 + requests.length * 34) }}>
+          <div className="flex min-h-0 flex-col">
             <DataTable<ResourceRequestInfo>
               data={requests}
+              maxHeight={352}
               contentIdentity={attempt.appAttemptId}
               columns={requestColumns()}
               getRowId={(r) =>

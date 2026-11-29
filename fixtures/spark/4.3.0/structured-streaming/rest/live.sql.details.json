@@ -1,0 +1,3280 @@
+[ {
+  "id" : 0,
+  "status" : "COMPLETED",
+  "description" : "start at NativeMethodAccessorImpl.java:0",
+  "planDescription" : "== Physical Plan ==\nExecute CreateViewCommand (1)\n   +- CreateViewCommand (2)\n         +- MemoryPlan (3)\n\n\n(1) Execute CreateViewCommand\nOutput: []\n\n(2) CreateViewCommand\nArguments: `rate_counts`, false, true, LocalTempView, UNSUPPORTED, true\n\n(3) MemoryPlan\nArguments: MemorySink, [window#11-T10000ms, k#12L, count#13L]\n\n",
+  "submissionTime" : "2026-11-29T06:19:44.633GMT",
+  "duration" : 123,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 0,
+    "nodeName" : "Execute CreateViewCommand",
+    "metrics" : [ ],
+    "desc" : "Execute CreateViewCommand"
+  } ],
+  "edges" : [ ],
+  "queryId" : "01a225f5-a275-7cab-a58b-2df1ffbee007",
+  "errorMessage" : "",
+  "rootExecutionId" : 0,
+  "modifiedConfigs" : { }
+}, {
+  "id" : 1,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 0",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#14L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#14L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#14L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=79]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 0, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@174ed70a]\n\n",
+  "submissionTime" : "2026-11-29T06:19:44.827GMT",
+  "duration" : 539,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#14L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#14L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=79]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 0, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@174ed70a]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "ce55b88d-1668-4ebf-b126-28be183192e1",
+  "errorMessage" : "",
+  "rootExecutionId" : 1,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 2,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 0",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#14L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#14L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#14L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=79]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#14L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#14L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#14L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 0, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@174ed70a]\n\n",
+  "submissionTime" : "2026-11-29T06:19:44.835GMT",
+  "duration" : 531,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 0 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "0 ms"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#14L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "0 ms"
+    }, {
+      "name" : "peak memory",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "0"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "0 ms"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "0"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "0"
+    }, {
+      "name" : "local bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "0"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 1.0: task 1))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "0.0 B"
+    } ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#14L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=79]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 1.0: task 1))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n1024.0 KiB (256.0 KiB, 256.0 KiB, 256.0 KiB (stage 1.0: task 1))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "0"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n305 ms (21 ms, 95 ms, 95 ms (stage 1.0: task 1))"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 1.0: task 1))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n1024.0 KiB (256.0 KiB, 256.0 KiB, 256.0 KiB (stage 1.0: task 1))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "0"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n106 ms (18 ms, 30 ms, 30 ms (stage 1.0: task 1))"
+    } ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ {
+      "name" : "number of snapshots that were automatically repaired during store load",
+      "value" : "0"
+    }, {
+      "name" : "time to run Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of removed state rows",
+      "value" : "0"
+    }, {
+      "name" : "data returned from Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of total state rows",
+      "value" : "0"
+    }, {
+      "name" : "time to execute Python code",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to start Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    }, {
+      "name" : "time to initialize Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to commit changes",
+      "value" : "total (min, med, max (stageId: taskId))\n61 ms (13 ms, 16 ms, 16 ms (stage 1.0: task 1))"
+    }, {
+      "name" : "number of stores that had forced snapshot",
+      "value" : "0"
+    }, {
+      "name" : "number of state store instances",
+      "value" : "4"
+    }, {
+      "name" : "memory used by state",
+      "value" : "total (min, med, max (stageId: taskId))\n1056.0 B (264.0 B, 264.0 B, 264.0 B (stage 1.0: task 1))"
+    }, {
+      "name" : "count of cache hit on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "estimated size of state only on current version",
+      "value" : "total (min, med, max (stageId: taskId))\n480.0 B (120.0 B, 120.0 B, 120.0 B (stage 1.0: task 1))"
+    }, {
+      "name" : "number of rows which are dropped by watermark",
+      "value" : "0"
+    }, {
+      "name" : "data sent to Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "count of cache miss on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "time to remove",
+      "value" : "total (min, med, max (stageId: taskId))\n1 ms (0 ms, 0 ms, 1 ms (stage 1.0: task 2))"
+    }, {
+      "name" : "number of updated state rows",
+      "value" : "0"
+    }, {
+      "name" : "time to update",
+      "value" : "total (min, med, max (stageId: taskId))\n72 ms (10 ms, 21 ms, 21 ms (stage 1.0: task 1))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#14L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 0, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n76 ms (18 ms, 19 ms, 20 ms (stage 1.0: task 2))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n1024.0 KiB (256.0 KiB, 256.0 KiB, 256.0 KiB (stage 1.0: task 1))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "0"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#14L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n124 ms (25 ms, 33 ms, 33 ms (stage 1.0: task 1))"
+    } ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 0, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@174ed70a]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "01a225f5-a343-7692-b0a3-27177ecb398d",
+  "errorMessage" : "",
+  "rootExecutionId" : 1,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 3,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 1",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#58L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#58L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#58L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=184]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 1, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@7678ec77]\n\n",
+  "submissionTime" : "2026-11-29T06:19:46.062GMT",
+  "duration" : 187,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#58L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#58L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=184]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 1, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@7678ec77]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "ce55b88d-1668-4ebf-b126-28be183192e1",
+  "errorMessage" : "",
+  "rootExecutionId" : 3,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 4,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 1",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#58L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#58L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#58L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=184]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#58L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#58L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#58L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 1, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@7678ec77]\n\n",
+  "submissionTime" : "2026-11-29T06:19:46.064GMT",
+  "duration" : 185,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 1 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "40"
+    } ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n45 ms (22 ms, 23 ms, 23 ms (stage 2.0: task 5))"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "40"
+    } ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#58L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n3 ms (1 ms, 2 ms, 2 ms (stage 2.0: task 5))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n16.5 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 2.0: task 4))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "12"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 2.0: task 4))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n40 ms (20 ms, 20 ms, 20 ms (stage 2.0: task 4))"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "12"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "12"
+    }, {
+      "name" : "local bytes read",
+      "value" : "total (min, med, max (stageId: taskId))\n621.0 B (171.0 B, 206.0 B, 244.0 B (stage 3.0: task 9))"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "6"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "total (min, med, max (stageId: taskId))\n672.0 B (336.0 B, 336.0 B, 336.0 B (stage 2.0: task 4))"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "total (min, med, max (stageId: taskId))\n4 ms (1 ms, 2 ms, 2 ms (stage 2.0: task 4))"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 3.0: task 7))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "total (min, med, max (stageId: taskId))\n621.0 B (308.0 B, 313.0 B, 313.0 B (stage 2.0: task 5))"
+    } ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#58L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=184]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n3 ms (0 ms, 1 ms, 2 ms (stage 3.0: task 8))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n25.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 3.0: task 6))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 3.0: task 6))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n64 ms (9 ms, 19 ms, 24 ms (stage 3.0: task 9))"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "6"
+    } ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n3 ms (0 ms, 0 ms, 3 ms (stage 3.0: task 8))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n25.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 3.0: task 6))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 3.0: task 6))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n71 ms (6 ms, 22 ms, 26 ms (stage 3.0: task 9))"
+    } ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ {
+      "name" : "number of snapshots that were automatically repaired during store load",
+      "value" : "0"
+    }, {
+      "name" : "time to run Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of removed state rows",
+      "value" : "0"
+    }, {
+      "name" : "data returned from Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of total state rows",
+      "value" : "6"
+    }, {
+      "name" : "time to execute Python code",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to start Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "time to initialize Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to commit changes",
+      "value" : "total (min, med, max (stageId: taskId))\n86 ms (9 ms, 28 ms, 31 ms (stage 3.0: task 6))"
+    }, {
+      "name" : "number of stores that had forced snapshot",
+      "value" : "0"
+    }, {
+      "name" : "number of state store instances",
+      "value" : "4"
+    }, {
+      "name" : "memory used by state",
+      "value" : "total (min, med, max (stageId: taskId))\n3.1 KiB (456.0 B, 912.0 B, 1152.0 B (stage 3.0: task 9))"
+    }, {
+      "name" : "count of cache hit on states cache in provider",
+      "value" : "8"
+    }, {
+      "name" : "estimated size of state only on current version",
+      "value" : "total (min, med, max (stageId: taskId))\n1952.0 B (144.0 B, 600.0 B, 840.0 B (stage 3.0: task 9))"
+    }, {
+      "name" : "number of rows which are dropped by watermark",
+      "value" : "0"
+    }, {
+      "name" : "data sent to Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "count of cache miss on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "time to remove",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 3.0: task 7))"
+    }, {
+      "name" : "number of updated state rows",
+      "value" : "6"
+    }, {
+      "name" : "time to update",
+      "value" : "total (min, med, max (stageId: taskId))\n66 ms (6 ms, 19 ms, 25 ms (stage 3.0: task 9))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#58L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 1, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 0, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n119 ms (15 ms, 41 ms, 43 ms (stage 3.0: task 6))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n25.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 3.0: task 6))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 3.0: task 6))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#58L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n224 ms (25 ms, 74 ms, 77 ms (stage 3.0: task 8))"
+    } ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "6"
+    } ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 1, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@7678ec77]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "01a225f5-a810-758c-89ab-15ba8b8530e0",
+  "errorMessage" : "",
+  "rootExecutionId" : 3,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 5,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 2",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#100L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#100L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#100L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=289]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 1795933175606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 2, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@1ffc51a8]\n\n",
+  "submissionTime" : "2026-11-29T06:19:48.058GMT",
+  "duration" : 105,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#100L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#100L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=289]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 1795933175606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 2, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@1ffc51a8]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "ce55b88d-1668-4ebf-b126-28be183192e1",
+  "errorMessage" : "",
+  "rootExecutionId" : 5,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 6,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 2",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#100L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#100L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#100L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=289]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 1795933175606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#100L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#100L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#100L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 2, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@1ffc51a8]\n\n",
+  "submissionTime" : "2026-11-29T06:19:48.062GMT",
+  "duration" : 101,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 2 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n8 ms (4 ms, 4 ms, 4 ms (stage 4.0: task 10))"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#100L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n2 ms (1 ms, 1 ms, 1 ms (stage 4.0: task 10))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n16.5 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 4.0: task 10))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 4.0: task 10))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n10 ms (5 ms, 5 ms, 5 ms (stage 4.0: task 10))"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "6"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "6"
+    }, {
+      "name" : "local bytes read",
+      "value" : "total (min, med, max (stageId: taskId))\n380.0 B (174.0 B, 206.0 B, 206.0 B (stage 5.0: task 14))"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "4"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "total (min, med, max (stageId: taskId))\n336.0 B (168.0 B, 168.0 B, 168.0 B (stage 4.0: task 10))"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "total (min, med, max (stageId: taskId))\n1 ms (0 ms, 0 ms, 0 ms (stage 4.0: task 10))"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 5.0: task 12))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "total (min, med, max (stageId: taskId))\n380.0 B (187.0 B, 193.0 B, 193.0 B (stage 4.0: task 10))"
+    } ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#100L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=289]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 5.0: task 12))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 5.0: task 14))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 5.0: task 14))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n51 ms (5 ms, 16 ms, 18 ms (stage 5.0: task 14))"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "6"
+    } ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n8 ms (0 ms, 0 ms, 8 ms (stage 5.0: task 14))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 5.0: task 14))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 5.0: task 14))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n45 ms (7 ms, 11 ms, 18 ms (stage 5.0: task 14))"
+    } ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ {
+      "name" : "number of snapshots that were automatically repaired during store load",
+      "value" : "0"
+    }, {
+      "name" : "time to run Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of removed state rows",
+      "value" : "0"
+    }, {
+      "name" : "data returned from Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of total state rows",
+      "value" : "6"
+    }, {
+      "name" : "time to execute Python code",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to start Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "time to initialize Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to commit changes",
+      "value" : "total (min, med, max (stageId: taskId))\n37 ms (5 ms, 12 ms, 13 ms (stage 5.0: task 13))"
+    }, {
+      "name" : "number of stores that had forced snapshot",
+      "value" : "0"
+    }, {
+      "name" : "number of state store instances",
+      "value" : "4"
+    }, {
+      "name" : "memory used by state",
+      "value" : "total (min, med, max (stageId: taskId))\n3.7 KiB (480.0 B, 1200.0 B, 1416.0 B (stage 5.0: task 15))"
+    }, {
+      "name" : "count of cache hit on states cache in provider",
+      "value" : "16"
+    }, {
+      "name" : "estimated size of state only on current version",
+      "value" : "total (min, med, max (stageId: taskId))\n2000.0 B (144.0 B, 616.0 B, 872.0 B (stage 5.0: task 15))"
+    }, {
+      "name" : "number of rows which are dropped by watermark",
+      "value" : "0"
+    }, {
+      "name" : "data sent to Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "count of cache miss on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "time to remove",
+      "value" : "total (min, med, max (stageId: taskId))\n6 ms (0 ms, 2 ms, 4 ms (stage 5.0: task 13))"
+    }, {
+      "name" : "number of updated state rows",
+      "value" : "3"
+    }, {
+      "name" : "time to update",
+      "value" : "total (min, med, max (stageId: taskId))\n37 ms (6 ms, 7 ms, 18 ms (stage 5.0: task 14))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#100L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 2, numPartitions = 4] stateStoreCkptIds = None, Update, 0, 1795933175606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n63 ms (9 ms, 19 ms, 19 ms (stage 5.0: task 13))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 5.0: task 14))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 5.0: task 14))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#100L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n88 ms (13 ms, 25 ms, 29 ms (stage 5.0: task 14))"
+    } ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "3"
+    } ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 2, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@1ffc51a8]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "01a225f5-afde-7499-86c1-c034a336d2b1",
+  "errorMessage" : "",
+  "rootExecutionId" : 5,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 7,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 3",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#142L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#142L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#142L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=394]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933175606, 1795933177606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 3, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@4e686134]\n\n",
+  "submissionTime" : "2026-11-29T06:19:50.055GMT",
+  "duration" : 116,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#142L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#142L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=394]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933175606, 1795933177606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 3, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@4e686134]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "ce55b88d-1668-4ebf-b126-28be183192e1",
+  "errorMessage" : "",
+  "rootExecutionId" : 7,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 8,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 3",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#142L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#142L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#142L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=394]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933175606, 1795933177606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#142L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#142L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#142L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 3, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@4e686134]\n\n",
+  "submissionTime" : "2026-11-29T06:19:50.057GMT",
+  "duration" : 114,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 3 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n5 ms (2 ms, 3 ms, 3 ms (stage 6.0: task 17))"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#142L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n1 ms (0 ms, 1 ms, 1 ms (stage 6.0: task 17))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n16.5 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 6.0: task 16))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 6.0: task 16))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n4 ms (2 ms, 2 ms, 2 ms (stage 6.0: task 16))"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "6"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "6"
+    }, {
+      "name" : "local bytes read",
+      "value" : "total (min, med, max (stageId: taskId))\n386.0 B (174.0 B, 212.0 B, 212.0 B (stage 7.0: task 20))"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "4"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "total (min, med, max (stageId: taskId))\n336.0 B (168.0 B, 168.0 B, 168.0 B (stage 6.0: task 16))"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 6.0: task 17))"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 7.0: task 19))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "total (min, med, max (stageId: taskId))\n386.0 B (193.0 B, 193.0 B, 193.0 B (stage 6.0: task 16))"
+    } ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#142L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=394]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 7.0: task 19))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 7.0: task 20))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 7.0: task 20))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n46 ms (5 ms, 15 ms, 16 ms (stage 7.0: task 18))"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "6"
+    } ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 7.0: task 19))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 7.0: task 20))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 7.0: task 20))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n37 ms (6 ms, 6 ms, 19 ms (stage 7.0: task 20))"
+    } ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ {
+      "name" : "number of snapshots that were automatically repaired during store load",
+      "value" : "0"
+    }, {
+      "name" : "time to run Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of removed state rows",
+      "value" : "0"
+    }, {
+      "name" : "data returned from Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of total state rows",
+      "value" : "6"
+    }, {
+      "name" : "time to execute Python code",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to start Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "time to initialize Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to commit changes",
+      "value" : "total (min, med, max (stageId: taskId))\n77 ms (6 ms, 26 ms, 29 ms (stage 7.0: task 18))"
+    }, {
+      "name" : "number of stores that had forced snapshot",
+      "value" : "0"
+    }, {
+      "name" : "number of state store instances",
+      "value" : "4"
+    }, {
+      "name" : "memory used by state",
+      "value" : "total (min, med, max (stageId: taskId))\n3.8 KiB (480.0 B, 1216.0 B, 1448.0 B (stage 7.0: task 21))"
+    }, {
+      "name" : "count of cache hit on states cache in provider",
+      "value" : "24"
+    }, {
+      "name" : "estimated size of state only on current version",
+      "value" : "total (min, med, max (stageId: taskId))\n2000.0 B (144.0 B, 616.0 B, 872.0 B (stage 7.0: task 21))"
+    }, {
+      "name" : "number of rows which are dropped by watermark",
+      "value" : "0"
+    }, {
+      "name" : "data sent to Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "count of cache miss on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "time to remove",
+      "value" : "total (min, med, max (stageId: taskId))\n4 ms (0 ms, 2 ms, 2 ms (stage 7.0: task 19))"
+    }, {
+      "name" : "number of updated state rows",
+      "value" : "3"
+    }, {
+      "name" : "time to update",
+      "value" : "total (min, med, max (stageId: taskId))\n31 ms (3 ms, 5 ms, 18 ms (stage 7.0: task 20))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#142L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 3, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933175606, 1795933177606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n101 ms (9 ms, 31 ms, 32 ms (stage 7.0: task 18))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 7.0: task 20))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 7.0: task 20))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#142L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n119 ms (13 ms, 36 ms, 36 ms (stage 7.0: task 20))"
+    } ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "3"
+    } ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 3, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@4e686134]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "01a225f5-b7a8-769f-9cc0-ccdb21d2f29b",
+  "errorMessage" : "",
+  "rootExecutionId" : 7,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 9,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 4",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#184L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#184L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#184L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=499]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933177606, 1795933179606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 4, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@6a8d46bf]\n\n",
+  "submissionTime" : "2026-11-29T06:19:52.046GMT",
+  "duration" : 89,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#184L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#184L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=499]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933177606, 1795933179606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 4, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@6a8d46bf]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "ce55b88d-1668-4ebf-b126-28be183192e1",
+  "errorMessage" : "",
+  "rootExecutionId" : 9,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 10,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 4",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#184L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#184L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#184L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=499]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933177606, 1795933179606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#184L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#184L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#184L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 4, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@6a8d46bf]\n\n",
+  "submissionTime" : "2026-11-29T06:19:52.048GMT",
+  "duration" : 87,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 4 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n4 ms (2 ms, 2 ms, 2 ms (stage 8.0: task 23))"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#184L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 8.0: task 23))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n16.5 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 8.0: task 23))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "12"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 8.0: task 23))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n4 ms (2 ms, 2 ms, 2 ms (stage 8.0: task 23))"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "12"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "12"
+    }, {
+      "name" : "local bytes read",
+      "value" : "total (min, med, max (stageId: taskId))\n767.0 B (173.0 B, 208.0 B, 212.0 B (stage 9.0: task 26))"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "8"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "total (min, med, max (stageId: taskId))\n672.0 B (336.0 B, 336.0 B, 336.0 B (stage 8.0: task 23))"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 8.0: task 22))"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 9.0: task 26))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "total (min, med, max (stageId: taskId))\n767.0 B (380.0 B, 387.0 B, 387.0 B (stage 8.0: task 22))"
+    } ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#184L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=499]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 9.0: task 26))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n33.0 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 9.0: task 26))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 9.0: task 26))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n30 ms (6 ms, 7 ms, 10 ms (stage 9.0: task 25))"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "9"
+    } ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 9.0: task 26))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n33.0 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 9.0: task 26))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 9.0: task 26))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n47 ms (6 ms, 13 ms, 15 ms (stage 9.0: task 24))"
+    } ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ {
+      "name" : "number of snapshots that were automatically repaired during store load",
+      "value" : "0"
+    }, {
+      "name" : "time to run Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of removed state rows",
+      "value" : "0"
+    }, {
+      "name" : "data returned from Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of total state rows",
+      "value" : "9"
+    }, {
+      "name" : "time to execute Python code",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to start Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "time to initialize Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to commit changes",
+      "value" : "total (min, med, max (stageId: taskId))\n27 ms (4 ms, 8 ms, 8 ms (stage 9.0: task 24))"
+    }, {
+      "name" : "number of stores that had forced snapshot",
+      "value" : "0"
+    }, {
+      "name" : "number of state store instances",
+      "value" : "4"
+    }, {
+      "name" : "memory used by state",
+      "value" : "total (min, med, max (stageId: taskId))\n4.5 KiB (704.0 B, 1216.0 B, 1448.0 B (stage 9.0: task 27))"
+    }, {
+      "name" : "count of cache hit on states cache in provider",
+      "value" : "32"
+    }, {
+      "name" : "estimated size of state only on current version",
+      "value" : "total (min, med, max (stageId: taskId))\n2.6 KiB (368.0 B, 840.0 B, 872.0 B (stage 9.0: task 27))"
+    }, {
+      "name" : "number of rows which are dropped by watermark",
+      "value" : "0"
+    }, {
+      "name" : "data sent to Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "count of cache miss on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "time to remove",
+      "value" : "total (min, med, max (stageId: taskId))\n2 ms (0 ms, 0 ms, 2 ms (stage 9.0: task 25))"
+    }, {
+      "name" : "number of updated state rows",
+      "value" : "6"
+    }, {
+      "name" : "time to update",
+      "value" : "total (min, med, max (stageId: taskId))\n42 ms (6 ms, 12 ms, 13 ms (stage 9.0: task 24))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#184L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 4, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933177606, 1795933179606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n59 ms (8 ms, 17 ms, 18 ms (stage 9.0: task 24))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n33.0 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 9.0: task 26))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 9.0: task 26))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#184L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n80 ms (12 ms, 23 ms, 23 ms (stage 9.0: task 24))"
+    } ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "6"
+    } ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 4, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@6a8d46bf]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "01a225f5-bf70-71d4-82b9-2184e276e1a3",
+  "errorMessage" : "",
+  "rootExecutionId" : 9,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 11,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 5",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#226L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#226L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#226L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=604]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933179606, 1795933181606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 5, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@39e1d511]\n\n",
+  "submissionTime" : "2026-11-29T06:19:54.051GMT",
+  "duration" : 74,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#226L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#226L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=604]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933179606, 1795933181606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 5, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@39e1d511]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "ce55b88d-1668-4ebf-b126-28be183192e1",
+  "errorMessage" : "",
+  "rootExecutionId" : 11,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+}, {
+  "id" : 12,
+  "status" : "COMPLETED",
+  "description" : "rate_counts\nid = ce55b88d-1668-4ebf-b126-28be183192e1\nrunId = c28058b2-3caa-458d-af22-9c4c4834964e\nbatch = 5",
+  "planDescription" : "== Physical Plan ==\nWriteToDataSourceV2 (13)\n+- * HashAggregate (12)\n   +- StateStoreSave (11)\n      +- * HashAggregate (10)\n         +- StateStoreRestore (9)\n            +- * HashAggregate (8)\n               +- Exchange (7)\n                  +- * HashAggregate (6)\n                     +- * Project (5)\n                        +- * Filter (4)\n                           +- EventTimeWatermark (3)\n                              +- * Project (2)\n                                 +- MicroBatchScan (1)\n\n\n(1) MicroBatchScan\nOutput [2]: [timestamp#0, value#1L]\nclass org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1\n\n(2) Project [codegen id : 1]\nOutput [2]: [timestamp#0, value#1L]\nInput [2]: [timestamp#0, value#1L]\n\n(3) EventTimeWatermark\nInput [2]: [timestamp#0, value#1L]\nArguments: febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds\n\n(4) Filter [codegen id : 2]\nInput [2]: [timestamp#0-T10000ms, value#1L]\nCondition : isnotnull(timestamp#0-T10000ms)\n\n(5) Project [codegen id : 2]\nOutput [2]: [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#226L]\nInput [2]: [timestamp#0-T10000ms, value#1L]\n\n(6) HashAggregate [codegen id : 2]\nInput [2]: [window#7-T10000ms, _groupingexpression#226L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [partial_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\n\n(7) Exchange\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nArguments: hashpartitioning(window#7-T10000ms, _groupingexpression#226L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=604]\n\n(8) HashAggregate [codegen id : 3]\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\n\n(9) StateStoreRestore\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, 2\n\n(10) HashAggregate [codegen id : 4]\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [merge_count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\n\n(11) StateStoreSave\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nArguments: [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933179606, 1795933181606, 2\n\n(12) HashAggregate [codegen id : 5]\nInput [3]: [window#7-T10000ms, _groupingexpression#226L, count#16L]\nKeys [2]: [window#7-T10000ms, _groupingexpression#226L]\nFunctions [1]: [count(1)]\nAggregate Attributes [1]: [count(1)#6L]\nResults [3]: [window#7-T10000ms, _groupingexpression#226L AS k#2L, count(1)#6L AS count#3L]\n\n(13) WriteToDataSourceV2\nInput [3]: [window#7-T10000ms, k#2L, count#3L]\nArguments: MicroBatchWrite[epoch: 5, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@39e1d511]\n\n",
+  "submissionTime" : "2026-11-29T06:19:54.052GMT",
+  "duration" : 73,
+  "runningJobIds" : [ ],
+  "successJobIds" : [ 5 ],
+  "failedJobIds" : [ ],
+  "nodes" : [ {
+    "nodeId" : 17,
+    "nodeName" : "MicroBatchScan",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "MicroBatchScan[timestamp#0, value#1L] class org.apache.spark.sql.execution.streaming.sources.RateStreamTable$$anon$1"
+  }, {
+    "nodeId" : 16,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 1,
+    "metrics" : [ ],
+    "desc" : "Project [timestamp#0, value#1L]"
+  }, {
+    "nodeId" : 15,
+    "nodeName" : "WholeStageCodegen (1)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n3 ms (1 ms, 2 ms, 2 ms (stage 10.0: task 28))"
+    } ],
+    "desc" : "WholeStageCodegen (1)"
+  }, {
+    "nodeId" : 14,
+    "nodeName" : "EventTimeWatermark",
+    "metrics" : [ ],
+    "desc" : "EventTimeWatermark febd9e64-c10f-425b-9059-733454f02ec3, timestamp#0: timestamp, 10 seconds"
+  }, {
+    "nodeId" : 13,
+    "nodeName" : "Filter",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "80"
+    } ],
+    "desc" : "Filter isnotnull(timestamp#0-T10000ms)"
+  }, {
+    "nodeId" : 12,
+    "nodeName" : "Project",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ ],
+    "desc" : "Project [named_struct(start, knownnullable(precisetimestampconversion(((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0), LongType, TimestampType)), end, knownnullable(precisetimestampconversion((((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - CASE WHEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) < 0) THEN (((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) + 5000000) ELSE ((precisetimestampconversion(timestamp#0-T10000ms, TimestampType, LongType) - 0) % 5000000) END) - 0) + 5000000), LongType, TimestampType))) AS window#7-T10000ms, (value#1L % 3) AS _groupingexpression#226L]"
+  }, {
+    "nodeId" : 11,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 2,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 10.0: task 29))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n16.5 MiB (8.2 MiB, 8.2 MiB, 8.2 MiB (stage 10.0: task 29))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "6"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 10.0: task 29))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[partial_count(1)])"
+  }, {
+    "nodeId" : 10,
+    "nodeName" : "WholeStageCodegen (2)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n3 ms (1 ms, 2 ms, 2 ms (stage 10.0: task 28))"
+    } ],
+    "desc" : "WholeStageCodegen (2)"
+  }, {
+    "nodeId" : 9,
+    "nodeName" : "Exchange",
+    "metrics" : [ {
+      "name" : "shuffle records written",
+      "value" : "6"
+    }, {
+      "name" : "remote merged reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "records read",
+      "value" : "6"
+    }, {
+      "name" : "local bytes read",
+      "value" : "total (min, med, max (stageId: taskId))\n382.0 B (174.0 B, 208.0 B, 208.0 B (stage 11.0: task 30))"
+    }, {
+      "name" : "merged fetch fallback count",
+      "value" : "0"
+    }, {
+      "name" : "local blocks read",
+      "value" : "4"
+    }, {
+      "name" : "remote merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "remote blocks read",
+      "value" : "0"
+    }, {
+      "name" : "data size",
+      "value" : "total (min, med, max (stageId: taskId))\n336.0 B (168.0 B, 168.0 B, 168.0 B (stage 10.0: task 29))"
+    }, {
+      "name" : "local merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged chunks fetched",
+      "value" : "0"
+    }, {
+      "name" : "shuffle write time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 10.0: task 28))"
+    }, {
+      "name" : "remote merged bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "local merged blocks fetched",
+      "value" : "0"
+    }, {
+      "name" : "corrupt merged block chunks",
+      "value" : "0"
+    }, {
+      "name" : "fetch wait time",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 11.0: task 31))"
+    }, {
+      "name" : "remote bytes read",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of partitions",
+      "value" : "4"
+    }, {
+      "name" : "remote reqs duration",
+      "value" : "0 ms"
+    }, {
+      "name" : "remote bytes read to disk",
+      "value" : "0.0 B"
+    }, {
+      "name" : "shuffle bytes written",
+      "value" : "total (min, med, max (stageId: taskId))\n382.0 B (188.0 B, 194.0 B, 194.0 B (stage 10.0: task 28))"
+    } ],
+    "desc" : "Exchange hashpartitioning(window#7-T10000ms, _groupingexpression#226L, 4), REQUIRED_BY_STATEFUL_OPERATOR, [plan_id=604]"
+  }, {
+    "nodeId" : 8,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 3,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 11.0: task 31))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 11.0: task 31))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 11.0: task 31))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 7,
+    "nodeName" : "WholeStageCodegen (3)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n22 ms (4 ms, 5 ms, 8 ms (stage 11.0: task 30))"
+    } ],
+    "desc" : "WholeStageCodegen (3)"
+  }, {
+    "nodeId" : 6,
+    "nodeName" : "StateStoreRestore",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "6"
+    } ],
+    "desc" : "StateStoreRestore [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, 2"
+  }, {
+    "nodeId" : 5,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 4,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n0 ms (0 ms, 0 ms, 0 ms (stage 11.0: task 31))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 11.0: task 31))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 11.0: task 31))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[merge_count(1)])"
+  }, {
+    "nodeId" : 4,
+    "nodeName" : "WholeStageCodegen (4)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n23 ms (3 ms, 8 ms, 9 ms (stage 11.0: task 30))"
+    } ],
+    "desc" : "WholeStageCodegen (4)"
+  }, {
+    "nodeId" : 3,
+    "nodeName" : "StateStoreSave",
+    "metrics" : [ {
+      "name" : "number of snapshots that were automatically repaired during store load",
+      "value" : "0"
+    }, {
+      "name" : "time to run Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of removed state rows",
+      "value" : "0"
+    }, {
+      "name" : "data returned from Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "number of total state rows",
+      "value" : "9"
+    }, {
+      "name" : "time to execute Python code",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to start Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "time to initialize Python workers",
+      "value" : "0 ms"
+    }, {
+      "name" : "time to commit changes",
+      "value" : "total (min, med, max (stageId: taskId))\n31 ms (6 ms, 7 ms, 11 ms (stage 11.0: task 32))"
+    }, {
+      "name" : "number of stores that had forced snapshot",
+      "value" : "0"
+    }, {
+      "name" : "number of state store instances",
+      "value" : "4"
+    }, {
+      "name" : "memory used by state",
+      "value" : "total (min, med, max (stageId: taskId))\n4.6 KiB (824.0 B, 1360.0 B, 1504.0 B (stage 11.0: task 30))"
+    }, {
+      "name" : "count of cache hit on states cache in provider",
+      "value" : "40"
+    }, {
+      "name" : "estimated size of state only on current version",
+      "value" : "total (min, med, max (stageId: taskId))\n2.7 KiB (368.0 B, 872.0 B, 872.0 B (stage 11.0: task 30))"
+    }, {
+      "name" : "number of rows which are dropped by watermark",
+      "value" : "0"
+    }, {
+      "name" : "data sent to Python workers",
+      "value" : "0.0 B"
+    }, {
+      "name" : "count of cache miss on states cache in provider",
+      "value" : "0"
+    }, {
+      "name" : "time to remove",
+      "value" : "total (min, med, max (stageId: taskId))\n1 ms (0 ms, 0 ms, 1 ms (stage 11.0: task 32))"
+    }, {
+      "name" : "number of updated state rows",
+      "value" : "3"
+    }, {
+      "name" : "time to update",
+      "value" : "total (min, med, max (stageId: taskId))\n17 ms (2 ms, 6 ms, 7 ms (stage 11.0: task 31))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "0"
+    } ],
+    "desc" : "StateStoreSave [window#7-T10000ms, _groupingexpression#226L], state info [ checkpoint = file:/tmp/temporary-806bb37c-0b26-4aa0-8dab-ae4be39d5283/state, runId = c28058b2-3caa-458d-af22-9c4c4834964e, opId = 0, ver = 5, numPartitions = 4] stateStoreCkptIds = None, Update, 1795933179606, 1795933181606, 2"
+  }, {
+    "nodeId" : 2,
+    "nodeName" : "HashAggregate",
+    "wholeStageCodegenId" : 5,
+    "metrics" : [ {
+      "name" : "spill size",
+      "value" : "0.0 B"
+    }, {
+      "name" : "time in aggregation build",
+      "value" : "total (min, med, max (stageId: taskId))\n42 ms (6 ms, 13 ms, 13 ms (stage 11.0: task 31))"
+    }, {
+      "name" : "peak memory",
+      "value" : "total (min, med, max (stageId: taskId))\n17.0 MiB (256.0 KiB, 8.2 MiB, 8.2 MiB (stage 11.0: task 31))"
+    }, {
+      "name" : "number of output rows",
+      "value" : "3"
+    }, {
+      "name" : "number of sort fallback tasks",
+      "value" : "0"
+    }, {
+      "name" : "avg hash probes per key",
+      "value" : "(min, med, max (stageId: taskId)):\n(1, 1, 1 (stage 11.0: task 31))"
+    } ],
+    "desc" : "HashAggregate(keys=[window#7-T10000ms, _groupingexpression#226L], functions=[count(1)])"
+  }, {
+    "nodeId" : 1,
+    "nodeName" : "WholeStageCodegen (5)",
+    "metrics" : [ {
+      "name" : "duration",
+      "value" : "total (min, med, max (stageId: taskId))\n55 ms (9 ms, 15 ms, 16 ms (stage 11.0: task 31))"
+    } ],
+    "desc" : "WholeStageCodegen (5)"
+  }, {
+    "nodeId" : 0,
+    "nodeName" : "WriteToDataSourceV2",
+    "metrics" : [ {
+      "name" : "number of output rows",
+      "value" : "3"
+    } ],
+    "desc" : "WriteToDataSourceV2 MicroBatchWrite[epoch: 5, writer: org.apache.spark.sql.execution.streaming.sources.MemoryStreamingWrite@39e1d511]"
+  } ],
+  "edges" : [ {
+    "fromId" : 2,
+    "toId" : 0
+  }, {
+    "fromId" : 3,
+    "toId" : 2
+  }, {
+    "fromId" : 5,
+    "toId" : 3
+  }, {
+    "fromId" : 6,
+    "toId" : 5
+  }, {
+    "fromId" : 8,
+    "toId" : 6
+  }, {
+    "fromId" : 9,
+    "toId" : 8
+  }, {
+    "fromId" : 11,
+    "toId" : 9
+  }, {
+    "fromId" : 12,
+    "toId" : 11
+  }, {
+    "fromId" : 13,
+    "toId" : 12
+  }, {
+    "fromId" : 14,
+    "toId" : 13
+  }, {
+    "fromId" : 16,
+    "toId" : 14
+  }, {
+    "fromId" : 17,
+    "toId" : 16
+  } ],
+  "queryId" : "01a225f5-c744-7f1f-9bc6-27f6e82f2418",
+  "errorMessage" : "",
+  "rootExecutionId" : 11,
+  "modifiedConfigs" : {
+    "spark.sql.adaptive.enabled" : "false",
+    "spark.sql.streaming.internal.stateStore.partitions" : "4",
+    "spark.sql.requireAllClusterKeysForDistribution" : "false",
+    "spark.sql.cbo.enabled" : "false",
+    "spark.sql.streaming.offsetLog.formatVersion" : "1",
+    "spark.sql.streaming.stateStore.checkpointFormatVersion" : "1"
+  }
+} ]

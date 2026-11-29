@@ -42,6 +42,10 @@ interface SchemasModule {
   SparkEnvironmentSchema: ZodType;
   SparkSqlExecutionsSchema: ZodType;
   SparkSqlExecutionSchema: ZodType;
+  SparkConnectSessionsSchema: ZodType;
+  SparkConnectSessionSchema: ZodType;
+  SparkConnectOperationsSchema: ZodType;
+  SparkConnectOperationSchema: ZodType;
   SparkStreamingStatisticsSchema: ZodType;
   SparkStreamingReceiverSchema: ZodType;
   SparkStreamingBatchSchema: ZodType;
@@ -86,6 +90,14 @@ function schemaFor(s: SchemasModule, path: string): NamedSchema | null {
   if (rest === "/environment") return { target: "environment", name: "SparkEnvironmentSchema", schema: s.SparkEnvironmentSchema };
   if (rest === "/sql") return { target: "sql list", name: "SparkSqlExecutionsSchema", schema: s.SparkSqlExecutionsSchema };
   if (/^\/sql\/\d+$/.test(rest)) return { target: "sql execution", name: "SparkSqlExecutionSchema", schema: s.SparkSqlExecutionSchema };
+  if (rest === "/connect/sessions")
+    return { target: "connect sessions", name: "SparkConnectSessionsSchema", schema: s.SparkConnectSessionsSchema };
+  if (/^\/connect\/sessions\/[^/]+$/.test(rest))
+    return { target: "connect session", name: "SparkConnectSessionSchema", schema: s.SparkConnectSessionSchema };
+  if (rest === "/connect/operations")
+    return { target: "connect operations", name: "SparkConnectOperationsSchema", schema: s.SparkConnectOperationsSchema };
+  if (rest === "/connect/operations/detail")
+    return { target: "connect operation", name: "SparkConnectOperationSchema", schema: s.SparkConnectOperationSchema };
   if (rest === "/streaming/statistics")
     return { target: "streaming statistics", name: "SparkStreamingStatisticsSchema", schema: s.SparkStreamingStatisticsSchema };
   if (rest === "/streaming/receivers")
