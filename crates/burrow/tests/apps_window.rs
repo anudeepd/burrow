@@ -7,7 +7,7 @@ use std::time::Duration;
 use common::{Canned, Harness, Mock};
 use serde_json::{Value, json};
 
-const PREVIEW_QUERY: &str = "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=2";
+const PREVIEW_QUERY: &str = "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3";
 const FULL_QUERY: &str = "/ws/v1/cluster/apps?deSelects=resourceRequests";
 
 fn apps_body(count: usize) -> String {
@@ -65,10 +65,11 @@ async fn wait_ready(harness: &Harness, path: &str) -> Value {
 }
 
 #[tokio::test]
-async fn first_request_returns_a_bounded_preview_and_starts_the_index() {
+async fn first_request_serves_a_preview_only_when_the_rm_returned_the_complete_set() {
     let mock = Mock::start().await;
-    mock.set(PREVIEW_QUERY, Canned::json(apps_body(10))).await;
-    mock.set(FULL_QUERY, Canned::json(apps_body(10)).with_delay(400))
+    // The RM honours `limit` and returns every matching row, so the preview can prove the global order.
+    mock.set(PREVIEW_QUERY, Canned::json(apps_body(2))).await;
+    mock.set(FULL_QUERY, Canned::json(apps_body(2)).with_delay(400))
         .await;
     let harness = Harness::start(config(&mock)).await;
 
@@ -81,13 +82,13 @@ async fn first_request_returns_a_bounded_preview_and_starts_the_index() {
     assert_eq!(body["window"]["partial"], true);
     assert_eq!(body["window"]["offset"], 0);
     assert_eq!(body["window"]["limit"], 2);
-    assert_eq!(body["window"]["filteredTotal"], 10);
+    assert_eq!(body["window"]["filteredTotal"], 2);
     assert_eq!(body["window"]["total"], Value::Null);
     assert_eq!(body["apps"]["app"].as_array().unwrap().len(), 2);
     assert_eq!(body["apps"]["app"][0]["customFutureField"]["kept"], true);
-    // default sort is -starttime: the two newest apps, not the first two in the mock body.
-    assert_eq!(body["apps"]["app"][0]["id"], "application_1_0010");
-    assert_eq!(body["apps"]["app"][1]["id"], "application_1_0009");
+    // default sort is -starttime: newest first, even though the RM returned the rows oldest first.
+    assert_eq!(body["apps"]["app"][0]["id"], "application_1_0002");
+    assert_eq!(body["apps"]["app"][1]["id"], "application_1_0001");
     assert!(
         mock.requests()
             .await
@@ -99,12 +100,42 @@ async fn first_request_returns_a_bounded_preview_and_starts_the_index() {
 }
 
 #[tokio::test]
+async fn a_truncated_rm_preview_never_serves_a_global_order() {
+    let mock = Mock::start().await;
+    // A real RM applies `limit` while walking an unordered map: more rows exist than this preview carries.
+    // Both the pre-fix `limit=2` request and the probe `limit=3` request hit the same truncated body.
+    mock.set(
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=2",
+        Canned::json(apps_body(10)),
+    )
+    .await;
+    mock.set(PREVIEW_QUERY, Canned::json(apps_body(10))).await;
+    mock.set(FULL_QUERY, Canned::json(apps_body(10))).await;
+    let harness = Harness::start(config(&mock)).await;
+
+    let first = harness
+        .get("/api/yarn/apps?window=1&offset=0&limit=2")
+        .await
+        .json();
+    assert_eq!(first["window"]["ready"], false);
+    assert_eq!(first["window"]["partial"], true);
+    assert_eq!(first["apps"], Value::Null);
+    assert_eq!(first["window"]["filteredTotal"], 0);
+
+    // Once the complete snapshot is ready the same page is globally newest-first.
+    let body = wait_ready(&harness, "/api/yarn/apps?window=1&offset=0&limit=2").await;
+    assert_eq!(body["window"]["ready"], true);
+    assert_eq!(body["apps"]["app"][0]["id"], "application_1_0010");
+    assert_eq!(body["apps"]["app"][1]["id"], "application_1_0009");
+}
+
+#[tokio::test]
 async fn complete_index_serves_offsets_filters_sort_and_facets() {
     let mock = Mock::start().await;
     mock.set(PREVIEW_QUERY, Canned::json(apps_body(10))).await;
     // The readiness poll asks for offset 2 + limit 2 while the index is still warming.
     mock.set(
-        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=4",
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=5",
         Canned::json(apps_body(10)),
     )
     .await;
@@ -288,7 +319,7 @@ async fn the_default_page_reads_fresh_rows_from_the_bounded_preview() {
         }]}
     });
     mock.set(
-        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3",
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=4",
         Canned::json(serde_json::to_string(&fresh).unwrap()),
     )
     .await;
@@ -365,7 +396,7 @@ async fn preview_upstream_errors_are_returned_before_any_index_exists() {
 #[tokio::test]
 async fn a_malformed_full_body_leaves_the_preview_path_usable() {
     let mock = Mock::start().await;
-    mock.set(PREVIEW_QUERY, Canned::json(apps_body(10))).await;
+    mock.set(PREVIEW_QUERY, Canned::json(apps_body(2))).await;
     mock.set(FULL_QUERY, Canned::json("not json")).await;
     let harness = Harness::start(config(&mock)).await;
 
