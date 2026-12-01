@@ -1,15 +1,17 @@
 //! Server-side applications index for `/api/yarn/apps?window=1`.
 //!
-//! Why this exists: the ResourceManager applies `limit` while it walks its app map (so a small preview is
-//! fast), but it has no `offset`. Offset paging therefore has to be served from one complete snapshot. The
-//! first request answers with a `limit` preview so the page paints immediately; the complete list is fetched
-//! and parsed once in the background.
+//! Why this exists: the ResourceManager applies `limit` while it walks its app map (so a bounded request is
+//! fast), but it has no `offset` and no sort. Offset paging and every column order therefore have to be served
+//! from one complete snapshot. A cold request asks for a small probe and answers immediately only when that
+//! response proves it is the complete filtered set; otherwise the rows wait for the background index. The
+//! probe carries one extra row, and a response that stays within the requested page is the only one that can
+//! be sorted and paged locally.
 //!
 //! The complete snapshot is the source of totals, facets, column sorts and deep pages. It is deliberately not
 //! re-fetched at the browser's 3 s live cadence, because a long application history makes that list expensive.
-//! The visible page for the default newest-first sort is instead answered from a bounded `limit` preview on
-//! every request, so new rows appear at the live cadence while the complete index refreshes on its own
-//! 10 s window.
+//! The default newest-first page is refreshed from a bounded preview only when that preview is complete; a
+//! truncated preview defers to the snapshot, so no response can present an alphabetical or hash-order slice as
+//! a global order.
 //!
 //! The snapshot is an immutable `Arc<Snapshot>`: a refresh builds a new one off to the side and swaps it in
 //! with a single lock, so a response can never mix rows from two different lists. App objects stay as the
@@ -94,7 +96,12 @@ impl WindowRequest {
     /// The upstream query for the fast preview. It asks for enough rows to cover `offset + limit`, capped
     /// at the configured preview ceiling. Filters RM understands exactly are pushed down; `name` is not
     /// (the UI does substring matching, the RM does exact matching).
-    fn preview_query(&self, preview_max: usize) -> Option<String> {
+    ///
+    /// The RM applies `limit` while walking an unordered app map and offers no sort or offset, so a
+    /// truncated response cannot prove the global order of any column. The query asks for one row past
+    /// `fetch`; a response that stays within `fetch` is the complete filtered set and may be sorted and
+    /// paged locally.
+    fn preview_query(&self, preview_max: usize) -> Option<PreviewQuery> {
         let wanted = self.offset.saturating_add(self.limit);
         if wanted == 0 || self.offset >= preview_max {
             return None;
@@ -102,7 +109,7 @@ impl WindowRequest {
         let fetch = wanted.min(preview_max);
         let mut ser = form_urlencoded::Serializer::new(String::new());
         ser.append_pair("deSelects", "resourceRequests");
-        ser.append_pair("limit", &fetch.to_string());
+        ser.append_pair("limit", &fetch.saturating_add(1).to_string());
         if !self.filters.states.is_empty() {
             ser.append_pair("states", &self.filters.states.join(","));
         }
@@ -133,8 +140,17 @@ impl WindowRequest {
         if let Some(value) = self.filters.finished_before {
             ser.append_pair("finishedTimeEnd", &value.to_string());
         }
-        Some(ser.finish())
+        Some(PreviewQuery {
+            query: ser.finish(),
+            fetch,
+        })
     }
+}
+
+/// One bounded RM list request plus the largest response that still proves the complete set.
+struct PreviewQuery {
+    query: String,
+    fetch: usize,
 }
 
 fn parse_usize(query: Option<&str>, name: &str) -> Result<Option<usize>, ApiError> {
@@ -791,12 +807,14 @@ impl AppsIndex {
         }
     }
 
+    /// `None` means the window is too deep for a bounded preview. `false` means the RM truncated the
+    /// response, so its rows cannot prove a global order and must not be served as a page.
     async fn preview_entries(
         &self,
         core: &Core,
         window: &WindowRequest,
-    ) -> Result<Option<(Vec<AppEntry>, Facets)>, ApiError> {
-        let Some(query) = window.preview_query(self.cfg.preview_max) else {
+    ) -> Result<Option<(Vec<AppEntry>, Facets, bool)>, ApiError> {
+        let Some(preview) = window.preview_query(self.cfg.preview_max) else {
             return Ok(None);
         };
         let mut spec = GetSpec::new(
@@ -804,16 +822,17 @@ impl AppsIndex {
             TtlPolicy::Fixed(self.cfg.preview_ttl),
             Expect::Json,
         );
-        spec.query = Some(&query);
+        spec.query = Some(&preview.query);
         let served = core.served(&core.rm, &spec).await?;
         let body = served_body(served, self.cfg.max_body_bytes).await?;
         let entries = parse_apps(&body)?;
+        let complete = entries.len() <= preview.fetch;
         let facets = compute_facets(&entries);
-        Ok(Some((entries, facets)))
+        Ok(Some((entries, facets, complete)))
     }
 
     async fn preview_reply(&self, core: &Core, window: &WindowRequest) -> Result<Reply, ApiError> {
-        let Some((entries, facets)) = self.preview_entries(core, window).await? else {
+        let Some((entries, facets, complete)) = self.preview_entries(core, window).await? else {
             return Ok(window_reply(
                 Vec::new(),
                 WindowMeta::partial(
@@ -824,12 +843,20 @@ impl AppsIndex {
                 ),
             ));
         };
+        if !complete {
+            // Sorting a prefix of an unordered map does not produce the globally newest page. Report
+            // that indexing is still in progress instead of showing rows in the wrong order.
+            return Ok(window_reply(
+                Vec::new(),
+                WindowMeta::partial(window, 0, Some(self.cfg.retry_after), None),
+            ));
+        }
         let mut matched: Vec<&AppEntry> = entries
             .iter()
             .filter(|entry| window.filters.matches(&entry.meta))
             .collect();
         sort_entries(&mut matched, &window.sort);
-        let filtered_total = preview_total(window.offset, window.limit, matched.len());
+        let filtered_total = matched.len();
         let page = matched
             .iter()
             .skip(window.offset)
@@ -853,10 +880,12 @@ impl AppsIndex {
         snapshot: &Snapshot,
         refresh_error: Option<String>,
     ) -> Result<Reply, ApiError> {
-        let (entries, _) = self
-            .preview_entries(core, window)
-            .await?
-            .expect("can_preview_rows guards the preview query");
+        let Some((entries, _, complete)) = self.preview_entries(core, window).await? else {
+            return Ok(snapshot_reply(window, snapshot, refresh_error));
+        };
+        if !complete {
+            return Ok(snapshot_reply(window, snapshot, refresh_error));
+        }
         let mut matched: Vec<&AppEntry> = entries
             .iter()
             .filter(|entry| window.filters.matches(&entry.meta))
@@ -915,14 +944,6 @@ async fn idle_reaper(weak: Weak<AppsIndex>, every: Duration) {
         {
             inner.snapshot = None;
         }
-    }
-}
-
-fn preview_total(offset: usize, limit: usize, matched: usize) -> usize {
-    if offset == 0 {
-        matched
-    } else {
-        matched.max(offset.saturating_add(limit))
     }
 }
 
@@ -1237,10 +1258,12 @@ mod tests {
             "offset=10&limit=20&states=RUNNING,FINISHED&final=SUCCEEDED&user=alice&queue=q&type=SPARK&tag=etl&name=job&startedAfter=1&startedBefore=2&finishedAfter=3&finishedBefore=4",
         ))
         .unwrap();
-        let query = request.preview_query(1_000).unwrap();
+        let preview = request.preview_query(1_000).unwrap();
+        assert_eq!(preview.fetch, 30);
+        let query = preview.query;
         for part in [
             "deSelects=resourceRequests",
-            "limit=30",
+            "limit=31",
             "states=RUNNING%2CFINISHED",
             "finalStatus=SUCCEEDED",
             "user=alice",
@@ -1383,13 +1406,6 @@ mod tests {
                 ..app.clone()
             })
         );
-    }
-
-    #[test]
-    fn preview_total_keeps_the_top_page_exact_and_reserves_deep_offsets() {
-        assert_eq!(preview_total(0, 100, 2), 2);
-        assert_eq!(preview_total(50, 100, 2), 150);
-        assert_eq!(preview_total(usize::MAX, 2, 1), usize::MAX);
     }
 
     #[test]

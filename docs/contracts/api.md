@@ -157,13 +157,17 @@ The response is the RM wrapper plus metadata:
 }
 ```
 
-On a cold index the first call returns a bounded `limit` preview immediately (`ready:false`, `partial:true`,
-`total:null`) and starts the complete fetch in the background. `retryAfterMs` tells the client when a deep-offset
-preview may be retried. A refresh failure keeps serving the previous complete snapshot as `stale:true` with
-`refreshError`; a successful refresh swaps the snapshot atomically (pages never mix versions). `stale` is set only
-for a failed refresh, never for the normal few-seconds-old snapshot between refreshes; `ageMs` carries that age.
+On a cold index the first call returns a bounded probe immediately when the RM answered with the complete filtered
+set (`ready:false`, `partial:true`, `total:null`); a truncated probe returns no rows and the client shows that
+indexing is in progress. The RM applies `limit` while walking an unordered map and has no sort, so a truncated slice
+cannot prove a global order and is never served as a page. `retryAfterMs` tells the client when a deep-offset preview
+may be retried. A refresh failure keeps serving the previous complete snapshot as `stale:true` with `refreshError`; a
+successful refresh swaps the snapshot atomically (pages never mix versions). `stale` is set only for a failed refresh,
+never for the normal few-seconds-old snapshot between refreshes; `ageMs` carries that age.
 
-The complete snapshot refreshes at most every 10 seconds while window requests are arriving. The visible default-sorted page is served from a bounded preview at the SPA's live cadence. It is dropped after 5 minutes without a window request, including from a background reaper
+The complete snapshot refreshes at most every 10 seconds while window requests are arriving. The visible default-sorted
+page is served from a bounded preview at the SPA's live cadence only when that preview is complete; otherwise it falls
+back to the snapshot. The index is dropped after 5 minutes without a window request, including from a background reaper
 when the browser never returns to `/apps`.
 
 Snapshots keep the fields the applications table renders plus unknown/new ones. A few known `AppInfo`

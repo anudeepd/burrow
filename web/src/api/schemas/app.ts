@@ -142,8 +142,9 @@ export type Facets = z.infer<typeof FacetsSchema>;
 
 /**
  * Metadata that accompanies a windowed application page (`GET /api/yarn/apps?window=1`).
- * `ready:false` means the fast preview path answered: rows and facets are bounded by the RM preview and the full
- * list is still being indexed. `total:null` therefore means "not known yet", not "zero".
+ * `ready:false` means the fast preview path answered: rows and facets are present only when the RM returned the
+ * complete filtered set, and the full list is still being indexed. `total:null` therefore means "not known yet",
+ * not "zero".
  */
 export const AppsWindowSchema = obj({
   offset: num,

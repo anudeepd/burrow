@@ -218,9 +218,9 @@ impl Default for HaConfig {
 
 /// Tuning for the server-side applications index behind `/api/yarn/apps?window=1`.
 ///
-/// The first request asks the ResourceManager for `limit` rows only, then this index is filled in the
-/// background with the complete list. Paging, filtering and sorting are served from that one snapshot, so
-/// a browser window never has to hold (or process) the whole list.
+/// The first request asks the ResourceManager for a bounded probe, which is served only when it is the
+/// complete filtered set; other rows arrive as this index is filled in the background. Paging, filtering and
+/// sorting are served from that snapshot, so a browser window never has to hold (or process) the whole list.
 #[derive(Debug, Clone)]
 pub struct AppsIndexConfig {
     /// Largest offset+limit the fast path will request from the RM before the full index exists.
@@ -241,9 +241,9 @@ impl Default for AppsIndexConfig {
     fn default() -> Self {
         Self {
             preview_max: 1_000,
-            // The complete snapshot feeds totals, facets and deep paging. The visible top page for the
-            // default sort is served from a bounded preview on each request, so rows stay at the live
-            // cadence without re-fetching a long application history every few seconds.
+            // The complete snapshot feeds totals, facets and deep paging. A complete default-sorted
+            // preview keeps rows fresh at the live cadence; a truncated one falls back to the snapshot
+            // instead of pretending a prefix of the RM's unordered map is the newest page.
             refresh_after: Duration::from_secs(10),
             retry_after: Duration::from_secs(5),
             idle_after: Duration::from_secs(300),
