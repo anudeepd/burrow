@@ -61,7 +61,11 @@ describe("AppsPage", () => {
       ),
     });
     const appStub = createRoute({ getParentRoute: () => root, path: "/apps/$appId", component: () => null });
-    const router = createRouter({ routeTree: root.addChildren([index, appStub]), history: createMemoryHistory({ initialEntries: ["/"] }) });
+    const router = createRouter({
+      routeTree: root.addChildren([index, appStub]),
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+      defaultNotFoundComponent: () => null,
+    });
     render(
       <QueryClientProvider client={client}>
         <RouterProvider router={router} />
@@ -334,7 +338,11 @@ function renderAppsPage(
     ),
   });
   const appStub = createRoute({ getParentRoute: () => root, path: "/apps/$appId", component: () => null });
-  const router = createRouter({ routeTree: root.addChildren([index, appStub]), history: createMemoryHistory({ initialEntries: ["/"] }) });
+  const router = createRouter({
+    routeTree: root.addChildren([index, appStub]),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    defaultNotFoundComponent: () => null,
+  });
   const view = render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
