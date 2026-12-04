@@ -49,6 +49,8 @@ export function MenuItem({
   className,
   ariaLabel,
   href,
+  target,
+  rel,
   title,
 }: {
   children: ReactNode;
@@ -60,6 +62,8 @@ export function MenuItem({
   className?: string;
   ariaLabel?: string;
   href?: string;
+  target?: string;
+  rel?: string;
   title?: string;
 }) {
   const content = (
@@ -70,7 +74,13 @@ export function MenuItem({
   );
   const item = (
     <BMenu.Item
-      render={href ? <a href={href}>{content}</a> : undefined}
+      render={
+        href ? (
+          <a href={href} target={target} rel={rel}>
+            {content}
+          </a>
+        ) : undefined
+      }
       className={cn(itemCls, wrap && "h-auto min-h-7 items-start py-1.5", className)}
       onClick={onClick}
       disabled={disabled}

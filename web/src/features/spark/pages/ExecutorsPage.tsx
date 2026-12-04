@@ -34,19 +34,19 @@ import { OptionalTooltip } from "~/ui/tooltip";
 
 const route = getRouteApi("/apps/$appId/spark/executors");
 
-const DEFAULT_VISIBILITY = {
-  hostPort: true,
-  rddBlocks: true,
-  storageMemory: true,
-  memoryUsed: true,
-  diskUsed: true,
-  activeTasks: true,
-  completedTasks: true,
-  failedTasks: true,
-  totalTasks: true,
-  totalDuration: true,
-  logs: true,
-};
+/** The executor list answers "who is doing the work", not "what did every JVM counter report". */
+const DEFAULT_VISIBLE_IDS = new Set([
+  "id",
+  "status",
+  "hostPort",
+  "memoryUsed",
+  "diskUsed",
+  "activeTasks",
+  "completedTasks",
+  "failedTasks",
+  "totalTasks",
+  "logs",
+]);
 
 /** Sum a numeric REST field across executors; null (→ "—") when Spark reported it for none of them. */
 function sumOf(executors: SparkExecutor[], pick: (e: SparkExecutor) => number | null | undefined): number | null {
@@ -98,14 +98,14 @@ export function ExecutorsPage() {
       {
         id: "id",
         accessorKey: "id",
-        size: 132,
+        size: 120,
         meta: {
           label: "Executor ID",
+          shortLabel: "Executor",
           hint: "Spark executor identifier; driver identifies the application driver process.",
           pinned: true,
           exportValue: (e: SparkExecutor) => e.id,
         },
-        header: "Executor ID",
         cell: (info) => (
           <Datum field="spark.executor.id" raw={info.row.original.id} className="font-medium">
             {info.row.original.id}
@@ -116,13 +116,12 @@ export function ExecutorsPage() {
         id: "status",
         accessorKey: "isActive",
         sortFn: "basic",
-        size: 104,
+        size: 90,
         meta: {
           label: "Status",
           hint: "Whether Spark still considers this executor active. Include dead executors to inspect removed processes.",
           exportValue: (e: SparkExecutor) => e.isActive,
         },
-        header: "Status",
         cell: (info) => {
           const active = info.row.original.isActive;
           const Icon = active ? CircleCheck : CircleOff;
@@ -152,8 +151,8 @@ export function ExecutorsPage() {
       {
         id: "hostPort",
         accessorKey: "hostPort",
-        meta: { label: "Worker Host", exportValue: (e: SparkExecutor) => e.hostPort },
-        header: "Worker Host",
+        size: 150,
+        meta: { label: "Worker Host", shortLabel: "Host", exportValue: (e: SparkExecutor) => e.hostPort },
         cell: (info) => <Datum field="spark.executor.hostPort" raw={info.row.original.hostPort} className="font-mono text-micro" />,
       },
       {
@@ -165,7 +164,6 @@ export function ExecutorsPage() {
           align: "end",
           exportValue: (e: SparkExecutor) => e.rddBlocks,
         },
-        header: "RDD Blocks",
         cell: (info) => <Datum field="spark.executor.rddBlocks" raw={info.row.original.rddBlocks} fmt="int" className="tnum" />,
       },
       {
@@ -176,7 +174,6 @@ export function ExecutorsPage() {
           hint: "Memory occupied by cached data within and outside the JVM heap.",
           align: "end",
         },
-        header: "Storage Memory",
         cell: (info) => {
           const m = info.row.original.memoryMetrics;
           const on = m?.usedOnHeapStorageMemory ?? null;
@@ -196,20 +193,20 @@ export function ExecutorsPage() {
       {
         id: "memoryUsed",
         accessorKey: "memoryUsed",
+        size: 110,
         meta: {
           label: "Memory Used",
+          shortLabel: "Memory",
           hint: "Memory occupied by cached data on this executor, rather than total process memory.",
           align: "end",
           exportValue: (e: SparkExecutor) => e.memoryUsed,
         },
-        header: "Memory Used",
         cell: (info) => <Datum field="spark.executor.memoryUsed" raw={info.row.original.memoryUsed} fmt="bytes" className="tnum" />,
       },
       {
         id: "onOffHeap",
         enableSorting: false,
         meta: { label: "On Heap / Off Heap (total)", align: "end" },
-        header: "On Heap / Off Heap",
         cell: (info) => {
           const m = info.row.original.memoryMetrics;
           return (
@@ -229,51 +226,54 @@ export function ExecutorsPage() {
       {
         id: "diskUsed",
         accessorKey: "diskUsed",
+        size: 100,
         meta: {
           label: "Disk Used",
+          shortLabel: "Disk",
           hint: "Disk space occupied by cached data on this executor.",
           align: "end",
           exportValue: (e: SparkExecutor) => e.diskUsed,
         },
-        header: "Disk Used",
         cell: (info) => <Datum field="spark.executor.diskUsed" raw={info.row.original.diskUsed} fmt="bytes" className="tnum" />,
       },
       {
         id: "activeTasks",
         accessorKey: "activeTasks",
+        size: 90,
         meta: {
           label: "Active Tasks",
+          shortLabel: "Active",
           hint: "Task attempts currently running on this executor.",
           align: "end",
           exportValue: (e: SparkExecutor) => e.activeTasks,
         },
-        header: "Active Tasks",
         cell: (info) => <Datum field="spark.executor.activeTasks" raw={info.row.original.activeTasks} fmt="int" className="tnum" />,
       },
       {
         id: "completedTasks",
         accessorKey: "completedTasks",
-        meta: { label: "Completed Tasks", align: "end", exportValue: (e: SparkExecutor) => e.completedTasks },
-        header: "Completed Tasks",
+        size: 110,
+        meta: { label: "Completed Tasks", shortLabel: "Completed", align: "end", exportValue: (e: SparkExecutor) => e.completedTasks },
         cell: (info) => <Datum field="spark.executor.completedTasks" raw={info.row.original.completedTasks} fmt="int" className="tnum" />,
       },
       {
         id: "failedTasks",
         accessorKey: "failedTasks",
+        size: 95,
         meta: {
           label: "Failed Tasks",
+          shortLabel: "Failed",
           hint: "Task attempts that failed on this executor. Retries may later succeed elsewhere.",
           align: "end",
           exportValue: (e: SparkExecutor) => e.failedTasks,
         },
-        header: "Failed Tasks",
         cell: (info) => <Datum field="spark.executor.failedTasks" raw={info.row.original.failedTasks} fmt="int" className="tnum" />,
       },
       {
         id: "totalTasks",
         accessorKey: "totalTasks",
-        meta: { label: "Total Tasks", align: "end", exportValue: (e: SparkExecutor) => e.totalTasks },
-        header: "Total Tasks",
+        size: 90,
+        meta: { label: "Total Tasks", shortLabel: "Total", align: "end", exportValue: (e: SparkExecutor) => e.totalTasks },
         cell: (info) => <Datum field="spark.executor.totalTasks" raw={info.row.original.totalTasks} fmt="int" className="tnum" />,
       },
       {
@@ -285,7 +285,6 @@ export function ExecutorsPage() {
           align: "end",
           exportValue: (e: SparkExecutor) => e.totalDuration,
         },
-        header: "Total Duration",
         cell: (info) => (
           <Datum field="spark.executor.totalDuration" raw={info.row.original.totalDuration} fmt="dur" className="tnum whitespace-nowrap" />
         ),
@@ -294,7 +293,6 @@ export function ExecutorsPage() {
         id: "totalGCTime",
         accessorKey: "totalGCTime",
         meta: { label: "Total GC Time", align: "end", exportValue: (e: SparkExecutor) => e.totalGCTime },
-        header: "Total GC Time",
         cell: (info) => (
           <Datum field="spark.executor.totalGCTime" raw={info.row.original.totalGCTime} fmt="dur" className="tnum whitespace-nowrap" />
         ),
@@ -303,7 +301,6 @@ export function ExecutorsPage() {
         id: "totalInputBytes",
         accessorKey: "totalInputBytes",
         meta: { label: "Total Input", align: "end", exportValue: (e: SparkExecutor) => e.totalInputBytes },
-        header: "Total Input",
         cell: (info) => (
           <Datum field="spark.executor.totalInputBytes" raw={info.row.original.totalInputBytes} fmt="bytes" className="tnum" />
         ),
@@ -312,7 +309,6 @@ export function ExecutorsPage() {
         id: "totalShuffleRead",
         accessorKey: "totalShuffleRead",
         meta: { label: "Total Shuffle Read", align: "end", exportValue: (e: SparkExecutor) => e.totalShuffleRead },
-        header: "Total Shuffle Read",
         cell: (info) => (
           <Datum field="spark.executor.totalShuffleRead" raw={info.row.original.totalShuffleRead} fmt="bytes" className="tnum" />
         ),
@@ -321,7 +317,6 @@ export function ExecutorsPage() {
         id: "totalShuffleWrite",
         accessorKey: "totalShuffleWrite",
         meta: { label: "Total Shuffle Write", align: "end", exportValue: (e: SparkExecutor) => e.totalShuffleWrite },
-        header: "Total Shuffle Write",
         cell: (info) => (
           <Datum field="spark.executor.totalShuffleWrite" raw={info.row.original.totalShuffleWrite} fmt="bytes" className="tnum" />
         ),
@@ -330,7 +325,6 @@ export function ExecutorsPage() {
         id: "maxMemory",
         accessorKey: "maxMemory",
         meta: { label: "Max Memory", align: "end", exportValue: (e: SparkExecutor) => e.maxMemory },
-        header: "Max Memory",
         cell: (info) => <Datum field="spark.executor.maxMemory" raw={info.row.original.maxMemory} fmt="bytes" className="tnum" />,
       },
       {
@@ -338,7 +332,6 @@ export function ExecutorsPage() {
         sortFn: "basic",
         accessorFn: (e) => peakJvmHeap(e) ?? -1,
         meta: { label: "Peak JVM Heap", align: "end", exportValue: (e: SparkExecutor) => peakJvmHeap(e) },
-        header: "Peak JVM Heap",
         cell: (info) => (
           <Datum field="spark.executor.peakMemoryMetrics.JVMHeapMemory" raw={peakJvmHeap(info.row.original)} fmt="bytes" className="tnum" />
         ),
@@ -348,7 +341,6 @@ export function ExecutorsPage() {
         accessorKey: "isBlacklisted",
         sortFn: "basic",
         meta: { label: "Blacklisted", exportValue: (e: SparkExecutor) => e.isBlacklisted },
-        header: "Blacklisted",
         cell: (info) => {
           const e = info.row.original;
           const stages = e.blacklistedInStages ?? [];
@@ -387,7 +379,6 @@ export function ExecutorsPage() {
           hint: "CPU cores allocated to this executor.",
           exportValue: (e: SparkExecutor) => e.totalCores,
         },
-        header: "Cores",
         cell: ({ row }) => <Datum field="spark.executor.totalCores" raw={row.original.totalCores} fmt="int" />,
       },
       {
@@ -400,14 +391,12 @@ export function ExecutorsPage() {
           hint: "Maximum concurrent tasks, based on executor cores and each task's CPU requirement.",
           exportValue: (e: SparkExecutor) => e.maxTasks,
         },
-        header: "Task slots",
         cell: ({ row }) => <Datum field="spark.executor.maxTasks" raw={row.original.maxTasks} fmt="int" />,
       },
       {
         id: "addTime",
         accessorFn: (e) => parseSparkTime(e.addTime),
         meta: { label: "Added", defaultVisible: false, exportValue: (e: SparkExecutor) => e.addTime },
-        header: "Added",
         cell: ({ row }) => (
           <Datum field="spark.executor.addTime" raw={row.original.addTime}>
             {fmtEpoch(parseSparkTime(row.original.addTime), tz)}
@@ -416,12 +405,12 @@ export function ExecutorsPage() {
       },
       {
         id: "logs",
+        size: 68,
         enableSorting: false,
         meta: {
           label: "Logs",
           hint: "Log files reported by Spark for this executor. Links open the NodeManager or configured log service.",
         },
-        header: "Logs",
         cell: ({ row }) => {
           const logs = Object.entries(row.original.executorLogs ?? {});
           return logs.length === 0 ? (
@@ -454,7 +443,6 @@ export function ExecutorsPage() {
           hint: "Spark can exclude an executor globally or for specific stages after repeated failures.",
           exportValue: (e: SparkExecutor) => e.isExcluded,
         },
-        header: "Excluded",
         cell: ({ row }) => (
           <span className="flex flex-wrap gap-1">
             <Datum field="spark.executor.isExcluded" raw={row.original.isExcluded}>
@@ -477,7 +465,6 @@ export function ExecutorsPage() {
           hint: "The resource request profile used when Spark allocated this executor.",
           exportValue: (e: SparkExecutor) => e.resourceProfileId,
         },
-        header: "Resource profile",
         cell: ({ row }) => <Datum field="spark.executor.resourceProfileId" raw={row.original.resourceProfileId} fmt="id" />,
       },
       ...(["peakMemoryMetrics", "resources", "attributes"] as const).map(
@@ -489,7 +476,6 @@ export function ExecutorsPage() {
             defaultVisible: false,
             exportValue: (e: SparkExecutor) => (e[key] == null ? null : JSON.stringify(e[key])),
           },
-          header: key === "peakMemoryMetrics" ? "Peak memory metrics" : key === "resources" ? "Resources" : "Attributes",
           cell: ({ row }) => (
             <Datum field={`spark.executor.${key}`} raw={row.original[key]} className="font-mono text-micro break-all">
               {row.original[key] == null ? "—" : JSON.stringify(row.original[key])}
@@ -501,7 +487,6 @@ export function ExecutorsPage() {
         id: "removal",
         enableSorting: false,
         meta: { label: "Removed (dead executors only)" },
-        header: "Removed",
         cell: (info) => {
           const e = info.row.original;
           if (e.removeTime == null && e.removeReason == null) {
@@ -532,6 +517,11 @@ export function ExecutorsPage() {
       },
     ],
     [tz, bases],
+  );
+
+  const defaultVisibility = useMemo(
+    () => Object.fromEntries(columns.map((column) => [String(column.id), DEFAULT_VISIBLE_IDS.has(String(column.id))])),
+    [columns],
   );
 
   return (
@@ -610,7 +600,7 @@ export function ExecutorsPage() {
         onSortingChange={(s: SortingState) => patch(serializeSort(s))}
         columnVisibility={columnVisibility}
         onColumnVisibilityChange={(v) => patch(serializeColumns(v))}
-        defaultVisibility={DEFAULT_VISIBILITY}
+        defaultVisibility={defaultVisibility}
         rowVersion={(e) => `${e.isActive}:${e.activeTasks ?? 0}:${e.memoryUsed ?? 0}`}
         totalCount={executors.length}
         exportName={`spark-executors-${appId}`}

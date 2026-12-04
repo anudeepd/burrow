@@ -73,7 +73,7 @@ export function JobsPage() {
       {
         id: "status",
         accessorKey: "status",
-        size: 128,
+        size: 112,
         meta: { label: "Status", exportValue: (r: SparkJob) => r.status },
         header: "Status",
         cell: (info) => <StatusPill domain="spark.job" state={info.row.original.status} field="spark.job.status" size="sm" />,
@@ -81,7 +81,8 @@ export function JobsPage() {
       {
         id: "name",
         accessorKey: "name",
-        meta: { label: "Name / description", exportValue: (r: SparkJob) => r.description ?? r.name },
+        size: 150,
+        meta: { label: "Name / description", shortLabel: "Name", exportValue: (r: SparkJob) => r.description ?? r.name },
         header: "Name",
         cell: (info) => {
           const j = info.row.original;
@@ -122,6 +123,7 @@ export function JobsPage() {
       {
         id: "duration",
         sortFn: "basic",
+        size: 88,
         accessorFn: (j) => jobDurationMs(j, now) ?? -1,
         meta: { label: "Duration", align: "end", exportValue: (r: SparkJob) => jobDurationMs(r, now) },
         header: "Duration",
@@ -132,9 +134,12 @@ export function JobsPage() {
       {
         id: "stages",
         enableSorting: false,
-        size: 230,
-        meta: { label: "Stages (done/active/failed/skipped)" },
-        header: "Stages",
+        size: 200,
+        meta: {
+          label: "Stages (done/active/failed/skipped)",
+          shortLabel: "Stages",
+          hint: "Completed, active, failed, and skipped stages for this job.",
+        },
         cell: (info) => {
           const j = info.row.original;
           return (
@@ -152,9 +157,12 @@ export function JobsPage() {
       {
         id: "tasks",
         enableSorting: false,
-        size: 230,
-        meta: { label: "Tasks (done/active/failed/killed)" },
-        header: "Tasks",
+        size: 200,
+        meta: {
+          label: "Tasks (done/active/failed/killed)",
+          shortLabel: "Tasks",
+          hint: "Completed, active, failed, and killed task attempts for this job.",
+        },
         cell: (info) => {
           const j = info.row.original;
           return (
@@ -172,6 +180,7 @@ export function JobsPage() {
       {
         id: "progress",
         enableSorting: false,
+        size: 180,
         meta: { label: "Progress" },
         header: "Progress",
         cell: (info) => {

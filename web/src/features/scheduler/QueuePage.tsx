@@ -63,7 +63,7 @@ export function QueuePage({ queue, search, patch }: { queue: string; search: Que
   if (infoQ.error && !info) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <PageHeader title={queue} subtitle="Queue capacity, running applications, and scheduler settings." />
+        <PageHeader title={queue} subtitle="Capacity and applications for this queue." />
         <CenteredPageState>
           <ErrorState {...errorInfo(infoQ.error)} onRetry={infoQ.retry} />
         </CenteredPageState>
@@ -73,7 +73,7 @@ export function QueuePage({ queue, search, patch }: { queue: string; search: Que
   if (!node) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <PageHeader title={queue} subtitle="Queue capacity, running applications, and scheduler settings." />
+        <PageHeader title={queue} subtitle="Capacity and applications for this queue." />
         <EmptyState
           title={`No queue named ${queue} in this scheduler`}
           action={<Button onClick={() => void navigate({ to: "/scheduler" })}>Back to the scheduler tree</Button>}
@@ -124,10 +124,10 @@ export function QueuePage({ queue, search, patch }: { queue: string; search: Que
         title={<span className="font-mono">{node.id}</span>}
         subtitle={
           node.role === "root"
-            ? "Root queue · cluster-wide capacity, applications, and scheduler settings."
+            ? "Root queue capacity and cluster-wide activity."
             : node.role === "leaf"
-              ? "Queue capacity, running applications, and scheduler settings."
-              : "Parent queue · child queue capacity and aggregate application activity."
+              ? "Capacity and applications for this queue."
+              : "Child queues and aggregate capacity."
         }
         meta={
           <TabContent initial value={queue}>

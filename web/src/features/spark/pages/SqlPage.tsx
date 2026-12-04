@@ -71,21 +71,26 @@ function JobIdLinks({
 }) {
   if (!ids || ids.length === 0) return <span className="text-ink-4">—</span>;
   return (
-    <OptionalTooltip label={`${ids.length} job id(s)`}>
-      <span className="flex flex-wrap items-center gap-1">
-        <span className="tnum text-small text-ink-3">{ids.length}</span>
-        {ids.map((id) => (
-          <Link
-            key={id}
-            to="/apps/$appId/spark/jobs/$jobId"
-            params={{ appId, jobId: String(id) }}
-            search={{ attempt: attempt ?? undefined }}
-            className="text-live underline-offset-2 hover:underline"
-          >
-            <Datum field={field} raw={id} fmt="int" className="font-mono text-micro">
-              {id}
-            </Datum>
-          </Link>
+    <OptionalTooltip label={`${ids.length} job id${ids.length === 1 ? "" : "s"}`}>
+      <span className="flex flex-wrap items-center font-mono text-micro">
+        {ids.map((id, index) => (
+          <span key={id} className="inline-flex items-center">
+            {index > 0 && (
+              <span aria-hidden="true" className="mx-0.5 text-ink-4">
+                ,
+              </span>
+            )}
+            <Link
+              to="/apps/$appId/spark/jobs/$jobId"
+              params={{ appId, jobId: String(id) }}
+              search={{ attempt: attempt ?? undefined }}
+              className="text-live underline-offset-2 hover:underline"
+            >
+              <Datum field={field} raw={id} fmt="int">
+                {id}
+              </Datum>
+            </Link>
+          </span>
         ))}
       </span>
     </OptionalTooltip>

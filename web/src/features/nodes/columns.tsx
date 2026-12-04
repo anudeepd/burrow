@@ -135,15 +135,19 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "nodeLabels",
       accessorFn: (n) => (n.nodeLabels ?? []).join(","),
-      size: 110,
-      meta: { label: "Node Labels", hint: "Scheduling partitions this node belongs to. Unlabelled nodes use the default partition." },
+      size: 95,
+      meta: {
+        label: "Node Labels",
+        shortLabel: "Labels",
+        hint: "Scheduling partitions this node belongs to. Unlabelled nodes use the default partition.",
+      },
       cell: ({ row }) => <LabelsCell node={row.original} />,
     },
     {
       id: "rack",
       accessorFn: (n) => n.rack,
-      size: 130,
-      meta: { label: "Rack", hint: "Network rack used by YARN for placement and locality." },
+      size: 70,
+      meta: { label: "Rack" },
       cell: ({ row }) => (
         <Datum field="node.rack" raw={row.original.rack} fmt="text" className="truncate font-mono text-small text-ink-2">
           {row.original.rack || "/default-rack"}
@@ -154,7 +158,7 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
       id: "state",
       accessorFn: (n) => n.state,
       size: 150,
-      meta: { label: "Node State", hint: "Current lifecycle state reported by the ResourceManager." },
+      meta: { label: "Node State", shortLabel: "State", hint: "Current lifecycle state reported by the ResourceManager." },
       cell: ({ row }) => (
         <span className="flex min-w-0 items-center gap-1.5">
           <StatusPill domain="node.state" state={row.original.state} field="node.state" size="sm" />
@@ -164,8 +168,12 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "id",
       accessorFn: (n) => n.id,
-      size: 165,
-      meta: { label: "Node Address", hint: "NodeManager host and service port. Open the row for resource and container details." },
+      size: 210,
+      meta: {
+        label: "Node Address",
+        shortLabel: "Address",
+        hint: "NodeManager host and service port. Open the row for resource and container details.",
+      },
       cell: ({ row }) => (
         <Datum field="node.id" raw={row.original.id} fmt="text">
           <Link
@@ -215,8 +223,8 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "lastHealthUpdate",
       accessorFn: (n) => n.lastHealthUpdate,
-      size: 155,
-      meta: { label: "Last health-update", hint: "Most recent health report received from the NodeManager." },
+      size: 105,
+      meta: { label: "Last health-update", shortLabel: "Updated", hint: "Most recent health report received from the NodeManager." },
       cell: ({ row }) => <HealthUpdateCell node={row.original} />,
     },
     {
@@ -245,8 +253,8 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "numContainers",
       accessorFn: (n) => n.numContainers,
-      size: 96,
-      meta: { label: "Containers", hint: "Containers currently assigned to this node.", align: "end" },
+      size: 100,
+      meta: { label: "Containers", shortLabel: "Containers", align: "end" },
       cell: ({ row }) => <Datum field="node.numContainers" raw={row.original.numContainers} fmt="int" className="block text-end tnum" />,
     },
     {
@@ -275,8 +283,13 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "usedMemoryMB",
       accessorFn: (n) => n.usedMemoryMB,
-      size: 116,
-      meta: { label: "Mem Used", hint: "Memory allocated to YARN containers. This differs from physical host memory usage.", align: "end" },
+      size: 100,
+      meta: {
+        label: "Mem Used",
+        shortLabel: "Memory",
+        hint: "Memory allocated to YARN containers. This differs from physical host memory usage.",
+        align: "end",
+      },
       cell: ({ row }) => (
         <Datum field="node.usedMemoryMB" raw={row.original.usedMemoryMB} fmt="mb" className="relative block text-end tnum" />
       ),
@@ -293,9 +306,10 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "memUtilization",
       accessorFn: (n) => utilOf(n).mem,
-      size: 130,
+      size: 105,
       meta: {
         label: "Phys Mem Used %",
+        shortLabel: "Mem %",
         hint: "Physical host memory usage, including processes outside YARN. Displayed as a whole percentage.",
         align: "end",
       },
@@ -309,8 +323,8 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "usedVirtualCores",
       accessorFn: (n) => n.usedVirtualCores,
-      size: 112,
-      meta: { label: "VCores Used", hint: "Virtual CPU cores allocated to YARN containers.", align: "end" },
+      size: 95,
+      meta: { label: "VCores Used", shortLabel: "vCores", hint: "Virtual CPU cores allocated to YARN containers.", align: "end" },
       cell: ({ row }) => (
         <Datum field="node.usedVirtualCores" raw={row.original.usedVirtualCores} fmt="int" className="block text-end tnum" />
       ),
@@ -327,9 +341,10 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
     {
       id: "cpuUtilization",
       accessorFn: (n) => utilOf(n).cpu,
-      size: 135,
+      size: 105,
       meta: {
         label: "Phys VCores Used %",
+        shortLabel: "vCore %",
         hint: "Physical CPU utilization reported by the NodeManager. Displayed as a whole percentage.",
         align: "end",
       },
@@ -356,31 +371,30 @@ export function nodeColumns(customTypes: readonly string[] = []): ColDef<Node>[]
 
 /** Column visibility defaults: the "empty unless configured" columns stay hidden until the cluster actually has them. */
 export function defaultVisibility(nodes: readonly Node[]): Record<string, boolean> {
-  const anyTags = nodes.some((n) => (n.allocationTags?.allocationTagInfo ?? []).length > 0);
-  const anyLabels = nodes.some((n) => (n.nodeLabels ?? []).length > 0);
-  const anyHealth = nodes.some((n) => (n.healthReport ?? "").trim() !== "");
+  // The list is a triage surface, not a dump of every YARN field. Keep the ten columns needed to compare node health and
+  // headroom; the health text appears only when a node reports one. Address, tags, version, availability, and custom
+  // resources stay one click away.
   const vis: Record<string, boolean> = {
-    nodeLabels: anyLabels,
+    nodeLabels: nodes.some((n) => (n.nodeLabels ?? []).length > 0),
     state: true,
     id: true,
     rack: true,
-    nodeHTTPAddress: true,
     lastHealthUpdate: true,
-    healthReport: anyHealth,
     numContainers: true,
-    allocationTags: anyTags,
     usedMemoryMB: true,
-    availMemoryMB: true,
     memUtilization: true,
     usedVirtualCores: true,
-    availableVirtualCores: true,
     cpuUtilization: true,
-    version: true,
+    nodeHTTPAddress: false,
+    healthReport: false,
+    allocationTags: false,
+    availMemoryMB: false,
+    availableVirtualCores: false,
+    version: false,
   };
-  // Legacy shows the custom-resource pair as soon as the RM configures the type; mirror that for each type present.
   for (const name of customResourceNames(nodes)) {
-    vis[`custom-${name}-used`] = true;
-    vis[`custom-${name}-avail`] = true;
+    vis[`custom-${name}-used`] = false;
+    vis[`custom-${name}-avail`] = false;
   }
   return vis;
 }

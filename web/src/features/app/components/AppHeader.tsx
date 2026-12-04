@@ -6,15 +6,16 @@
  * parity contract explicitly allows (rule 1: every occurrence must agree with the upstream value).
  */
 import { useStableQuery } from "~/api/use-stable-query";
-import { useLocation } from "@tanstack/react-router";
-import { ExternalLink, Tag } from "lucide-react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { ExternalLink, MoreHorizontal, Tag } from "lucide-react";
 import type { App, AppAttempt } from "~/api/schemas";
 import { q } from "~/api/queries";
 import { fmtDuration } from "~/lib/format";
 import { cn } from "~/lib/cn";
 import { rewriteUpstreamUrl, useUpstreamBases } from "~/lib/upstream-url";
-import { ACTION_LINK_CLASS } from "~/ui/button";
+import { ACTION_LINK_CLASS, Button } from "~/ui/button";
 import { Datum } from "~/ui/datum";
+import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from "~/ui/menu";
 import { StatusPill } from "~/ui/status";
 import { Tooltip, OptionalTooltip } from "~/ui/tooltip";
 import { CopyButton } from "./Field";
@@ -31,15 +32,61 @@ function tags(app: App): string[] {
     : [];
 }
 
-function appPageDescription(pathname: string, appId: string): string {
+function appPageDescription(pathname: string, appId: string): string | null {
   const appPath = `/apps/${appId}`;
   const suffix = pathname.startsWith(appPath) ? pathname.slice(appPath.length) : "";
-  if (suffix.startsWith("/spark")) return "Spark application activity, execution plans, and runtime details.";
-  if (suffix.startsWith("/attempts/")) return "Inspect this attempt’s lifecycle, resource requests, and allocated containers.";
-  if (suffix === "/attempts") return "Review attempt history, assigned nodes, and container totals.";
-  if (suffix.startsWith("/containers/")) return "Inspect this container’s assignment, resource use, logs, and execution state.";
-  if (suffix.startsWith("/logs")) return "Read container log output and choose the stream to inspect.";
-  return "Application state, lifecycle, and resource usage reported by YARN.";
+  // The Spark tab owns its own title and description. A second generic subtitle here only repeats it.
+  if (suffix.startsWith("/spark")) return null;
+  if (suffix.startsWith("/attempts/")) return "Resources and diagnostics for this attempt.";
+  if (suffix === "/attempts") return "Containers and outcomes for each attempt.";
+  if (suffix.startsWith("/containers/")) return "Resources and logs for this container.";
+  if (suffix.startsWith("/logs")) return "Output from this application's containers.";
+  return "YARN state and resources for this application.";
+}
+
+/** Phone-sized app pages hide the desktop action cluster; this keeps both external links reachable. */
+function MobileAppMenu({
+  trackingHref,
+  trackingName,
+  sparkHref,
+  sparkLabel,
+  rawYarnHref,
+}: {
+  trackingHref: string | null;
+  trackingName: string;
+  sparkHref: string | null;
+  sparkLabel: string;
+  rawYarnHref: string | null;
+}) {
+  if (!trackingHref && !rawYarnHref && !sparkHref) return null;
+  return (
+    <span className="ml-auto sm:hidden">
+      <MenuRoot>
+        <MenuTrigger
+          render={<Button variant="ghost" size="icon-sm" className="burrow-touch-target -mr-1" aria-label="Application links" />}
+        >
+          <MoreHorizontal className="size-4" aria-hidden="true" />
+        </MenuTrigger>
+        <MenuContent>
+          {trackingHref && (
+            <MenuItem href={trackingHref} target="_blank" rel="noreferrer noopener">
+              Open {trackingName}
+            </MenuItem>
+          )}
+          {sparkHref && sparkHref !== trackingHref && (
+            <MenuItem href={sparkHref} target="_blank" rel="noreferrer noopener">
+              Open {sparkLabel}
+            </MenuItem>
+          )}
+          {rawYarnHref && (
+            <MenuItem href={rawYarnHref} target="_blank" rel="noreferrer noopener">
+              YARN application page
+            </MenuItem>
+          )}
+        </MenuContent>
+      </MenuRoot>
+    </span>
+  );
 }
 
 export function AppHeader({
@@ -79,12 +126,43 @@ export function AppHeader({
   // Fall back to the YARN-provided link if resolution fails or Spark History is unavailable.
   const showTrackingLink = !sparkHistoryTracking || (!sparkSource.isPending && !useDirectSparkHistory);
   const description = appPageDescription(pathname, app.id);
+  const trackingHref = showTrackingLink && kind !== "unassigned" && app.trackingUrl ? tracking.href : null;
+  // The phone overflow mirrors the desktop SparkAffordance: a live driver UI is just the base URL, history adds the app
+  // and attempt path. It stays separate from the YARN tracking link so each destination has one menu entry.
+  const sparkData = sparkSource.data;
+  const sparkHref =
+    sparkData?.available && sparkData.baseUrl
+      ? sparkData.mode === "history" && sparkData.sparkAppId
+        ? `${sparkData.baseUrl.replace(/\/$/, "")}/history/${encodeURIComponent(sparkData.sparkAppId)}${
+            sparkData.attempt ? `/${encodeURIComponent(sparkData.attempt)}` : ""
+          }/jobs/`
+        : sparkData.baseUrl
+      : null;
+  const sparkLabel = sparkData?.mode === "live-proxy" ? "Spark UI" : "Spark History";
 
   return (
     <header className={cn("flex flex-col gap-4", className)} data-burrow-app-header={insideSpark ? "spark" : "yarn"}>
       <div className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-2 xl:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <p className="mb-1 text-caption font-semibold tracking-[0.1em] text-live uppercase">YARN application</p>
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-1 flex min-w-0 items-center gap-1.5 text-caption font-semibold tracking-[0.1em] uppercase"
+          >
+            <Link to="/apps" className="burrow-touch-link text-ink-3 outline-offset-2 hover:text-live">
+              Applications
+            </Link>
+            <span aria-hidden="true" className="text-ink-4">
+              /
+            </span>
+            <span className="text-live">YARN application</span>
+            <MobileAppMenu
+              trackingHref={trackingHref}
+              trackingName={trackingLabel(app)}
+              sparkHref={sparkHref}
+              sparkLabel={sparkLabel}
+              rawYarnHref={rawYarnHref}
+            />
+          </nav>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-h1 font-semibold text-ink">
               <Datum field="app.name" raw={app.name} as="span" />
@@ -102,9 +180,11 @@ export function AppHeader({
               </>
             )}
           </div>
-          <p className="mt-1 min-h-[2lh] max-w-3xl text-pretty text-body text-ink-3 lg:min-h-lh" data-burrow-app-header-secondary>
-            {description}
-          </p>
+          {description && (
+            <p className="mt-1 min-h-[2lh] max-w-3xl text-pretty text-body text-ink-3 lg:min-h-lh" data-burrow-app-header-secondary>
+              {description}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-small text-ink-3" data-burrow-app-header-meta>
             <span className="flex items-center gap-1 font-mono" data-burrow-app-header-id>
               <Datum field="app.id" raw={app.id} as="span" />
@@ -171,39 +251,40 @@ export function AppHeader({
           )}
         </div>
 
-        <div className="flex w-full min-w-0 flex-col items-start gap-1.5 xl:w-auto xl:items-end" data-burrow-app-header-secondary>
-          <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-1.5 xl:justify-end">
-            {showTrackingLink ? (
-              <Datum field="app.trackingUrl" raw={app.trackingUrl} as="span" className="inline-flex">
-                {kind === "unassigned" || !app.trackingUrl ? (
-                  <span className="inline-flex items-center gap-1.5 text-small text-ink-4">
+        <div
+          className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 xl:w-auto xl:justify-end"
+          data-burrow-app-header-secondary
+        >
+          {showTrackingLink ? (
+            <Datum field="app.trackingUrl" raw={app.trackingUrl} as="span" className="inline-flex">
+              {kind === "unassigned" || !app.trackingUrl ? (
+                <span className="inline-flex items-center gap-1.5 text-small text-ink-4">
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  {trackingLabel(app)}
+                </span>
+              ) : (
+                <OptionalTooltip
+                  label={
+                    tracking.internal ? "Reachable from the cluster network only — Burrow does not proxy the NodeManager UI" : undefined
+                  }
+                >
+                  <a href={tracking.href} target="_blank" rel="noreferrer noopener" className={cn(ACTION_LINK_CLASS, "text-live")}>
                     <ExternalLink className="size-3.5" aria-hidden="true" />
                     {trackingLabel(app)}
-                  </span>
-                ) : (
-                  <OptionalTooltip
-                    label={
-                      tracking.internal ? "Reachable from the cluster network only — Burrow does not proxy the NodeManager UI" : undefined
-                    }
-                  >
-                    <a href={tracking.href} target="_blank" rel="noreferrer noopener" className={cn(ACTION_LINK_CLASS, "text-live")}>
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                      {trackingLabel(app)}
-                    </a>
-                  </OptionalTooltip>
-                )}
-              </Datum>
-            ) : (
-              <Datum field="app.trackingUrl" raw={app.trackingUrl} as="span" bare className="sr-only" />
-            )}
-            {rawYarnHref && (
-              <a href={rawYarnHref} target="_blank" rel="noreferrer noopener" className={cn(ACTION_LINK_CLASS, "text-live")}>
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-                YARN application page
-              </a>
-            )}
-          </div>
-          <SparkAffordance appId={app.id} className="w-full xl:justify-end" />
+                  </a>
+                </OptionalTooltip>
+              )}
+            </Datum>
+          ) : (
+            <Datum field="app.trackingUrl" raw={app.trackingUrl} as="span" bare className="sr-only" />
+          )}
+          {rawYarnHref && (
+            <a href={rawYarnHref} target="_blank" rel="noreferrer noopener" className={cn(ACTION_LINK_CLASS, "text-live")}>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+              YARN application page
+            </a>
+          )}
+          <SparkAffordance appId={app.id} />
         </div>
       </div>
       {attempts.length > 1 && (

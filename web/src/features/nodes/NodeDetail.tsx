@@ -97,7 +97,7 @@ function NodeBody({ node, refreshError, onRetry }: { node: Node; refreshError: u
         }
         description={
           <div className="flex flex-col gap-1.5">
-            <span>Node state, health, capacity, and assigned containers reported by its NodeManager.</span>
+            <span>This NodeManager's state and containers.</span>
             <span className="flex flex-wrap items-center gap-2">
               <StatusPill domain="node.state" state={node.state} field="node.state" />
               {healthOf(node) === "unhealthy" && <StatusPill domain="node.health" state="unhealthy" field="node.state" raw={node.state} />}

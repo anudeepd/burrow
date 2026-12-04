@@ -129,23 +129,32 @@ export const APPS_COLUMNS: ColDef<App>[] = [
     sortFn: "text",
     size: 240,
     meta: { label: "ID", pinned: true, hint: "Application id — opens the application page" },
-    cell: ({ row }) => (
-      <Datum field="app.id" raw={row.original.id} as="span" className="min-w-0">
-        <span className="burrow-app-id-cell flex min-w-0 items-center gap-1">
-          <Link
-            to="/apps/$appId"
-            params={{ appId: row.original.id }}
-            className="burrow-touch-link min-w-0 flex-1 truncate font-mono text-small text-live outline-offset-2 hover:underline"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {row.original.id}
-          </Link>
-          <span className="burrow-app-id-copy">
-            <CopyButton text={row.original.id} label={`Copy application ID ${row.original.id}`} iconOnly />
+    cell: ({ row }) => {
+      // Keep the unique sequence visible when the shared application prefix does not fit. The full value remains the
+      // link's accessible name and the copy control's label; only the visual prefix is allowed to truncate.
+      const match = row.original.id.match(/^(.*_)(\d+)$/);
+      const prefix = match?.[1] ?? row.original.id;
+      const sequence = match?.[2] ?? "";
+      return (
+        <Datum field="app.id" raw={row.original.id} as="span" className="min-w-0">
+          <span className="burrow-app-id-cell flex min-w-0 items-center gap-1">
+            <Link
+              to="/apps/$appId"
+              params={{ appId: row.original.id }}
+              aria-label={row.original.id}
+              className="burrow-touch-link flex min-w-0 flex-1 items-baseline font-mono text-small text-live outline-offset-2 hover:underline"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <span className="min-w-0 truncate">{prefix}</span>
+              {sequence !== "" && <span className="shrink-0 font-medium">{sequence}</span>}
+            </Link>
+            <span className="burrow-app-id-copy">
+              <CopyButton text={row.original.id} label={`Copy application ID ${row.original.id}`} iconOnly />
+            </span>
           </span>
-        </span>
-      </Datum>
-    ),
+        </Datum>
+      );
+    },
   },
   {
     id: "user",

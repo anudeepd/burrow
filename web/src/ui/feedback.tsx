@@ -138,7 +138,7 @@ export function ErrorState({
           </p>
         )}
         {shownHint != null && (
-          <p className={cn("min-w-0 max-w-full wrap-anywhere line-clamp-2", compact ? "text-micro text-ink-3" : "text-small text-ink-3")}>
+          <p className={cn("min-w-0 max-w-full wrap-anywhere", compact ? "line-clamp-2 text-micro text-ink-3" : "text-small text-ink-3")}>
             {hintText ?? shownHint}
           </p>
         )}

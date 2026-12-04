@@ -128,10 +128,9 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
   const cols: ColDef<QueueRow>[] = [
     {
       id: "queue",
-      header: "Queue",
       meta: { label: "Queue", pinned: true },
       enableSorting: false,
-      size: 250,
+      size: 220,
       cell: ({ row }) => (
         <NameCell
           row={row.original}
@@ -146,7 +145,7 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
       id: "state",
       meta: { label: "State", hint: hint("queue.state — RUNNING | STOPPED | DRAINING") },
       enableSorting: false,
-      size: 96,
+      size: 90,
       cell: ({ row }) =>
         row.original.node.capacity?.state == null ? (
           <span className="text-ink-4">—</span>
@@ -158,12 +157,13 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
       id: "freeness",
       meta: {
         label: "Usage / headroom",
+        shortLabel: "Usage",
         hint: hint(
           "Bar: absolute usage against the selected partition, with markers for the guaranteed share and max capacity. Headroom: unused portion of the guaranteed share.",
         ),
       },
       enableSorting: false,
-      size: 200,
+      size: 180,
       cell: ({ row }) => {
         const m = row.original.metrics;
         const cap = row.original.cap;
@@ -193,11 +193,12 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
       id: "usedPct",
       meta: {
         label: "Used % of share",
+        shortLabel: "Used",
         align: "end",
         hint: hint(`${CAP}.usedCapacity — used resources ÷ this queue's guaranteed capacity, for the selected partition`),
       },
       enableSorting: false,
-      size: 124,
+      size: 105,
       cell: ({ row }) => (
         <Datum {...capDatum("usedCapacity", row.original.cap?.usedCapacity, "pct")} className="tnum">
           {pctText(row.original.metrics.usedPct)}
@@ -206,9 +207,14 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
     },
     {
       id: "capacity",
-      meta: { label: "Capacity %", align: "end", hint: hint(`${CAP}.capacity — configured share of the parent queue`) },
+      meta: {
+        label: "Capacity %",
+        shortLabel: "Capacity",
+        align: "end",
+        hint: hint(`${CAP}.capacity — configured share of the parent queue`),
+      },
       enableSorting: false,
-      size: 104,
+      size: 95,
       cell: ({ row }) => (
         <Datum {...capDatum("capacity", row.original.cap?.capacity, "pct")} className="tnum">
           {pctText(row.original.metrics.capPct)}
@@ -217,9 +223,14 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
     },
     {
       id: "maxCapacity",
-      meta: { label: "Max Capacity %", align: "end", hint: hint(`${CAP}.maxCapacity — the ceiling this queue may burst to`) },
+      meta: {
+        label: "Max Capacity %",
+        shortLabel: "Max",
+        align: "end",
+        hint: hint(`${CAP}.maxCapacity — the ceiling this queue may burst to`),
+      },
       enableSorting: false,
-      size: 124,
+      size: 100,
       cell: ({ row }) => (
         <Datum {...capDatum("maxCapacity", row.original.cap?.maxCapacity, "pct")} className="tnum">
           {pctText(row.original.metrics.maxPct)}
@@ -228,9 +239,14 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
     },
     {
       id: "absCapPct",
-      meta: { label: "Absolute Capacity %", align: "end", hint: hint(`${CAP}.absoluteCapacity — guaranteed share of the cluster`) },
+      meta: {
+        label: "Absolute Capacity %",
+        shortLabel: "Abs cap",
+        align: "end",
+        hint: hint(`${CAP}.absoluteCapacity — guaranteed share of the cluster`),
+      },
       enableSorting: false,
-      size: 146,
+      size: 120,
       cell: ({ row }) => (
         <Datum {...capDatum("absoluteCapacity", row.original.cap?.absoluteCapacity, "pct")} className="tnum">
           {pctText(row.original.metrics.absCapPct)}
@@ -239,9 +255,9 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
     },
     {
       id: "absUsedPct",
-      meta: { label: "Absolute Used %", align: "end", hint: hint(`${CAP}.absoluteUsedCapacity`) },
+      meta: { label: "Absolute Used %", shortLabel: "Abs used", align: "end", hint: hint(`${CAP}.absoluteUsedCapacity`) },
       enableSorting: false,
-      size: 120,
+      size: 100,
       cell: ({ row }) => (
         <Datum {...capDatum("absoluteUsedCapacity", row.original.cap?.absoluteUsedCapacity, "pct")} className="tnum">
           {pctText(row.original.metrics.absUsedPct)}
@@ -263,13 +279,14 @@ export function capacityColumns({ isOpen, onToggle, scale }: CapacityColumnOpts)
       id: "freePct",
       meta: {
         label: "Free (of share)",
+        shortLabel: "Free",
         align: "end",
         hint: hint(
           "Unused percentage of the queue's guaranteed share: 100 − usedCapacity, clamped to 0–100%. 100% means none of the share is in use.",
         ),
       },
       enableSorting: false,
-      size: 122,
+      size: 100,
       cell: ({ row }) => (
         <FreeReadout freePct={row.original.headroom.guaranteedFreePct} freeMb={null} field="queue.derived.freeGuaranteedPct" />
       ),
@@ -706,10 +723,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
   return [
     {
       id: "queue",
-      header: "Queue",
       meta: { label: "Queue", pinned: true },
       enableSorting: false,
-      size: 250,
+      size: 220,
       cell: ({ row }) => (
         <NameCell
           row={row.original}
@@ -722,9 +738,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
     },
     {
       id: "policy",
-      meta: { label: "Scheduling Policy", hint: hint("schedulingPolicy — fair | fifo | drf") },
+      meta: { label: "Scheduling Policy", shortLabel: "Policy", hint: hint("schedulingPolicy — fair | fifo | drf") },
       enableSorting: false,
-      size: 144,
+      size: 130,
       cell: ({ row }) => (
         <Datum field="queue.schedulingPolicy" raw={row.original.node.fair?.schedulingPolicy}>
           {row.original.metrics.policy ?? "—"}
@@ -735,10 +751,11 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
       id: "freeness",
       meta: {
         label: "Usage / headroom",
+        shortLabel: "Usage",
         hint: hint("Bar: used memory against the minimum, fair share and max. Headroom: memory remaining to the fair share."),
       },
       enableSorting: false,
-      size: 230,
+      size: 180,
       cell: ({ row }) => {
         const m = row.original.metrics;
         const fair = row.original.node.fair;
@@ -773,7 +790,7 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
       id: "usedMb",
       meta: { label: "Used", align: "end", hint: hint("usedResources.memory") },
       enableSorting: false,
-      size: 124,
+      size: 100,
       cell: ({ row }) => (
         <Datum field="queue.usedResources.memory" raw={row.original.node.fair?.usedResources?.memory} fmt="mb" className="tnum">
           {row.original.metrics.usedMb == null ? "—" : resourceText(row.original.node.fair?.usedResources)}
@@ -782,9 +799,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
     },
     {
       id: "fairMb",
-      meta: { label: "Fair Share", align: "end", hint: hint("fairResources.memory — the instantaneous fair share") },
+      meta: { label: "Fair Share", shortLabel: "Fair", align: "end", hint: hint("fairResources.memory — the instantaneous fair share") },
       enableSorting: false,
-      size: 124,
+      size: 100,
       cell: ({ row }) => (
         <Datum field="queue.fairResources.memory" raw={row.original.node.fair?.fairResources?.memory} fmt="mb" className="tnum">
           {countText(row.original.metrics.fairMb)}
@@ -793,9 +810,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
     },
     {
       id: "steadyFairMb",
-      meta: { label: "Steady Fair Share", align: "end", hint: hint("steadyFairResources.memory") },
+      meta: { label: "Steady Fair Share", shortLabel: "Steady", align: "end", hint: hint("steadyFairResources.memory") },
       enableSorting: false,
-      size: 152,
+      size: 110,
       cell: ({ row }) => (
         <Datum field="queue.steadyFairResources.memory" raw={row.original.node.fair?.steadyFairResources?.memory} fmt="mb" className="tnum">
           {countText(row.original.metrics.steadyFairMb)}
@@ -804,9 +821,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
     },
     {
       id: "minMb",
-      meta: { label: "Minimum", align: "end", hint: hint("minResources.memory") },
+      meta: { label: "Minimum", shortLabel: "Min", align: "end", hint: hint("minResources.memory") },
       enableSorting: false,
-      size: 116,
+      size: 90,
       cell: ({ row }) => (
         <Datum field="queue.minResources.memory" raw={row.original.node.fair?.minResources?.memory} fmt="mb" className="tnum">
           {countText(row.original.metrics.minMb)}
@@ -815,9 +832,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
     },
     {
       id: "maxMb",
-      meta: { label: "Maximum", align: "end", hint: hint("maxResources.memory") },
+      meta: { label: "Maximum", shortLabel: "Max", align: "end", hint: hint("maxResources.memory") },
       enableSorting: false,
-      size: 120,
+      size: 90,
       cell: ({ row }) => (
         <Datum field="queue.maxResources.memory" raw={row.original.node.fair?.maxResources?.memory} fmt="mb" className="tnum">
           {countText(row.original.metrics.maxMb)}
@@ -826,9 +843,9 @@ export function fairColumns({ isOpen, onToggle, scale }: CapacityColumnOpts): Co
     },
     {
       id: "headroomMb",
-      meta: { label: "Headroom", align: "end", hint: hint("Derived: maxResources.memory − usedResources.memory") },
+      meta: { label: "Headroom", shortLabel: "Headroom", align: "end", hint: hint("Derived: maxResources.memory − usedResources.memory") },
       enableSorting: false,
-      size: 120,
+      size: 100,
       cell: ({ row }) => (
         <Datum field="queue.derived.headroomMb" raw={row.original.headroom.freeMb} fmt="mb" className="tnum">
           {countText(row.original.headroom.freeMb)}

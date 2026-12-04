@@ -58,16 +58,16 @@ export function TopConsumers({
       <TabContent
         initial={!loading}
         value={`${contentIdentity}:${loading ? "pending" : "ready"}`}
-        className="flex min-h-0 flex-col gap-1 overflow-auto rounded-lg border border-seam bg-fabric p-2"
+        className="grid min-h-0 grid-cols-1 content-start gap-1 overflow-auto rounded-lg border border-seam bg-fabric p-2 sm:grid-cols-2 xl:grid-cols-3"
       >
         {loading ? (
-          <div role="status" aria-label="Loading top consumers" aria-busy="true" className="flex flex-col gap-2">
+          <div role="status" aria-label="Loading top consumers" aria-busy="true" className="col-span-full flex flex-col gap-2">
             {Array.from({ length: 4 }, (_, index) => (
               <Skeleton key={index} className="h-8 w-full" />
             ))}
           </div>
         ) : ranked.length === 0 ? (
-          <p className="px-1 py-3 text-small text-ink-3">No schedulable node is carrying containers.</p>
+          <p className="col-span-full px-1 py-3 text-small text-ink-3">No schedulable node is carrying containers.</p>
         ) : (
           ranked.map((node, i) => {
             const util = utilOf(node);

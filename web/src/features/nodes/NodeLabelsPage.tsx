@@ -78,7 +78,7 @@ export function NodeLabelsPage() {
     >
       <PageHead
         title="Node labels"
-        description="Browse YARN partitions and see which nodes belong to each label."
+        description="Partitions and the nodes assigned to each label."
         actions={
           <Segmented
             label="View"

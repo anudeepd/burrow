@@ -103,7 +103,7 @@ export function OverviewPage({
         <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-seam pb-5">
           <div>
             <h1 className="text-h1 font-semibold text-ink">{isPre ? "Cluster overview" : "Overview"}</h1>
-            <p className="mt-1 max-w-3xl text-pretty text-body text-ink-3">A live view of YARN capacity, workload, and service health.</p>
+            <p className="mt-1 max-w-3xl text-pretty text-body text-ink-3">The cluster's current capacity and the workloads using it.</p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <OverviewJumpMenu />

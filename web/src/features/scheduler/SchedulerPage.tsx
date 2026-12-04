@@ -126,7 +126,7 @@ export function SchedulerPage({
     const e = errorInfo(infoQ.error);
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <PageHeader title="Scheduler" subtitle="Queue capacity, scheduling activity, and ResourceManager health." />
+        <PageHeader title="Scheduler" subtitle="Queue capacity and scheduling activity." />
         <CenteredPageState>
           <ErrorState title={e.title} message={e.message} hint={e.hint} detail={e.detail} onRetry={infoQ.retry} />
         </CenteredPageState>
@@ -136,7 +136,7 @@ export function SchedulerPage({
   if (!info) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <PageHeader title="Scheduler" subtitle="Queue capacity, scheduling activity, and ResourceManager health." />
+        <PageHeader title="Scheduler" subtitle="Queue capacity and scheduling activity." />
         <EmptyState title="This cluster reports no scheduler">
           The ResourceManager answered without a scheduler tree. This happens on a federation router or a very old RM.
         </EmptyState>
@@ -146,7 +146,7 @@ export function SchedulerPage({
   if ((kind === "capacity" || kind === "fair") && !root) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <PageHeader title="Scheduler" subtitle="Queue capacity, scheduling activity, and ResourceManager health." />
+        <PageHeader title="Scheduler" subtitle="Queue capacity and scheduling activity." />
         <EmptyState title={`The ${kind} payload has no queue tree`}>
           The ResourceManager reported a {kind} scheduler without a root queue, so there is nothing to render. Reload once the scheduler has
           started.
@@ -173,7 +173,7 @@ export function SchedulerPage({
     >
       <PageHeader
         title="Scheduler"
-        subtitle="Queue capacity, scheduling activity, and ResourceManager health."
+        subtitle="Queue capacity and scheduling activity."
         actions={
           <>
             {infoQ.stale && (

@@ -99,7 +99,7 @@ export function SystemPage() {
     return (
       <div ref={scrollRef} data-testid="system" className={SCROLL}>
         <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4" data-page-motion="content">
-          <PageHead title="System" description="Burrow's own process, traffic and connected clients" />
+          <PageHead title="System" description="Burrow's process and the traffic it serves." />
           <ErrorState
             title="Cannot read Burrow's system metrics"
             error={error}
@@ -127,7 +127,7 @@ export function SystemPage() {
       <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-4" data-page-motion="content">
         <PageHead
           title="System"
-          description="Burrow's own process, traffic and connected clients"
+          description="Burrow's process and the traffic it serves."
           actions={
             <>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-small leading-none text-ink-3">

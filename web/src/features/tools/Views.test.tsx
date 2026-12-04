@@ -171,7 +171,7 @@ describe("JmxView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Expand all/ }));
     await waitFor(() => expect(screen.getAllByText("512 KiB").length).toBeGreaterThan(0));
-    fireEvent.click(screen.getByRole("button", { name: /Contract/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Collapse all/ }));
     expect(screen.getByText(/of .* nodes/)).toBeTruthy();
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search attributes and values" }), { target: { value: "Memory" } });
@@ -590,7 +590,7 @@ describe("StacksView", () => {
     fireEvent.keyDown(tree, { key: " " });
     fireEvent.keyDown(tree, { key: "Home" });
     fireEvent.keyDown(tree, { key: " " });
-    fireEvent.click(screen.getByRole("button", { name: "Contract" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
     fireEvent.keyDown(tree, { key: "ArrowRight" });
     expect(tree.querySelector('[role="treeitem"][data-kind="thread"]')?.getAttribute("aria-expanded")).toBe("true");
     fireEvent.keyDown(tree, { key: "ArrowLeft" });
@@ -644,7 +644,7 @@ describe("StacksView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
     fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
-    fireEvent.click(screen.getByRole("button", { name: "Contract" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
 
     const selected = tree.querySelector<HTMLElement>('[role="treeitem"][data-kind="thread"]');
     expect(selected).not.toBeNull();

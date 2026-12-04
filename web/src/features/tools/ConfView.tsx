@@ -378,7 +378,7 @@ export function ConfView() {
             </PopoverRoot>
           </span>
         }
-        description="Search and compare configuration values reported by the selected Hadoop daemon."
+        description="Values reported by the selected Hadoop daemon."
         actions={
           <>
             {host && (

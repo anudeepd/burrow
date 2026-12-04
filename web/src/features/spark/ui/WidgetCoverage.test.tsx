@@ -20,7 +20,7 @@ describe("small Spark page widgets", () => {
       </>,
     );
 
-    expect(screen.getByText("Review Spark jobs, their status, and the stages they coordinate.")).toBeTruthy();
+    expect(screen.getByText("Job status with its stages and tasks.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Custom title" }).className).toContain("text-h2");
     expect(screen.getByRole("button", { name: "Action" })).toBeTruthy();
     expect(view.container.querySelector("p")).toBeTruthy();

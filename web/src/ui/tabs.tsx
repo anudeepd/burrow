@@ -37,7 +37,13 @@ export function TabsList({
 
   return (
     <div className="relative min-w-0">
-      <BTabs.List ref={listRef} aria-label={label} onScroll={cues.onScroll} className={cn(TAB_STRIP_CLASS, className)}>
+      <BTabs.List
+        ref={listRef}
+        aria-label={label}
+        onScroll={cues.onScroll}
+        data-overflow-right={cues.right || undefined}
+        className={cn(TAB_STRIP_CLASS, className)}
+      >
         {children}
         {/* The bar is one absolutely-positioned 2px element, so its `width` tween re-lays out nothing — the sanctioned
             exception to "transform and opacity only" (DESIGN §5.5). On-screen movement uses `--ease-in-out`, and the

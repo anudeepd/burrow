@@ -85,7 +85,7 @@ export function NodesPage() {
     >
       <PageHead
         title="Nodes"
-        description="Review node health, resource capacity, and utilization across the cluster."
+        description="Health and resource use for each NodeManager."
         actions={
           <>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-small leading-none text-ink-3">
@@ -195,7 +195,7 @@ export function NodesPage() {
           </TabsRoot>
 
           <div data-page-motion="content" className="flex shrink-0 flex-col gap-4">
-            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="flex shrink-0 flex-col gap-4">
               <div className="flex min-h-0 flex-col gap-3">
                 {view === "table" ? (
                   <DataTable
