@@ -66,7 +66,9 @@ test.describe("nodes", () => {
     await page.goto("/nodes?parity=1");
     await expect(page.getByRole("heading", { name: "Nodes", level: 1 })).toBeVisible();
 
-    const headers = (await page.locator('[role="columnheader"]').allInnerTexts()).map((t) => t.trim());
+    const headers = await page
+      .locator('[role="columnheader"]')
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-col-label") ?? el.textContent?.trim() ?? ""));
     for (const label of LEGACY_COLUMNS) {
       expect(headers, `missing legacy column ${label}`).toContain(label);
     }

@@ -28,7 +28,7 @@ test("hides table scrollbar chrome without disabling native scrolling", async ({
 });
 
 test("node labels remain scrollable on a short viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 500 });
+  await page.setViewportSize({ width: 390, height: 420 });
   await page.goto("/node-labels");
   const scrollport = page.locator("main .burrow-page-scroll");
   await expect(page.locator('[data-burrow-table="burrow.node-labels"]')).toBeVisible();

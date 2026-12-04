@@ -32,11 +32,9 @@ function tags(app: App): string[] {
     : [];
 }
 
-function appPageDescription(pathname: string, appId: string): string | null {
+function appPageDescription(pathname: string, appId: string): string {
   const appPath = `/apps/${appId}`;
   const suffix = pathname.startsWith(appPath) ? pathname.slice(appPath.length) : "";
-  // The Spark tab owns its own title and description. A second generic subtitle here only repeats it.
-  if (suffix.startsWith("/spark")) return null;
   if (suffix.startsWith("/attempts/")) return "Resources and diagnostics for this attempt.";
   if (suffix === "/attempts") return "Containers and outcomes for each attempt.";
   if (suffix.startsWith("/containers/")) return "Resources and logs for this container.";
@@ -192,11 +190,9 @@ export function AppHeader({
               </>
             )}
           </div>
-          {description && (
-            <p className="mt-1 min-h-[2lh] max-w-3xl text-pretty text-body text-ink-3 lg:min-h-lh" data-burrow-app-header-secondary>
-              {description}
-            </p>
-          )}
+          <p className="mt-1 min-h-[2lh] max-w-3xl text-pretty text-body text-ink-3 lg:min-h-lh" data-burrow-app-header-secondary>
+            {description}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-small text-ink-3" data-burrow-app-header-meta>
             <span className="flex items-center gap-1 font-mono" data-burrow-app-header-id>
               <Datum field="app.id" raw={app.id} as="span" />

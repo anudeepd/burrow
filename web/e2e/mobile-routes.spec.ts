@@ -462,6 +462,9 @@ test("phone scheduler, node, and Spark row controls expose touch-sized targets",
   await expectTouchHitArea(page.getByRole("button", { name: "Why are only leaf queues shown?" }), "Queue resource map help");
 
   await page.goto("/nodes");
+  await page.getByRole("button", { name: "Choose columns" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Node HTTP Address", exact: true }).click();
+  await page.keyboard.press("Escape");
   await expectTouchHitArea(page.getByRole("link", { name: /Open the NodeManager UI/ }).first(), "NodeManager link");
 
   await page.goto(`/apps/${SPARK_DAG}/spark/jobs/2`);
