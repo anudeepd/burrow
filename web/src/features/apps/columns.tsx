@@ -29,6 +29,12 @@ import { CopyButton } from "~/features/app/components/Field";
 import { blacklistedNodesCount } from "./view";
 
 /** Values the legacy table printed as `N/A` because the RM reports a sentinel. */
+/** Split the shared YARN application prefix from the sequence suffix so the suffix can stay visible. */
+export function splitAppId(id: string): { prefix: string; sequence: string } {
+  const match = id.match(/^(.*_)(\d+)$/);
+  return match ? { prefix: match[1]!, sequence: match[2]! } : { prefix: id, sequence: "" };
+}
+
 const isSentinel = (v: number | undefined): boolean => v === -1 || v === undefined || Number.isNaN(v);
 
 function NumCell({ field, value, fmt, na }: { field: string; value: number | undefined; fmt: Fmt; na: boolean }) {
@@ -129,23 +135,30 @@ export const APPS_COLUMNS: ColDef<App>[] = [
     sortFn: "text",
     size: 240,
     meta: { label: "ID", pinned: true, hint: "Application id — opens the application page" },
-    cell: ({ row }) => (
-      <Datum field="app.id" raw={row.original.id} as="span" className="min-w-0">
-        <span className="burrow-app-id-cell flex min-w-0 items-center gap-1">
-          <Link
-            to="/apps/$appId"
-            params={{ appId: row.original.id }}
-            className="burrow-touch-link min-w-0 flex-1 truncate font-mono text-small text-live outline-offset-2 hover:underline"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {row.original.id}
-          </Link>
-          <span className="burrow-app-id-copy">
-            <CopyButton text={row.original.id} label={`Copy application ID ${row.original.id}`} iconOnly />
+    cell: ({ row }) => {
+      // Keep the unique sequence visible when the shared application prefix does not fit. The full value remains the
+      // link's accessible name and the copy control's label; only the visual prefix is allowed to truncate.
+      const { prefix, sequence } = splitAppId(row.original.id);
+      return (
+        <Datum field="app.id" raw={row.original.id} as="span" className="min-w-0">
+          <span className="burrow-app-id-cell flex min-w-0 items-center gap-1">
+            <Link
+              to="/apps/$appId"
+              params={{ appId: row.original.id }}
+              aria-label={row.original.id}
+              className="burrow-touch-link flex min-w-0 flex-1 items-baseline font-mono text-small text-live outline-offset-2 hover:underline"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <span className="min-w-0 truncate">{prefix}</span>
+              {sequence !== "" && <span className="shrink-0 font-medium">{sequence}</span>}
+            </Link>
+            <span className="burrow-app-id-copy">
+              <CopyButton text={row.original.id} label={`Copy application ID ${row.original.id}`} iconOnly />
+            </span>
           </span>
-        </span>
-      </Datum>
-    ),
+        </Datum>
+      );
+    },
   },
   {
     id: "user",

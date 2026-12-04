@@ -574,7 +574,7 @@ function PageHeadFor({
     <header className="flex flex-wrap items-end justify-between gap-3 border-b border-seam pb-3">
       <div className="min-w-0">
         <h1 className="text-h1 font-semibold text-ink text-balance">Local logs</h1>
-        <p className="mt-1 max-w-3xl text-pretty text-body text-ink-3">Browse and follow log files written by the ResourceManager.</p>
+        <p className="mt-1 max-w-3xl text-pretty text-body text-ink-3">Files written by the ResourceManager.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Toggle pressed={tail} onPressedChange={onTail} label="Follow new bytes to the end of the file">

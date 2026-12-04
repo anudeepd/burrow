@@ -205,9 +205,7 @@ export function AppsPage({
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-seam pb-3">
         <div className="min-w-0">
           <h1 className="text-h1 font-semibold text-ink text-balance">Applications</h1>
-          <p className="mt-1 max-w-3xl text-pretty text-body text-ink-3">
-            YARN state tracks the application lifecycle; final status is a separate outcome.
-          </p>
+          <p className="mt-1 max-w-3xl text-pretty text-body text-ink-3">Every application, from submitted to finished.</p>
         </div>
         {(hasCustomView ||
           stale ||

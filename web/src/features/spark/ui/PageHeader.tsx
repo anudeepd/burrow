@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 import { HelpTip } from "~/ui/tooltip";
 
 const PAGE_DESCRIPTIONS: Record<string, string> = {
-  Timeline: "Compare job, stage, and executor activity over time.",
-  Jobs: "Review Spark jobs, their status, and the stages they coordinate.",
-  Stages: "Inspect stage progress, task outcomes, and shuffle activity.",
-  Executors: "Compare executor health, task throughput, and resource use.",
-  Storage: "Browse cached RDDs and their partition and memory usage.",
-  Environment: "Review Spark properties, runtime details, and classpaths.",
-  SQL: "Explore SQL executions and the plans Spark generated for them.",
-  Connect: "Inspect Spark Connect sessions and the operations that ran in them.",
-  Streaming: "Track streaming batches, processing rates, and latency.",
+  Timeline: "Job, stage, and executor activity over time.",
+  Jobs: "Job status with its stages and tasks.",
+  Stages: "Task outcomes and shuffle activity.",
+  Executors: "Task throughput and resource use.",
+  Storage: "Cached RDDs and their memory and disk use.",
+  Environment: "Runtime versions and active Spark configuration.",
+  SQL: "Executions and their query plans.",
+  Connect: "Sessions and their operations.",
+  Streaming: "Batch progress and processing rates.",
 };
 
 /** A Spark view heading with optional context and controls. */

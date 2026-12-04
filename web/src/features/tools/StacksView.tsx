@@ -189,7 +189,7 @@ export function StacksView() {
     >
       <PageHead
         title="Server stacks"
-        description="Inspect the ResourceManager thread dump to diagnose blocked or busy server threads."
+        description="Thread dump for the selected ResourceManager."
         actions={
           <span className="flex items-center gap-2">
             <span className="text-small text-ink-3 tnum">
@@ -300,7 +300,7 @@ export function StacksView() {
                   <Layers className="size-3.5" aria-hidden="true" /> Expand all
                 </Button>
                 <Button variant="quiet" size="sm" onClick={() => setExpanded(new Set())} title="Collapse every thread to one row">
-                  <Minus className="size-3.5" aria-hidden="true" /> Contract
+                  <Minus className="size-3.5" aria-hidden="true" /> Collapse all
                 </Button>
               </div>
 

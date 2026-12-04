@@ -247,12 +247,15 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   useEffect(() => writeSizing(storageKey, columnSizing), [storageKey, columnSizing]);
 
+  // An empty visibility map means "no explicit choice", not "hide every column". Treat it like an absent map so the
+  // page's default column set can apply when the URL has no `cols` value.
+  const visibilityState = columnVisibility != null && Object.keys(columnVisibility).length > 0 ? columnVisibility : resetVisibility;
+
   // parity: show every column regardless of URL/user state
   const effectiveVisibility = useMemo<ColumnVisibilityState>(() => {
-    const base = columnVisibility ?? resetVisibility;
-    if (!parity) return base;
+    if (!parity) return visibilityState;
     return Object.fromEntries(columns.map((c) => [columnId(c), true]));
-  }, [parity, columnVisibility, columns, resetVisibility]);
+  }, [parity, visibilityState, columns]);
 
   const table = useTable({
     features: tableFeatureSet,
@@ -261,7 +264,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     getRowId: (row) => getRowId(row as T),
     state: { sorting, columnOrder, columnVisibility: effectiveVisibility, columnSizing, rowSelection },
     onSortingChange: (u) => onSortingChange(resolveUpdater(u, sorting)),
-    onColumnVisibilityChange: (u) => onColumnVisibilityChange(resolveUpdater(u, columnVisibility ?? resetVisibility)),
+    onColumnVisibilityChange: (u) => onColumnVisibilityChange(resolveUpdater(u, visibilityState)),
     onColumnSizingChange: setColumnSizing,
     onRowSelectionChange: setRowSelection,
     columnResizeMode: "onChange",
@@ -312,7 +315,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const grow = viewportW > 0 && rawWidth > 0 && rawWidth < viewportW ? viewportW / rawWidth : 1;
   const widths = new Map(leafCols.map((c, i) => [c.id, Math.round(baseWidths[i]! * grow)]));
   const totalWidth = Math.round(rawWidth * grow);
-  const hasHorizontalOverflow = viewportW > 0 && totalWidth > viewportW;
+  // Sub-pixel widths and the frame border can leave a 1–2px delta; don't call that a scrollable table.
+  const hasHorizontalOverflow = viewportW > 0 && totalWidth > viewportW + 4;
   // `pinned` columns form a leading identity strip. Keep that strip in view while users scan wide tables.
   const pinnedOffsets = new Map<string, number>();
   let pinnedPrefix = true;
@@ -1035,6 +1039,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                   {hg.headers.map((h) => {
                     const meta = h.column.columnDef.meta as ColMeta | undefined;
                     const label = meta?.label ?? h.column.id;
+                    const displayLabel = meta?.shortLabel ?? label;
                     const sort = h.column.getIsSorted();
                     const canSort = h.column.getCanSort();
                     return (
@@ -1078,7 +1083,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                             )}
                           >
                             <span className={cn("min-w-0", meta?.wrapHeader ? "flex-1 whitespace-normal leading-tight" : "truncate")}>
-                              {label}
+                              {displayLabel}
                             </span>
                             {sort && (
                               // one glyph that rotates: a swap between two mounts could not be transitioned at all

@@ -208,7 +208,7 @@ describe("nodes table column contract", () => {
     expect(nodeDefaultVisibility([])).toMatchObject({ nodeLabels: false, healthReport: false, allocationTags: false });
     expect(nodeDefaultVisibility([inactive, { ...gpuNode, healthReport: "disk check warning" }])).toMatchObject({
       nodeLabels: true,
-      healthReport: true,
+      healthReport: false,
     });
 
     const columns = nodeColumns(["yarn.io/gpu"]);

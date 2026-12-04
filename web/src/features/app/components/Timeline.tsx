@@ -70,7 +70,7 @@ export function StatusTimeline({ app, attempts, now }: { app: App; attempts: rea
                     raw={step.durationMs}
                     fmt="ms"
                     title={`Phase duration (legacy format: ${hadoopFormatTime(step.durationMs)})`}
-                    className="rounded-sm bg-fabric-3 px-1.5 text-micro text-ink-3 tabular-nums"
+                    className="hidden rounded-sm bg-fabric-3 px-1.5 text-micro text-ink-3 tabular-nums sm:inline"
                   >
                     +{fmtDuration(step.durationMs)}
                   </Datum>

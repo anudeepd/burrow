@@ -5,7 +5,7 @@
  */
 import { useMemo } from "react";
 import type { ColumnVisibilityState, SortingState } from "@tanstack/react-table";
-import { DataTable, defaultVisibilityOf } from "~/ui/data-table/data-table";
+import { DataTable } from "~/ui/data-table/data-table";
 import type { ColDef } from "~/ui/data-table/features";
 import { Datum, Entity } from "~/ui/datum";
 import { cn } from "~/lib/cn";
@@ -89,8 +89,14 @@ export function QueueTree({
     [kind, isOpen, onToggle, scale],
   );
   const total = useMemo(() => walkTree(root).length, [root]);
-  /* the tree is 39 columns wide; only the core ones start visible (see columns.tsx) */
-  const defaultVisibility = useMemo(() => defaultVisibilityOf(columns), [columns]);
+  /* The tree is 39 columns wide; only the headroom columns start visible. Everything else is one Columns click away. */
+  const defaultVisibility = useMemo(() => {
+    const core =
+      kind === "capacity"
+        ? new Set(["queue", "state", "freeness", "usedPct", "capacity", "maxCapacity", "absCapPct", "absUsedPct", "freePct"])
+        : new Set(["queue", "policy", "freeness", "usedMb", "fairMb", "steadyFairMb", "minMb", "maxMb", "headroomMb"]);
+    return Object.fromEntries(columns.map((column) => [String(column.id), core.has(String(column.id))]));
+  }, [columns, kind]);
 
   const sorts: { id: SiblingSort; label: string }[] = [
     { id: "name", label: "Name" },

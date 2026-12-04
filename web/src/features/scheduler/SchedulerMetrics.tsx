@@ -32,9 +32,9 @@ import { Tooltip } from "~/ui/tooltip";
 import { TabContent } from "~/ui/tabs";
 import { pctText, resourceText, resourceValueText } from "./format";
 
-function Metric({ label, children, hint }: { label: string; children: React.ReactNode; hint: string }) {
+function Metric({ label, children, hint, className }: { label: string; children: React.ReactNode; hint: string; className?: string }) {
   const tile = (
-    <Tile className="flex flex-col justify-center gap-1">
+    <Tile className={cn("flex flex-col justify-center gap-1", className)}>
       <TileLabel>{label}</TileLabel>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-body">{children}</div>
     </Tile>
@@ -146,15 +146,18 @@ export function SchedulerMetrics({
                   {allocationPct == null ? "—" : pctText(allocationPct)}
                 </Datum>
               </div>
-              <div className="flex items-baseline gap-1 text-caption text-ink-3 tnum">
-                <Datum field="cluster.metrics.allocatedMB" raw={metrics?.allocatedMB} fmt="mb">
-                  {fmtMB(metrics?.allocatedMB)}
-                </Datum>
-                <span>allocated of</span>
-                <Datum field="cluster.metrics.totalMB" raw={metrics?.totalMB} fmt="mb">
-                  {fmtMB(metrics?.totalMB)}
-                </Datum>
-                <span>capacity</span>
+              <div className="flex flex-wrap items-baseline gap-x-1 text-caption text-ink-3 tnum">
+                <span className="whitespace-nowrap">
+                  <Datum field="cluster.metrics.allocatedMB" raw={metrics?.allocatedMB} fmt="mb">
+                    {fmtMB(metrics?.allocatedMB)}
+                  </Datum>
+                </span>
+                <span className="whitespace-nowrap">of</span>
+                <span className="whitespace-nowrap">
+                  <Datum field="cluster.metrics.totalMB" raw={metrics?.totalMB} fmt="mb">
+                    {fmtMB(metrics?.totalMB)}
+                  </Datum>
+                </span>
               </div>
             </Tile>
             <Tile className="flex min-h-[4.5rem] flex-col justify-center gap-1">
@@ -166,7 +169,11 @@ export function SchedulerMetrics({
               </div>
               <div className="text-caption text-ink-3">{fmtInt(averageMemory.reportingNodes)} NodeManagers reporting</div>
             </Tile>
-            <Metric label="Scheduling Resource Type" hint="Resource types reported for the active scheduler">
+            <Metric
+              label="Scheduling Resource Type"
+              hint="Resource types reported for the active scheduler"
+              className="min-[1400px]:col-span-2"
+            >
               {typesText ? (
                 <Datum field="scheduler.derived.schedulingResourceTypes" raw={typesText} fmt="text" className="font-mono text-small">
                   {typesText}
@@ -235,7 +242,7 @@ export function SchedulerMetrics({
                 )}
               </Datum>
             </Metric>
-            <Metric label="RM Dispatcher EventQueue Size" hint="cluster metrics: rmEventQueueSize">
+            <Metric label="RM Dispatcher EventQueue Size" hint="cluster metrics: rmEventQueueSize" className="min-[1400px]:col-span-2">
               <Datum field="cluster.metrics.rmEventQueueSize" raw={rmQueue} fmt="int" className="tnum">
                 {rmQueue == null ? (
                   <Unavailable

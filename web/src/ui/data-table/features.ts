@@ -21,6 +21,8 @@ import type { ReactNode } from "react";
 export interface ColMeta {
   /** Human label shown in the header and the column chooser (legacy YARN label where one exists). */
   label: string;
+  /** Compact header label when the full legacy label would truncate. The tooltip and chooser keep `label`. */
+  shortLabel?: string;
   /** shown unless the user/URL says otherwise; ignored in parity mode (everything shows) */
   defaultVisible?: boolean;
   align?: "start" | "end";

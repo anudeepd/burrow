@@ -146,12 +146,14 @@ export function OverviewTab({
               field="app.state"
               raw={app.state}
               hint={clarifyAppState(app.state)}
-              valueClassName="flex flex-wrap items-center gap-2"
+              valueClassName="flex flex-wrap items-center"
             >
-              <StatusPill domain="app.state" state={app.state} />
-              {clarifyAppState(app.state) !== app.state && (
-                <span className="text-small text-ink-3">{clarifyAppState(app.state).replace(`${app.state}: `, "")}</span>
-              )}
+              <span className="inline-flex min-w-0 flex-wrap items-center gap-2">
+                <StatusPill domain="app.state" state={app.state} />
+                {clarifyAppState(app.state) !== app.state && (
+                  <span className="text-small text-ink-3">{clarifyAppState(app.state).replace(`${app.state}: `, "")}</span>
+                )}
+              </span>
             </Field>
             <Field label="Queue:" field="app.queue" raw={app.queue}>
               {/* the queue lives at `/scheduler/$queue` (a path param); `?queue=` is not a scheduler param and only ever

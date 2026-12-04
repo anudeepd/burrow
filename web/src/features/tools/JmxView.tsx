@@ -38,7 +38,7 @@ import {
   allExpandableIds,
   ancestorIds,
   attrFieldId,
-  beanShort,
+  beanDisplayLabel,
   buildJmxTree,
   findBeanNode,
   findValueNode,
@@ -266,7 +266,7 @@ export function JmxView() {
     >
       <PageHead
         title={host ? `JMX · NodeManager ${host}` : "JMX"}
-        description="Inspect live JMX metrics and MBeans from the selected ResourceManager or NodeManager."
+        description="Beans and attributes from the selected daemon."
         actions={
           <>
             {host && (
@@ -355,7 +355,7 @@ export function JmxView() {
                   <Layers className="size-3.5" aria-hidden="true" /> Expand all
                 </Button>
                 <Button variant="quiet" size="sm" onClick={collapseAll} title="Collapse back to the bean groups">
-                  <Minus className="size-3.5" aria-hidden="true" /> Contract
+                  <Minus className="size-3.5" aria-hidden="true" /> Collapse all
                 </Button>
                 {search.q && (
                   <Button variant="ghost" size="sm" onClick={() => setSearch({ q: undefined })}>
@@ -529,13 +529,14 @@ function JmxRowBody({ node, query, tz }: { node: JmxNode; query: string; tz: TzM
     );
   }
   if (node.kind === "bean") {
-    // The group row above already shows the shared prefix, so the bean row shows the distinguishing part.
-    const shortLabel = beanShort(node.label) || node.label;
+    // The group row above already shows the shared prefix, so the bean row shows the distinguishing part. Long object
+    // names keep their tail, where the class or metric name differs, instead of truncating every row to the same prefix.
+    const visibleLabel = beanDisplayLabel(node.label);
     return (
       <>
         <OptionalTooltip label={node.label}>
           <span className="min-w-0 shrink-0 basis-[38%] truncate text-ink">
-            <HighlightedText text={shortLabel} query={query} />
+            <HighlightedText text={visibleLabel} query={query} />
           </span>
         </OptionalTooltip>
         <OptionalTooltip label={String(node.value ?? "")}>

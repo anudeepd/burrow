@@ -81,7 +81,7 @@ describe("system page", () => {
     render(<RouterProvider router={routerAt("/system")} />);
 
     expect(await screen.findByRole("heading", { name: "System" })).toBeTruthy();
-    expect(screen.getByText("Burrow's own process, traffic and connected clients")).toBeTruthy();
+    expect(screen.getByText("Burrow's process and the traffic it serves.")).toBeTruthy();
 
     expect(within(statFor("Active browsers")).getByText("2")).toBeTruthy();
     expect(screen.getByText("1 live stream · last 5 min")).toBeTruthy();

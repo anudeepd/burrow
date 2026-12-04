@@ -179,13 +179,13 @@ function SparkHeader({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-lead font-semibold text-ink">
+            <h2 className="truncate text-lead font-semibold text-ink">
               {application ? (
                 <Datum field="spark.app.name" raw={application.name} />
               ) : (
                 <span className="text-ink-3">{loading ? "Loading Spark application…" : "Spark application"}</span>
               )}
-            </h1>
+            </h2>
             <OptionalTooltip label={"Spark tracking UI, served natively by Burrow"}>
               <span className="burrow-pill inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-2 text-caption leading-none whitespace-nowrap">
                 <DatabaseZap className="size-3" aria-hidden="true" />
@@ -217,6 +217,15 @@ function SparkHeader({
                     {fmtEpoch(parseSparkTime(selected?.startTime), tz)}
                   </Datum>
                 </span>
+                {source?.available && source.baseUrl && source.mode !== "none" && (
+                  <span className="inline-flex min-w-0 max-w-full items-baseline gap-x-1.5 whitespace-nowrap">
+                    <span className="size-1.5 shrink-0 rounded-full bg-live" aria-hidden="true" />
+                    <span className="shrink-0">{sourceLabel(source)}</span>
+                    <OptionalTooltip label="Resolved Spark REST base">
+                      <span className="min-w-0 truncate font-mono text-micro text-ink-4">{source.baseUrl}</span>
+                    </OptionalTooltip>
+                  </span>
+                )}
               </span>
             )}
           </p>
@@ -320,22 +329,17 @@ function SourceBanner({ source, error, onRetry }: { source: SparkSource | null; 
       </div>
     );
   }
-  const tone = !source.available || source.mode === "none" ? "warn" : "ok";
-  const label = source.mode === "live-proxy" ? "Live driver web proxy" : source.mode === "history" ? "Spark History Server" : "No source";
+  // The header carries the resolved source inline. A healthy source needs no second full-width banner.
+  if (source.available && source.mode !== "none") return null;
   return (
     <div
       role="status"
       data-burrow-source={source.mode}
       className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-seam bg-fabric-2 px-3 py-2 text-small text-ink-2"
     >
-      <span
-        className={cn(
-          "burrow-pill inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-2 text-caption leading-none whitespace-nowrap",
-          tone === "warn" ? "burrow-tone-warn" : "burrow-tone-ok",
-        )}
-      >
-        {tone === "warn" ? <TriangleAlert className="size-3" aria-hidden="true" /> : <History className="size-3" aria-hidden="true" />}
-        {label}
+      <span className="burrow-pill burrow-tone-warn inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-2 text-caption leading-none whitespace-nowrap">
+        <TriangleAlert className="size-3" aria-hidden="true" />
+        {sourceLabel(source)}
       </span>
       {source.baseUrl && (
         <OptionalTooltip label={"Resolved Spark REST base"}>
@@ -344,6 +348,10 @@ function SourceBanner({ source, error, onRetry }: { source: SparkSource | null; 
       )}
     </div>
   );
+}
+
+function sourceLabel(source: SparkSource): string {
+  return source.mode === "live-proxy" ? "Live driver web proxy" : source.mode === "history" ? "Spark History Server" : "No source";
 }
 
 function SparkNav({

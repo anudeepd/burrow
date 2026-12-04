@@ -72,7 +72,7 @@ Named surfaces form a small flat palette. Use the nearest existing token before 
 | `--ink` | `#f4f8fb` | `#111820` | primary text | body, headings, values the user reads |
 | `--ink-2` | `#c0ccd6` | `#33424e` | secondary text | supporting copy, labels beside values |
 | `--ink-3` | `#8fa0ae` | `#536571` | tertiary text | column headers, hints, metadata, hints/tooltips |
-| `--ink-4` | `#71818e` | `#667783` | quaternary / decorative | keyboard cheat text and non-essential glyphs; not the sole carrier of essential text |
+| `--ink-4` | `#80909c` | `#5e6e7a` | quaternary / subdued | keyboard cheat text, hints, and incidental labels; passes AA on content surfaces |
 
 ### 2.3 Seams (borders)
 
@@ -88,7 +88,7 @@ Each dye is a foreground; tints are derived at use-site with `color-mix(in oklch
 
 | token | dark | light | meaning |
 |---|---|---|---|
-| `--live` | `#4cd7d7` | `#007d80` | **the thread**: active work, focus, selection, liveness |
+| `--live` | `#4cd7d7` | `#007476` | **the thread**: active work, focus, selection, liveness |
 | `--ok` | `#5ed991` | `#167a44` | healthy / succeeded / complete |
 | `--fail` | `#ff747b` | `#b42331` | failed / lost / unreachable |
 | `--wait` | `#f4c95d` | `#8a5b00` | accepted / pending / standby |
@@ -110,7 +110,7 @@ bars shipped that way). `Timeline.test.tsx` guards the pattern structurally.
 
 | token | dark | light |
 |---|---|---|
-| `--dye-1` | `#4cd7d7` | `#007d80` |
+| `--dye-1` | `#4cd7d7` | `#007476` |
 | `--dye-2` | `#82a7ff` | `#365fb5` |
 | `--dye-3` | `#f4c95d` | `#8a5b00` |
 | `--dye-4` | `#ffad66` | `#a94c19` |
@@ -134,12 +134,12 @@ soft drop shadow — never a second fill.
 ### 2.7 Contrast rules
 
 Ratios below use the WCAG sRGB formula against the full-opacity hex surfaces in §2.1. `--ink`, `--ink-2`, and `--ink-3`
-stay above 4.5:1 across the content surfaces. `--ink-4` reaches 4.15:1 in dark mode and 3.96:1 in light mode; reserve it
-for decorative or duplicated text, never for a value or instruction the user needs to act on. Recalculate when changing
-the palette.
+stay above 4.5:1 across the content surfaces. `--ink-4` also meets 4.5:1 in both themes (its lowest ratio is 4.50:1 on
+the raised surfaces); it stays the subdued tier and is not a substitute for `--ink-3` when a label needs emphasis.
+Recalculate when changing the palette.
 
-Status dyes are not text-contrast tokens: their minimum against the listed surfaces is 6.37:1 in dark mode and 4.23:1 in
-light mode. Keep status meaning explicit in its label and shape/icon, and use the palette's dye for accent and emphasis.
+Status dyes meet at least 4.5:1 on the listed content surfaces in both themes (light minimum 4.59:1, dark minimum 5.66:1),
+so they can carry text as well as fills. Status meaning still uses the label and shape/icon first, with colour third.
 `StatusPill` tint uses a surface wash with `color-mix(in oklch, var(--tone) 13%, transparent)` and a 32% dye border.
 
 - **`prefers-contrast: more`** (tokens.css): dark `--seam` → `oklch(1 0 0 / 0.34)`, `--seam-soft` → `/0.22`,
@@ -156,7 +156,7 @@ light mode. Keep status meaning explicit in its label and shape/icon, and use th
 The Burrow lockup pairs the lowercase wordmark with an upright tunnel arch. Inside the arch, a compact left-facing chevron links three colored data nodes. Keep the wordmark in the SVG lockup; use the standalone mark only where the rail is collapsed.
 
 - `web/src/features/shell/BurrowBrand.tsx` renders the full lockup and compact mark inline, so the logo artwork has no standalone public image URL.
-- The dark nodes use `--live` `#4cd7d7`, `--fresh` `#82a7ff`, and `--wait` `#f4c95d`; light mode uses `#007d80`, `#365fb5`, and `#8a5b00`.
+- The dark nodes use `--live` `#4cd7d7`, `--fresh` `#82a7ff`, and `--wait` `#f4c95d`; light mode uses `#007476`, `#365fb5`, and `#8a5b00`.
 - `web/src/features/shell/rail.tsx` selects the full lockup or compact mark; `web/src/styles/app.css` selects the theme variant.
 - `web/public/favicon.svg` and `favicon-light.svg` are the dark/light Burrow tunnel marks; `favicon.ico` and `favicon-light.ico` are their legacy-browser fallbacks. The pre-paint bootstrap and preference updates keep both browser-tab icons in sync with `html[data-theme]`.
 
@@ -780,7 +780,7 @@ The timeline is not yet implemented in the code; the following is **proposed** b
 
 One table for the whole app (`web/src/ui/data-table/data-table.tsx`, features in `features.ts`). Feature set
 (`tableFeatureSet`): sorting (sorted row model + `alphanumeric`/`text`/`datetime`/`basic` sort fns), column visibility,
-column sizing + resizing, row selection, and `ColMeta` (label, `defaultVisible`, align, `exportValue`, hint, pinned).
+column sizing + resizing, row selection, and `ColMeta` (label, `shortLabel`, `defaultVisible`, align, `exportValue`, hint, pinned).
 
 - **Row height**: `ROW_HEIGHT = 34` — matches the fixed medium `--row-h`; coarse-pointer devices use
   `TOUCH_ROW_HEIGHT = 44` for touch targets. Header is `HEADER_H = 32`; selection gutter is `SELECT_W = 36`.
@@ -899,7 +899,7 @@ Recipe:
 2. **Data.** One `q.*` factory per contract route from `web/src/api/queries.ts`; never call `fetch` in a component. Use
    `useQuery(q.apps())` etc. Live queries carry `meta.topic` and the adaptive refetch policy.
 3. **Parity.** Wrap each row in `Entity` and each value in `Datum`, with `data-yf`/`data-yv`/`data-yfmt` from the grammar.
-4. **Table.** Feed `DataTable` with `columns` (each `ColMeta` has `label`/`defaultVisible`/`align`/`exportValue`),
+4. **Table.** Feed `DataTable` with `columns` (each `ColMeta` has `label`/`shortLabel`/`defaultVisible`/`align`/`exportValue`),
    `getRowId`, `storageKey`, controlled `sorting`/`columnVisibility`, optional `rowVersion` for flashes, and `loading`/`error`/`empty`.
 5. **Status.** Render states with `StatusPill` (lists) or `StatusDot` (inline); pass `field` + raw `state` when it encodes a datum.
 
