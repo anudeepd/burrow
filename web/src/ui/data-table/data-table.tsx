@@ -1048,6 +1048,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                         role="columnheader"
                         aria-sort={sort === "asc" ? "ascending" : sort === "desc" ? "descending" : canSort ? "none" : undefined}
                         data-col={h.column.id}
+                        data-col-label={label}
                         className={cn(
                           "group relative flex shrink-0 items-center text-small font-medium text-ink-3",
                           pinnedOffsets.has(h.column.id) && "burrow-pinned-header border-r border-seam-soft",

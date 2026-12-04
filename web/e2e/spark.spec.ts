@@ -198,7 +198,7 @@ test.describe("spark version + retry deltas", () => {
     });
 
     await open(page, sparkPath(APPS.rddWordcount, "jobs/0"), "dark");
-    await expect(page.locator("h2").first()).toContainText("Job 0");
+    await expect(page.getByRole("heading", { level: 2, name: /^Job 0/ })).toBeVisible();
     await expect(page.locator('[data-yf="spark.job.status"]').first()).toHaveAttribute("data-yv", "SUCCEEDED");
   });
 

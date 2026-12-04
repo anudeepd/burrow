@@ -218,7 +218,7 @@ test.describe("/apps", () => {
   test("explains lifecycle state and final outcome separately", async ({ page }) => {
     await freezeLive(page);
     await page.goto("/apps");
-    await expect(page.getByText("YARN state tracks the application lifecycle; final status is a separate outcome.")).toBeVisible();
+    await expect(page.getByText("Every application, from submitted to finished.")).toBeVisible();
     await expect(page.getByRole("tablist", { name: "Lifecycle state" })).toBeVisible();
     await expect(page.getByText("Final outcome", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "About Final outcome" }).click();
