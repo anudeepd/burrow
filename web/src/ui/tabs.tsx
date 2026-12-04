@@ -9,7 +9,7 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 const TAB_BASE_CLASS =
   "burrow-tab relative inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-body font-medium text-ink-3 -outline-offset-2 transition-colors duration-(--dur-fast) ease-out hover:text-ink-2";
 export const TAB_STRIP_CLASS =
-  "burrow-scroll burrow-scroll-hidden relative flex min-w-0 items-center gap-0.5 overflow-x-auto border-b border-seam";
+  "burrow-scroll burrow-scroll-hidden relative flex min-w-0 scroll-px-9 items-center gap-0.5 overflow-x-auto border-b border-seam";
 export const TAB_LINK_CLASS = `${TAB_BASE_CLASS} aria-[current=page]:text-ink`;
 const TAB_INDICATOR_CLASS =
   "burrow-tab-indicator pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-live transition-[translate,width] duration-(--dur-base) ease-(--ease-in-out)";

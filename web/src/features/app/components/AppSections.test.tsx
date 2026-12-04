@@ -259,8 +259,12 @@ describe("application sections", () => {
 
   it("links the application breadcrumb back to the list", async () => {
     renderSections(attempts, app);
-    const back = await screen.findByRole("link", { name: "Applications" });
+    const nav = await screen.findByRole("navigation", { name: "Breadcrumb" });
+    expect(nav.querySelector("ol")).toBeTruthy();
+    expect(within(nav).getByText("YARN application").getAttribute("aria-current")).toBe("page");
+    const back = within(nav).getByRole("link", { name: "Applications" });
     expect(back.getAttribute("href")).toBe("/apps");
+    expect(back.getAttribute("aria-current")).toBeNull();
   });
 
   it("matches the application header description to each detail route", async () => {

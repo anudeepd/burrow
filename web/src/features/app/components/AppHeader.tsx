@@ -150,17 +150,23 @@ export function AppHeader({
     <header className={cn("flex flex-col gap-4", className)} data-burrow-app-header={insideSpark ? "spark" : "yarn"}>
       <div className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-2 xl:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-1 flex min-w-0 items-center gap-1.5 text-caption font-semibold tracking-[0.1em] uppercase"
-          >
-            <Link to="/apps" className="burrow-touch-link text-ink-3 outline-offset-2 hover:text-live">
-              Applications
-            </Link>
-            <span aria-hidden="true" className="text-ink-4">
-              /
-            </span>
-            <span className="text-live">YARN application</span>
+          <div className="mb-1 flex min-w-0 items-center gap-1.5 text-caption font-semibold tracking-[0.1em] uppercase">
+            <nav aria-label="Breadcrumb" className="min-w-0">
+              <ol className="burrow-breadcrumb flex min-w-0 items-center">
+                <li className="min-w-0">
+                  <Link
+                    to="/apps"
+                    activeOptions={{ exact: true }}
+                    className="burrow-touch-link text-ink-3 outline-offset-2 hover:text-live hover:underline"
+                  >
+                    Applications
+                  </Link>
+                </li>
+                <li className="min-w-0 text-live" aria-current="page">
+                  YARN application
+                </li>
+              </ol>
+            </nav>
             <MobileAppMenu
               trackingHref={trackingHref}
               trackingName={trackingLabel(app)}
@@ -168,7 +174,7 @@ export function AppHeader({
               sparkLabel={sparkLabel}
               rawYarnHref={rawYarnHref}
             />
-          </nav>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-h1 font-semibold text-ink">
               <Datum field="app.name" raw={app.name} as="span" />
