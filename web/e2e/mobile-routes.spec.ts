@@ -87,7 +87,7 @@ for (const [name, path, marker] of routes) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-size", "28px");
     }
     if (name === "spark-job") {
-      const jobHeading = page.getByRole("heading", { level: 2 }).first();
+      const jobHeading = page.getByRole("heading", { level: 2, name: /^Job \d+/ }).first();
       await expect(jobHeading).toHaveText(/^Job \d+/);
       await expect(jobHeading).toHaveCSS("font-size", "22px");
     }
