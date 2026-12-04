@@ -219,10 +219,7 @@ function SparkHeader({
                 </span>
                 {source?.available && source.baseUrl && source.mode !== "none" && (
                   <span className="inline-flex min-w-0 max-w-full items-baseline gap-x-1.5 whitespace-nowrap">
-                    <span
-                      className={cn("size-1.5 shrink-0 rounded-full", sourceTone(source) === "warn" ? "bg-warn" : "bg-live")}
-                      aria-hidden="true"
-                    />
+                    <span className="size-1.5 shrink-0 rounded-full bg-live" aria-hidden="true" />
                     <span className="shrink-0">{sourceLabel(source)}</span>
                     <OptionalTooltip label="Resolved Spark REST base">
                       <span className="min-w-0 truncate font-mono text-micro text-ink-4">{source.baseUrl}</span>
@@ -355,10 +352,6 @@ function SourceBanner({ source, error, onRetry }: { source: SparkSource | null; 
 
 function sourceLabel(source: SparkSource): string {
   return source.mode === "live-proxy" ? "Live driver web proxy" : source.mode === "history" ? "Spark History Server" : "No source";
-}
-
-function sourceTone(source: SparkSource): "ok" | "warn" {
-  return source.available && source.mode !== "none" ? "ok" : "warn";
 }
 
 function SparkNav({

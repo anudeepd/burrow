@@ -29,6 +29,12 @@ import { CopyButton } from "~/features/app/components/Field";
 import { blacklistedNodesCount } from "./view";
 
 /** Values the legacy table printed as `N/A` because the RM reports a sentinel. */
+/** Split the shared YARN application prefix from the sequence suffix so the suffix can stay visible. */
+export function splitAppId(id: string): { prefix: string; sequence: string } {
+  const match = id.match(/^(.*_)(\d+)$/);
+  return match ? { prefix: match[1]!, sequence: match[2]! } : { prefix: id, sequence: "" };
+}
+
 const isSentinel = (v: number | undefined): boolean => v === -1 || v === undefined || Number.isNaN(v);
 
 function NumCell({ field, value, fmt, na }: { field: string; value: number | undefined; fmt: Fmt; na: boolean }) {
@@ -132,9 +138,7 @@ export const APPS_COLUMNS: ColDef<App>[] = [
     cell: ({ row }) => {
       // Keep the unique sequence visible when the shared application prefix does not fit. The full value remains the
       // link's accessible name and the copy control's label; only the visual prefix is allowed to truncate.
-      const match = row.original.id.match(/^(.*_)(\d+)$/);
-      const prefix = match?.[1] ?? row.original.id;
-      const sequence = match?.[2] ?? "";
+      const { prefix, sequence } = splitAppId(row.original.id);
       return (
         <Datum field="app.id" raw={row.original.id} as="span" className="min-w-0">
           <span className="burrow-app-id-cell flex min-w-0 items-center gap-1">

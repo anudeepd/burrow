@@ -52,6 +52,12 @@ export function beanShort(name: string): string {
   return name.slice(group.length).replace(/^,\s*/, "");
 }
 
+/** Keep the distinctive tail of a long bean name; every row otherwise shares the same truncated prefix. */
+export function beanDisplayLabel(name: string): string {
+  const short = beanShort(name) || name;
+  return short.length > 56 ? `…${short.slice(-54)}` : short;
+}
+
 /** A daemon-side `?qry=` preset. `""` = every bean. */
 export const JMX_PATTERNS: { value: string; label: string }[] = [
   { value: "", label: "All beans" },

@@ -13,7 +13,7 @@ const { parityStore } = await import("~/state/parity");
 const { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } = await import("@tanstack/react-router");
 const { q } = await import("~/api/queries");
 const { appSparkSource } = await import("../queries");
-const { AppHeader } = await import("./AppHeader");
+const { AppHeader, sparkExternalHref, sparkExternalLabel } = await import("./AppHeader");
 const { OverviewTab } = await import("./OverviewTab");
 const { AttemptsTab, ATTEMPT_DEFAULT_VISIBILITY } = await import("./AttemptsTab");
 const { Entity } = await import("~/ui/datum");
@@ -196,6 +196,65 @@ describe("application sections", () => {
     expect(table.querySelector('[data-yf="attempt.blacklistedNodes"][data-yv="worker-a,worker-b"]')).toBeTruthy();
     expect(table.querySelector('[data-yf="attempt.nodesBlacklistedBySystem"][data-yv="worker-c"]')).toBeTruthy();
     expect(table.querySelector('a[href^="http://"]')).toBeNull();
+  });
+
+  it("builds the Spark target for live, history, and unavailable sources", () => {
+    const source = (over: Partial<SparkSource>): SparkSource => ({
+      mode: "history",
+      baseUrl: "http://history:18080/",
+      sparkAppId: "local-1",
+      attempt: null,
+      available: true,
+      reason: null,
+      hint: null,
+      ...over,
+    });
+    expect(sparkExternalHref(null)).toBeNull();
+    expect(sparkExternalHref(source({ available: false }))).toBeNull();
+    expect(sparkExternalHref(source({ baseUrl: "" }))).toBeNull();
+    expect(sparkExternalHref(source({ sparkAppId: null }))).toBe("http://history:18080");
+    expect(sparkExternalHref(source({}))).toBe("http://history:18080/history/local-1/jobs/");
+    expect(sparkExternalHref(source({ attempt: "2" }))).toBe("http://history:18080/history/local-1/2/jobs/");
+    expect(sparkExternalHref(source({ mode: "live-proxy", baseUrl: "http://driver:4040", sparkAppId: null }))).toBe("http://driver:4040");
+    expect(sparkExternalLabel(source({ mode: "live-proxy" }))).toBe("Spark UI");
+    expect(sparkExternalLabel(source({ mode: "history" }))).toBe("Spark History");
+    expect(sparkExternalLabel(null)).toBe("Spark History");
+  });
+
+  it("keeps the phone menu without a Spark entry when the source is unavailable", async () => {
+    renderSections(attempts, app, {
+      sparkSourceData: {
+        mode: "none",
+        baseUrl: null,
+        sparkAppId: null,
+        attempt: null,
+        available: false,
+        reason: "no source",
+        hint: "configure one",
+      } as SparkSource,
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Application links" }));
+    expect(await screen.findByRole("menuitem", { name: "YARN application page" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: /Spark/ })).toBeNull();
+  });
+
+  it("hides the phone menu when there is no target at all", async () => {
+    const noLinks = { ...app, trackingUrl: undefined, applicationType: "MAPREDUCE" } as App;
+    renderSections(attempts, noLinks, {
+      rmActive: null,
+      rmUrls: [],
+      sparkSourceData: {
+        mode: "none",
+        baseUrl: null,
+        sparkAppId: null,
+        attempt: null,
+        available: false,
+        reason: "no source",
+        hint: "configure one",
+      } as SparkSource,
+    });
+    expect(await screen.findByRole("heading", { name: noLinks.name })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Application links" })).toBeNull();
   });
 
   it("links the application breadcrumb back to the list", async () => {

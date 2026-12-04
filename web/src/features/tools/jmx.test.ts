@@ -13,6 +13,7 @@ import {
   allExpandableIds,
   ancestorIds,
   attrFieldId,
+  beanDisplayLabel,
   beanGroup,
   beanShort,
   buildJmxTree,
@@ -303,6 +304,11 @@ describe("MBean names", () => {
     expect(beanGroup("Hadoop:service=ResourceManager,name=RpcActivityForPort8031")).toBe("Hadoop:service=ResourceManager");
     expect(beanShort("Hadoop:service=ResourceManager,name=RpcActivityForPort8031")).toBe("name=RpcActivityForPort8031");
     expect(beanGroup("solitary")).toBe("solitary");
+    expect(beanDisplayLabel("Hadoop:service=ResourceManager,name=RpcActivityForPort8031")).toBe("name=RpcActivityForPort8031");
+    const longTail = "yarn.server.resourcemanager.rmapp.attempt.RMAppAttemptMetrics";
+    expect(beanDisplayLabel(`Hadoop:service=ResourceManager,name=${"GenericEventTypeMetrics for org.apache.".repeat(2)}${longTail}`)).toBe(
+      `…${`${"GenericEventTypeMetrics for org.apache.".repeat(2)}${longTail}`.slice(-54)}`,
+    );
   });
 
   it("stamps the documented JMX field-id grammar", () => {

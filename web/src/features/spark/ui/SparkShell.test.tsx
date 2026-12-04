@@ -369,3 +369,21 @@ describe("SparkShell", () => {
     expect(await screen.findByRole("status", { name: "Resolving the Spark REST source" })).toBeTruthy();
   });
 });
+
+describe("Spark source fallback", () => {
+  it("shows the resolved base URL when the Spark source is unavailable", async () => {
+    renderShell("?attempt=2", "none", (client) => {
+      client.setQueryData(sp.source(APP_ID, "2").queryKey, {
+        mode: "none",
+        baseUrl: "http://history:18080",
+        sparkAppId: null,
+        attempt: null,
+        available: false,
+        reason: "source down",
+        hint: "check the source",
+      });
+    });
+    expect(await screen.findByText("No source")).toBeTruthy();
+    expect(screen.getByText("http://history:18080")).toBeTruthy();
+  });
+});

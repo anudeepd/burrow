@@ -38,7 +38,7 @@ import {
   allExpandableIds,
   ancestorIds,
   attrFieldId,
-  beanShort,
+  beanDisplayLabel,
   buildJmxTree,
   findBeanNode,
   findValueNode,
@@ -531,8 +531,7 @@ function JmxRowBody({ node, query, tz }: { node: JmxNode; query: string; tz: TzM
   if (node.kind === "bean") {
     // The group row above already shows the shared prefix, so the bean row shows the distinguishing part. Long object
     // names keep their tail, where the class or metric name differs, instead of truncating every row to the same prefix.
-    const shortLabel = beanShort(node.label) || node.label;
-    const visibleLabel = shortLabel.length > 56 ? `…${shortLabel.slice(-54)}` : shortLabel;
+    const visibleLabel = beanDisplayLabel(node.label);
     return (
       <>
         <OptionalTooltip label={node.label}>

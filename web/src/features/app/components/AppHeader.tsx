@@ -20,7 +20,7 @@ import { StatusPill } from "~/ui/status";
 import { Tooltip, OptionalTooltip } from "~/ui/tooltip";
 import { CopyButton } from "./Field";
 import { SparkAffordance } from "./SparkAffordance";
-import { appSparkSource } from "../queries";
+import { appSparkSource, type SparkSource } from "../queries";
 import { elapsedMs, isAppFinal, priorityText, trackingKind, trackingLabel } from "../model";
 
 function tags(app: App): string[] {
@@ -42,6 +42,20 @@ function appPageDescription(pathname: string, appId: string): string | null {
   if (suffix.startsWith("/containers/")) return "Resources and logs for this container.";
   if (suffix.startsWith("/logs")) return "Output from this application's containers.";
   return "YARN state and resources for this application.";
+}
+
+/** Shared by the desktop SparkAffordance target and the phone overflow menu. */
+export function sparkExternalHref(source: SparkSource | null | undefined): string | null {
+  if (!source?.available || !source.baseUrl) return null;
+  if (source.mode === "history" && source.sparkAppId) {
+    const attempt = source.attempt ? `/${encodeURIComponent(source.attempt)}` : "";
+    return `${source.baseUrl.replace(/\/$/, "")}/history/${encodeURIComponent(source.sparkAppId)}${attempt}/jobs/`;
+  }
+  return source.baseUrl.replace(/\/$/, "");
+}
+
+export function sparkExternalLabel(source: SparkSource | null | undefined): string {
+  return source?.mode === "live-proxy" ? "Spark UI" : "Spark History";
 }
 
 /** Phone-sized app pages hide the desktop action cluster; this keeps both external links reachable. */
@@ -73,7 +87,7 @@ function MobileAppMenu({
               Open {trackingName}
             </MenuItem>
           )}
-          {sparkHref && sparkHref !== trackingHref && (
+          {sparkHref && (
             <MenuItem href={sparkHref} target="_blank" rel="noreferrer noopener">
               Open {sparkLabel}
             </MenuItem>
@@ -129,16 +143,8 @@ export function AppHeader({
   const trackingHref = showTrackingLink && kind !== "unassigned" && app.trackingUrl ? tracking.href : null;
   // The phone overflow mirrors the desktop SparkAffordance: a live driver UI is just the base URL, history adds the app
   // and attempt path. It stays separate from the YARN tracking link so each destination has one menu entry.
-  const sparkData = sparkSource.data;
-  const sparkHref =
-    sparkData?.available && sparkData.baseUrl
-      ? sparkData.mode === "history" && sparkData.sparkAppId
-        ? `${sparkData.baseUrl.replace(/\/$/, "")}/history/${encodeURIComponent(sparkData.sparkAppId)}${
-            sparkData.attempt ? `/${encodeURIComponent(sparkData.attempt)}` : ""
-          }/jobs/`
-        : sparkData.baseUrl
-      : null;
-  const sparkLabel = sparkData?.mode === "live-proxy" ? "Spark UI" : "Spark History";
+  const sparkHref = sparkExternalHref(sparkSource.data);
+  const sparkLabel = sparkExternalLabel(sparkSource.data);
 
   return (
     <header className={cn("flex flex-col gap-4", className)} data-burrow-app-header={insideSpark ? "spark" : "yarn"}>
