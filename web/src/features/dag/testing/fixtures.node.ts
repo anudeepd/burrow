@@ -20,7 +20,9 @@ export interface Golden {
 
 function listDirs(dir: string): string[] {
   try {
-    return readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory());
+    return readdirSync(dir)
+      .filter((name) => statSync(join(dir, name)).isDirectory())
+      .sort();
   } catch {
     return [];
   }
