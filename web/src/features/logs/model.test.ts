@@ -124,6 +124,16 @@ describe("timestamps", () => {
     expect(t?.epoch).toBe(new Date(2026, 9, 3, 13, 39, 14).getTime());
     expect(detectTimestamp("26/10/03 13:39:14,5 WARN x")?.epoch).toBe(new Date(2026, 9, 3, 13, 39, 14, 500).getTime());
   });
+  it("honours zones after fractional seconds longer than milliseconds", () => {
+    const t = detectTimestamp("2026-10-03T12:34:56.789123Z INFO x");
+    expect(t?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56, 789));
+    expect(t?.text).toBe("2026-10-03T12:34:56.789123Z");
+  });
+  it("requires a complete numeric offset token", () => {
+    const t = detectTimestamp("2026-10-03 12:34:56 -12345 INFO x");
+    expect(t?.epoch).toBe(new Date(2026, 9, 3, 12, 34, 56).getTime());
+    expect(t?.text).toBe("2026-10-03 12:34:56");
+  });
   it("honours explicit ISO zones", () => {
     const z = detectTimestamp("2026-10-03T12:34:56Z INFO x");
     expect(z?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56));

@@ -160,7 +160,8 @@ The response is the RM wrapper plus metadata:
 On a cold index the first call returns a bounded probe immediately. When the RM answered with the complete
 unfiltered set (every filter except the locally applied `name` is empty), that probe seeds the complete snapshot and
 the response is `ready:true`, `partial:false` with exact `total` and facets; no background full fetch is needed. A
-complete probe carrying an RM-side filter cannot prove unfiltered totals or facets and stays `ready:false`,
+complete probe served from a stale cache entry does not seed the snapshot and still triggers the background full
+fetch. A complete probe carrying an RM-side filter cannot prove unfiltered totals or facets and stays `ready:false`,
 `partial:true`, `total:null`. A truncated probe returns no rows and the client shows that indexing is in progress.
 The RM applies `limit` while walking an unordered map and has no sort, so a truncated slice cannot prove a global
 order and is never served as a page. `retryAfterMs` tells the client when a deep-offset preview may be retried. A

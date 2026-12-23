@@ -109,6 +109,82 @@ async fn first_request_seeds_the_snapshot_when_the_rm_returned_the_complete_set(
 }
 
 #[tokio::test]
+async fn a_stale_cached_probe_does_not_seed_a_fresh_snapshot() {
+    let mock = Mock::start().await;
+    let passthrough = "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3";
+    mock.set(passthrough, Canned::json(apps_body(2))).await;
+    mock.set(FULL_QUERY, Canned::json("{}").with_status(503))
+        .await;
+    let mut cfg = config(&mock);
+    // The passthrough route uses a 2 s table TTL; shrink it so the cached probe expires before the
+    // window request tries to reuse it.
+    cfg.cache.ttl_scale = 0.001;
+    cfg.apps_index.preview_ttl = Duration::from_millis(10);
+    let harness = Harness::start(cfg).await;
+
+    let primed = harness
+        .get("/api/yarn/apps?deSelects=resourceRequests&limit=3")
+        .await;
+    assert_eq!(primed.status, 200, "{}", primed.text());
+    assert_eq!(primed.cache(), "miss");
+    tokio::time::sleep(Duration::from_millis(20)).await;
+
+    mock.set(passthrough, Canned::json("{}").with_status(503))
+        .await;
+    let response = harness
+        .get("/api/yarn/apps?window=1&offset=0&limit=2")
+        .await;
+    assert_eq!(response.status, 200, "{}", response.text());
+    assert_eq!(response.cache(), "stale");
+    let body = response.json();
+    assert_eq!(body["window"]["ready"], false);
+    assert_eq!(body["window"]["partial"], true);
+    assert_eq!(body["window"]["stale"], true);
+    assert_eq!(body["window"]["total"], Value::Null);
+    assert_eq!(harness.core.apps.snapshot_apps(), None);
+
+    for _ in 0..50 {
+        if mock.hits(FULL_QUERY).await > 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(
+        mock.hits(FULL_QUERY).await > 0,
+        "the full refresh never started"
+    );
+}
+
+#[tokio::test]
+async fn a_delayed_cold_probe_does_not_overwrite_an_installed_snapshot() {
+    let mock = Mock::start().await;
+    mock.set(
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3",
+        Canned::json(apps_body(2)).with_delay(150),
+    )
+    .await;
+    mock.set(
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=4",
+        Canned::json(apps_body(3)),
+    )
+    .await;
+    let harness = Harness::start(config(&mock)).await;
+
+    let (older, newer) = tokio::join!(
+        harness.get("/api/yarn/apps?window=1&offset=0&limit=2"),
+        harness.get("/api/yarn/apps?window=1&offset=0&limit=3")
+    );
+    assert_eq!(older.status, 200, "{}", older.text());
+    assert_eq!(newer.status, 200, "{}", newer.text());
+    assert_eq!(harness.core.apps.snapshot_apps(), Some(3));
+    let body = older.json();
+    assert_eq!(body["window"]["ready"], true);
+    assert_eq!(body["window"]["total"], 3);
+    assert_eq!(body["window"]["version"], 1);
+    assert_eq!(body["apps"]["app"].as_array().unwrap().len(), 2);
+}
+
+#[tokio::test]
 async fn a_complete_cold_probe_with_an_rm_filter_stays_partial() {
     let mock = Mock::start().await;
     mock.set(

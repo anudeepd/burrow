@@ -675,6 +675,14 @@ struct Inner {
     last_access: Instant,
 }
 
+struct PreviewProbe {
+    entries: Vec<AppEntry>,
+    facets: Facets,
+    complete: bool,
+    source: CacheSource,
+    age: Duration,
+}
+
 /// The shared index. `Core` owns one behind an `Arc` so the refresh task can hold it independently.
 pub struct AppsIndex {
     cfg: AppsIndexConfig,
@@ -827,7 +835,7 @@ impl AppsIndex {
         &self,
         core: &Core,
         window: &WindowRequest,
-    ) -> Result<Option<(Vec<AppEntry>, Facets, bool)>, ApiError> {
+    ) -> Result<Option<PreviewProbe>, ApiError> {
         let Some(preview) = window.preview_query(self.cfg.preview_max) else {
             return Ok(None);
         };
@@ -838,15 +846,25 @@ impl AppsIndex {
         );
         spec.query = Some(&preview.query);
         let served = core.served(&core.rm, &spec).await?;
+        let (source, age) = match &served {
+            Served::Entry { entry, source } => (*source, entry.age()),
+            Served::Stream { source, .. } => (*source, Duration::ZERO),
+        };
         let body = served_body(served, self.cfg.max_body_bytes).await?;
         let entries = parse_apps(&body)?;
         let complete = entries.len() <= preview.fetch;
         let facets = compute_facets(&entries);
-        Ok(Some((entries, facets, complete)))
+        Ok(Some(PreviewProbe {
+            entries,
+            facets,
+            complete,
+            source,
+            age,
+        }))
     }
 
     async fn preview_reply(&self, core: &Core, window: &WindowRequest) -> Result<Reply, ApiError> {
-        let Some((entries, facets, complete)) = self.preview_entries(core, window).await? else {
+        let Some(probe) = self.preview_entries(core, window).await? else {
             return Ok(window_reply(
                 Vec::new(),
                 WindowMeta::partial(
@@ -857,6 +875,13 @@ impl AppsIndex {
                 ),
             ));
         };
+        let PreviewProbe {
+            entries,
+            facets,
+            complete,
+            source,
+            age,
+        } = probe;
         if !complete {
             // Sorting a prefix of an unordered map does not produce the globally newest page. Report
             // that indexing is still in progress instead of showing rows in the wrong order.
@@ -865,25 +890,33 @@ impl AppsIndex {
                 WindowMeta::partial(window, 0, Some(self.cfg.retry_after), None),
             ));
         }
-        if !window.filters.has_rm_filters() {
+        if !window.filters.has_rm_filters() && source != CacheSource::Stale {
             // The probe proved the complete unfiltered list, so it can seed the snapshot directly.
             // `name` is applied locally, so a complete unfiltered probe still yields exact totals and
-            // facets. The fresh `fetched_at` keeps `maybe_refresh` from launching a full fetch.
-            let snapshot = {
+            // facets. Preserve an already installed snapshot from a concurrent cold request and carry
+            // the probe age so seeding cannot postpone the normal refresh schedule.
+            let fetched_at = Instant::now().checked_sub(age).unwrap_or_else(Instant::now);
+            let (snapshot, refresh_error, seeded) = {
                 let mut inner = self.inner.lock();
-                inner.version += 1;
-                let snapshot = Arc::new(Snapshot {
-                    apps: entries,
-                    facets,
-                    fetched_at: Instant::now(),
-                    version: inner.version,
-                });
-                inner.snapshot = Some(snapshot.clone());
-                inner.last_error = None;
-                snapshot
+                if let Some(existing) = inner.snapshot.as_ref() {
+                    (existing.clone(), inner.last_error.clone(), false)
+                } else {
+                    inner.version += 1;
+                    let snapshot = Arc::new(Snapshot {
+                        apps: entries,
+                        facets,
+                        fetched_at,
+                        version: inner.version,
+                    });
+                    inner.snapshot = Some(snapshot.clone());
+                    inner.last_error = None;
+                    (snapshot, None, true)
+                }
             };
-            let mut reply = snapshot_reply(window, &snapshot, None);
-            reply.cache = Some(CacheSource::Miss);
+            let mut reply = snapshot_reply(window, &snapshot, refresh_error);
+            if seeded {
+                reply.cache = Some(CacheSource::Miss);
+            }
             return Ok(reply);
         }
         let mut matched: Vec<&AppEntry> = entries
@@ -904,8 +937,15 @@ impl AppsIndex {
             Some(self.cfg.retry_after),
             Some(facets),
         );
-        meta.age_ms = 0;
-        Ok(window_reply(page, meta))
+        meta.age_ms = age.as_millis().min(u64::MAX as u128) as u64;
+        if source == CacheSource::Stale {
+            meta.stale = true;
+        }
+        let mut reply = window_reply(page, meta);
+        if source == CacheSource::Stale {
+            reply.cache = Some(CacheSource::Stale);
+        }
+        Ok(reply)
     }
 
     async fn fresh_preview_reply(
@@ -915,10 +955,16 @@ impl AppsIndex {
         snapshot: &Snapshot,
         refresh_error: Option<String>,
     ) -> Result<Reply, ApiError> {
-        let Some((entries, _, complete)) = self.preview_entries(core, window).await? else {
+        let Some(PreviewProbe {
+            entries,
+            complete,
+            source,
+            ..
+        }) = self.preview_entries(core, window).await?
+        else {
             return Ok(snapshot_reply(window, snapshot, refresh_error));
         };
-        if !complete {
+        if !complete || source == CacheSource::Stale {
             return Ok(snapshot_reply(window, snapshot, refresh_error));
         }
         let mut matched: Vec<&AppEntry> = entries

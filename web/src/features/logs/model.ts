@@ -153,7 +153,7 @@ export interface LineTime {
 
 export type TimestampReference = `epoch:${number}` | `clock:${number}`;
 
-const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?(?:\s?((?:Z|GMT|UTC)\b|[+-]\d{2}:?\d{2}))?/;
+const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:[.,](\d+))?(?:\s?((?:Z|GMT|UTC)\b|[+-]\d{2}:?\d{2}\b))?/;
 // Hadoop's default log4j pattern `%d{yy/MM/dd HH:mm:ss}` — `26/10/03 13:39:14`
 const HADOOP_RE = /^(\d{2})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?/;
 // log4j default: `12:00:00,123`
@@ -171,7 +171,7 @@ export function detectTimestamp(line: string): LineTime | null {
   const iso = ISO_RE.exec(head);
   if (iso) {
     const [, y, mo, d, h, mi, s, ms, zone] = iso;
-    const frac = ms ? Number(ms.padEnd(3, "0")) : 0;
+    const frac = ms ? Number(ms.slice(0, 3).padEnd(3, "0")) : 0;
     const year = Number(y);
     const month = Number(mo) - 1;
     const day = Number(d);
