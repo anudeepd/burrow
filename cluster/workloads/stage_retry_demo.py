@@ -3,6 +3,7 @@
 This is specific to the local single-host cluster. Pass --cluster-data-dir with the cluster's .cluster/state/data
 directory. Knobs: --cluster-data-dir --user --timeout.
 """
+
 import json
 import os
 import threading
@@ -14,7 +15,9 @@ from pyspark import TaskContext
 
 from _common import parser, session, summary
 
-args = parser("stage_retry_demo", cluster_data_dir=None, user="alice", timeout=120).parse_args()
+args = parser(
+    "stage_retry_demo", cluster_data_dir=None, user="alice", timeout=120
+).parse_args()
 if not args.cluster_data_dir:
     raise SystemExit("--cluster-data-dir is required for this local-cluster demo")
 
@@ -37,7 +40,9 @@ def reduce_side(rows):
         if not release.exists():
             raise TimeoutError("driver did not release the first task attempt")
         marker.touch(exist_ok=True)
-        raise RuntimeError("intentional first task failure after deleting shuffle output")
+        raise RuntimeError(
+            "intentional first task failure after deleting shuffle output"
+        )
     yield from rows
 
 
@@ -72,9 +77,21 @@ while time.monotonic() < deadline:
             stages = json.load(response)
     except Exception:
         stages = []
-    if any(stage.get("stageId", 0) > 0 and stage.get("status") == "ACTIVE" and stage.get("numActiveTasks", 0) > 0 for stage in stages):
-        block_managers = data_dir.glob(f"nm*-local/usercache/{args.user}/appcache/{app_id}/blockmgr-*")
-        shuffle_files = [p for root in block_managers for p in root.glob("**/shuffle_*") if p.is_file()]
+    if any(
+        stage.get("stageId", 0) > 0
+        and stage.get("status") == "ACTIVE"
+        and stage.get("numActiveTasks", 0) > 0
+        for stage in stages
+    ):
+        block_managers = data_dir.glob(
+            f"nm*-local/usercache/{args.user}/appcache/{app_id}/blockmgr-*"
+        )
+        shuffle_files = [
+            p
+            for root in block_managers
+            for p in root.glob("**/shuffle_*")
+            if p.is_file()
+        ]
         if shuffle_files:
             break
     time.sleep(0.25)

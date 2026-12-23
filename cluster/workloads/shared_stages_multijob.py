@@ -2,6 +2,7 @@
 
 Knobs: --rows --groups --sleep.
 """
+
 from _common import pause, parser, session, summary
 
 args = parser("shared_stages_multijob", rows=3000, groups=13, sleep=0.0).parse_args()

@@ -960,6 +960,19 @@ describe("DataTable", () => {
     expect(second.onSortingChange).toHaveBeenLastCalledWith([...active, { id: "id", desc: false }]);
   });
 
+  it("does not fail when saving column widths is blocked", () => {
+    const setItem = vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
+      throw new Error("storage disabled");
+    });
+    try {
+      const view = renderTable();
+      expect(screen.getByRole("table", { name: "Nodes" })).toBeTruthy();
+      view.unmount();
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
   it("ignores stale URL sort columns and tolerates invalid saved widths", () => {
     window.localStorage.setItem("burrow.cols.test-data-table", "not-json");
     const stale: SortingState = [{ id: "removed-column", desc: true }];

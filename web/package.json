@@ -3,19 +3,20 @@
   "private": true,
   "version": "0.1.4",
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite dev",
     "dev:mock": "bun run dev/mock-api.ts",
     "build": "vite build",
     "preview": "bun run scripts/serve-dist.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "typecheck": "bun check",
+    "test": "bun test --isolate --timeout 10000",
     "test:coverage": "vitest run --coverage",
     "e2e": "FORCE_COLOR=0 playwright test",
     "load:test": "BUN_CONFIG_MAX_HTTP_REQUESTS=65535 bun run scripts/load-test.ts",
-    "lint": "biome check .",
-    "format": "biome check --write ."
+    "lint": "bun lint --no-script",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -41,7 +42,6 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.15",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-devtools": "^0.10.13",
@@ -51,7 +51,7 @@
     "@tanstack/react-table-devtools": "^9.2.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.5.0",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.4",
@@ -63,8 +63,7 @@
     "happy-dom": "^21.0.3",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
     "vite": "^8.3.2",
-    "vitest": "^5.0.3"
+    "vitest": "5.0.3"
   }
 }

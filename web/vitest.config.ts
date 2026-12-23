@@ -2,11 +2,10 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /**
- * Unit/integration tests (`bun run test`).
+ * Coverage-only Vitest config (`bun run test:coverage`). Unit tests run with `bun run test` through Bun test.
  *
- * - happy-dom is the default environment (components, DOM attributes, the parity contract); a spec that must not run in a
- *   browser-like environment starts with `// @vitest-environment node`.
- * - schemas run in STRICT mode via `vitest.setup.ts`, so a test fixture with an unknown key fails loudly — that is the
+ * - Bun 1.5's coverage reporter emits line and function data only, while the Sonar quality gate requires 100% branch coverage.
+ * - schemas run in STRICT mode via `test.setup.ts`, so a test fixture with an unknown key fails loudly — that is the
  *   P1 "no key left behind" gate in miniature.
  * - e2e specs (`e2e/**`) are Playwright's; vitest must not pick them up.
  */
@@ -20,7 +19,7 @@ export default defineConfig({
     testTimeout: 10_000,
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     exclude: ["e2e/**", "node_modules/**", "dist/**", "dev/**"],
-    setupFiles: ["./vitest.setup.ts"],
+    setupFiles: ["./test.setup.ts"],
     restoreMocks: true,
     reporters: ["default"],
     coverage: {

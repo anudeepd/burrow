@@ -8,9 +8,8 @@ window.__BURROW_PARITY__ = true;
 const { act, cleanup, fireEvent, render, screen, waitFor } = await import("@testing-library/react");
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
 const { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } = await import("@tanstack/react-router");
-const { schedulerQuery, queueAppsQuery, schedulerActivitiesQuery, schedulerConfQuery, nodesQuery } = await import(
-  "~/api/queries/scheduler"
-);
+const { schedulerQuery, queueAppsQuery, schedulerActivitiesQuery, schedulerConfQuery, nodesQuery } =
+  await import("~/api/queries/scheduler");
 const { QueuePage } = await import("./QueuePage");
 const { queueSearchSchema } = await import("./search");
 

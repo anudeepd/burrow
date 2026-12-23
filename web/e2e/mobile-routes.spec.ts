@@ -67,87 +67,93 @@ test.beforeEach(async ({ page }) => {
 
 for (const [name, path, marker] of routes) {
   const capturesScreenshot = ["overview", "applications", "container-logs", "spark-job"].includes(name);
-  test(`phone route ${name} renders upstream content within the document width`, {
-    tag: capturesScreenshot ? "@snapshot" : undefined,
-  }, async ({ page }) => {
-    const exceptions: string[] = [];
-    const failedApiResponses: string[] = [];
-    page.on("pageerror", (error) => exceptions.push(error.message));
-    page.on("response", (response) => {
-      if (response.url().includes("/api/") && response.status() >= 400) {
-        // The node fixture includes a live container but no captured log bytes for it. The page must surface that
-        // known unavailable state instead of treating the fixture's explicit 404 as a broken route.
-        if (name === "node" && response.status() === 404 && response.url().includes("/api/logs/containers/")) return;
-        failedApiResponses.push(`${response.status()} ${response.url()}`);
+  test(
+    `phone route ${name} renders upstream content within the document width`,
+    {
+      tag: capturesScreenshot ? "@snapshot" : undefined,
+    },
+    async ({ page }) => {
+      const exceptions: string[] = [];
+      const failedApiResponses: string[] = [];
+      page.on("pageerror", (error) => exceptions.push(error.message));
+      page.on("response", (response) => {
+        if (response.url().includes("/api/") && response.status() >= 400) {
+          // The node fixture includes a live container but no captured log bytes for it. The page must surface that
+          // known unavailable state instead of treating the fixture's explicit 404 as a broken route.
+          if (name === "node" && response.status() === 404 && response.url().includes("/api/logs/containers/")) return;
+          failedApiResponses.push(`${response.status()} ${response.url()}`);
+        }
+      });
+      await page.goto(path);
+      await expect(page.locator(marker).first()).toBeVisible();
+      if (name === "application") {
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-size", "28px");
       }
-    });
-    await page.goto(path);
-    await expect(page.locator(marker).first()).toBeVisible();
-    if (name === "application") {
-      await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-size", "28px");
-    }
-    if (name === "spark-job") {
-      const jobHeading = page.getByRole("heading", { level: 2, name: /^Job \d+/ }).first();
-      await expect(jobHeading).toHaveText(/^Job \d+/);
-      await expect(jobHeading).toHaveCSS("font-size", "22px");
-    }
-    if (name === "node") await expect(page.getByRole("heading", { name: "Could not check NodeManager logs" })).toBeVisible();
-    const nativeTitles = await page
-      .locator("[title]")
-      .evaluateAll((els) => els.map((e) => ({ tag: e.tagName, text: e.textContent?.trim().slice(0, 40), title: e.getAttribute("title") })));
-    expect(nativeTitles, `${name} should not use browser-native title popups`).toEqual([]);
-    await checkMobileHelpControls(page);
-    if (name === "spark-timeline") {
-      await expect(page.getByRole("table", { name: /Timeline of application/ })).toHaveCount(1);
-      await expectTouchHitArea(page.getByRole("button", { name: "Zoom out" }), "Timeline zoom out");
-      await expectTouchHitArea(page.getByRole("button", { name: "Zoom in" }), "Timeline zoom in");
-    }
-    await expect(page.getByTestId("rail-toggle")).toBeVisible();
-    await expect(page.getByRole("main")).toHaveCount(1);
-    const overflow = await page.evaluate(() => ({
-      viewport: innerWidth,
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth,
-    }));
-    expect(overflow.document).toBeLessThanOrEqual(overflow.viewport);
-    expect(overflow.body).toBeLessThanOrEqual(overflow.viewport);
-    expect(exceptions).toEqual([]);
-    expect(failedApiResponses, `${name} API responses`).toEqual([]);
-    if (name.startsWith("spark-")) {
-      const nav = page.getByRole("navigation", { name: "Spark pages" });
-      const { client, scroll } = await nav.evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
-      expect(scroll).toBeGreaterThan(client);
-      const activeTab = nav.locator('[aria-current="page"]');
-      const activeTabBox = await activeTab.boundingBox();
-      const navBox = await nav.boundingBox();
-      expect(activeTabBox, `${name} active Spark tab should be rendered`).not.toBeNull();
-      expect(navBox).not.toBeNull();
-      expect(activeTabBox!.x).toBeGreaterThanOrEqual(navBox!.x - 1);
-      expect(activeTabBox!.x + activeTabBox!.width).toBeLessThanOrEqual(navBox!.x + navBox!.width + 1);
-      const cues = nav.locator("..");
-      const initialEdges = await nav.evaluate((element) => ({
-        left: element.scrollLeft > 1,
-        right: element.scrollLeft + element.clientWidth < element.scrollWidth - 1,
+      if (name === "spark-job") {
+        const jobHeading = page.getByRole("heading", { level: 2, name: /^Job \d+/ }).first();
+        await expect(jobHeading).toHaveText(/^Job \d+/);
+        await expect(jobHeading).toHaveCSS("font-size", "22px");
+      }
+      if (name === "node") await expect(page.getByRole("heading", { name: "Could not check NodeManager logs" })).toBeVisible();
+      const nativeTitles = await page
+        .locator("[title]")
+        .evaluateAll((els) =>
+          els.map((e) => ({ tag: e.tagName, text: e.textContent?.trim().slice(0, 40), title: e.getAttribute("title") })),
+        );
+      expect(nativeTitles, `${name} should not use browser-native title popups`).toEqual([]);
+      await checkMobileHelpControls(page);
+      if (name === "spark-timeline") {
+        await expect(page.getByRole("table", { name: /Timeline of application/ })).toHaveCount(1);
+        await expectTouchHitArea(page.getByRole("button", { name: "Zoom out" }), "Timeline zoom out");
+        await expectTouchHitArea(page.getByRole("button", { name: "Zoom in" }), "Timeline zoom in");
+      }
+      await expect(page.getByTestId("rail-toggle")).toBeVisible();
+      await expect(page.getByRole("main")).toHaveCount(1);
+      const overflow = await page.evaluate(() => ({
+        viewport: innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
       }));
-      await expect(cues.locator('[data-scroll-cue="left"]')).toHaveCSS("opacity", initialEdges.left ? "1" : "0");
-      await expect(cues.locator('[data-scroll-cue="right"]')).toHaveCSS("opacity", initialEdges.right ? "1" : "0");
-      await nav.evaluate((element) => {
-        element.scrollLeft = element.scrollWidth;
-        element.dispatchEvent(new Event("scroll"));
-      });
-      await expect(cues.locator('[data-scroll-cue="left"]')).toHaveCSS("opacity", "1");
-      await expect(cues.locator('[data-scroll-cue="right"]')).toHaveCSS("opacity", "0");
-      await nav.evaluate((element) => {
-        element.scrollLeft = 0;
-        element.dispatchEvent(new Event("scroll"));
-      });
-      await expect(cues.locator('[data-scroll-cue="left"]')).toHaveCSS("opacity", "0");
-      await expect(cues.locator('[data-scroll-cue="right"]')).toHaveCSS("opacity", "1");
-    }
-    if (capturesScreenshot) {
-      await expect(page).toHaveScreenshot(`mobile/${name}.png`);
-    }
-  });
+      expect(overflow.document).toBeLessThanOrEqual(overflow.viewport);
+      expect(overflow.body).toBeLessThanOrEqual(overflow.viewport);
+      expect(exceptions).toEqual([]);
+      expect(failedApiResponses, `${name} API responses`).toEqual([]);
+      if (name.startsWith("spark-")) {
+        const nav = page.getByRole("navigation", { name: "Spark pages" });
+        const { client, scroll } = await nav.evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
+        expect(scroll).toBeGreaterThan(client);
+        const activeTab = nav.locator('[aria-current="page"]');
+        const activeTabBox = await activeTab.boundingBox();
+        const navBox = await nav.boundingBox();
+        expect(activeTabBox, `${name} active Spark tab should be rendered`).not.toBeNull();
+        expect(navBox).not.toBeNull();
+        expect(activeTabBox!.x).toBeGreaterThanOrEqual(navBox!.x - 1);
+        expect(activeTabBox!.x + activeTabBox!.width).toBeLessThanOrEqual(navBox!.x + navBox!.width + 1);
+        const cues = nav.locator("..");
+        const initialEdges = await nav.evaluate((element) => ({
+          left: element.scrollLeft > 1,
+          right: element.scrollLeft + element.clientWidth < element.scrollWidth - 1,
+        }));
+        await expect(cues.locator('[data-scroll-cue="left"]')).toHaveCSS("opacity", initialEdges.left ? "1" : "0");
+        await expect(cues.locator('[data-scroll-cue="right"]')).toHaveCSS("opacity", initialEdges.right ? "1" : "0");
+        await nav.evaluate((element) => {
+          element.scrollLeft = element.scrollWidth;
+          element.dispatchEvent(new Event("scroll"));
+        });
+        await expect(cues.locator('[data-scroll-cue="left"]')).toHaveCSS("opacity", "1");
+        await expect(cues.locator('[data-scroll-cue="right"]')).toHaveCSS("opacity", "0");
+        await nav.evaluate((element) => {
+          element.scrollLeft = 0;
+          element.dispatchEvent(new Event("scroll"));
+        });
+        await expect(cues.locator('[data-scroll-cue="left"]')).toHaveCSS("opacity", "0");
+        await expect(cues.locator('[data-scroll-cue="right"]')).toHaveCSS("opacity", "1");
+      }
+      if (capturesScreenshot) {
+        await expect(page).toHaveScreenshot(`mobile/${name}.png`);
+      }
+    },
+  );
 }
 
 test("application section navigation stays level as descriptions and content change", async ({ page }) => {

@@ -16,6 +16,7 @@ CLI::
     dagparse.py check fixtures/spark/4.2.0          # verify goldens == current parser output (exit 1 on drift)
     dagparse.py verify fixtures/spark/4.2.0         # check + structural validation of every golden (alias --verify)
 """
+
 from __future__ import annotations
 
 import json
@@ -43,9 +44,9 @@ class StageMeta:
 
 class _Page:
     def __init__(self):
-        self.kind: str | None = None      # "job" | "stage" | None (no DAG block at all)
-        self.has_metadata = False         # #dag-viz-metadata present
-        self.no_info = False              # <div id="no-info"> present (job page without graph)
+        self.kind: str | None = None  # "job" | "stage" | None (no DAG block at all)
+        self.has_metadata = False  # #dag-viz-metadata present
+        self.no_info = False  # <div id="no-info"> present (job page without graph)
         self.stages: list[StageMeta] = []
 
 
@@ -60,8 +61,10 @@ class _Extract(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.page = _Page()
-        self.stack: list[tuple[str, str | None]] = []   # (tag, role) for open elements below the metadata root
-        self.depth_meta = None                          # nesting depth at which #dag-viz-metadata sits
+        self.stack: list[
+            tuple[str, str | None]
+        ] = []  # (tag, role) for open elements below the metadata root
+        self.depth_meta = None  # nesting depth at which #dag-viz-metadata sits
         self.depth = 0
         self.cur: StageMeta | None = None
         self.role: str | None = None
@@ -93,7 +96,14 @@ class _Extract(HTMLParser):
             self.cur = StageMeta(d.get("stage-id"), d.get("skipped"))
             self.page.stages.append(self.cur)
         elif tag == "div" and self.cur is not None:
-            for r in ("dot-file", "incoming-edge", "outgoing-edge", "cached-rdd", "barrier-rdd", "indeterminate-rdd"):
+            for r in (
+                "dot-file",
+                "incoming-edge",
+                "outgoing-edge",
+                "cached-rdd",
+                "barrier-rdd",
+                "indeterminate-rdd",
+            ):
                 if r in classes:
                     self.role = r
                     self.buf = []
@@ -107,10 +117,22 @@ class _Extract(HTMLParser):
             if self.role == "dot-file":
                 c.dot = text
             else:
-                getattr(c, {"incoming-edge": "incoming", "outgoing-edge": "outgoing", "cached-rdd": "cached",
-                            "barrier-rdd": "barrier", "indeterminate-rdd": "indeterminate"}[self.role]).append(text.strip())
+                getattr(
+                    c,
+                    {
+                        "incoming-edge": "incoming",
+                        "outgoing-edge": "outgoing",
+                        "cached-rdd": "cached",
+                        "barrier-rdd": "barrier",
+                        "indeterminate-rdd": "indeterminate",
+                    }[self.role],
+                ).append(text.strip())
             self.role = None
-        if self.depth_meta is not None and self.depth == self.depth_meta and tag == "div":
+        if (
+            self.depth_meta is not None
+            and self.depth == self.depth_meta
+            and tag == "div"
+        ):
             self.depth_meta = None
             self.cur = None
         self.depth -= 1
@@ -131,7 +153,10 @@ def extract_page(html: str) -> _Page:
 # 2. DOT dialect parser (only what RDDOperationGraph.makeDotFile emits)
 # ------------------------------------------------------------------------------------------------------------------
 
-_TOKEN = re.compile(r'\s*(?:(?P<arrow>->)|(?P<punct>[{}\[\];=,])|"(?P<str>(?:[^"\\]|\\.)*)"|(?P<id>[A-Za-z0-9_.]+))', re.S)
+_TOKEN = re.compile(
+    r'\s*(?:(?P<arrow>->)|(?P<punct>[{}\[\];=,])|"(?P<str>(?:[^"\\]|\\.)*)"|(?P<id>[A-Za-z0-9_.]+))',
+    re.S,
+)
 
 
 def tokenize(dot: str):
@@ -140,7 +165,9 @@ def tokenize(dot: str):
         m = _TOKEN.match(dot, pos)
         if not m:
             if dot[pos:].strip():
-                raise ValueError(f"DOT: unexpected input at {pos}: {dot[pos:pos+40]!r}")
+                raise ValueError(
+                    f"DOT: unexpected input at {pos}: {dot[pos : pos + 40]!r}"
+                )
             return
         pos = m.end()
         if m.group("arrow"):
@@ -153,7 +180,17 @@ def tokenize(dot: str):
             yield ("id", m.group("id"))
 
 
-_JAVA_ESC = {"b": "\b", "t": "\t", "n": "\n", "f": "\f", "r": "\r", '"': '"', "'": "'", "\\": "\\", "/": "/"}
+_JAVA_ESC = {
+    "b": "\b",
+    "t": "\t",
+    "n": "\n",
+    "f": "\f",
+    "r": "\r",
+    '"': '"',
+    "'": "'",
+    "\\": "\\",
+    "/": "/",
+}
 
 
 def java_unescape(s: str) -> str:
@@ -170,7 +207,7 @@ def java_unescape(s: str) -> str:
             j = i + 2
             while j < n and s[j] == "u":
                 j += 1
-            out.append(chr(int(s[j:j + 4], 16)))
+            out.append(chr(int(s[j : j + 4], 16)))
             i = j + 4
         elif d in _JAVA_ESC:
             out.append(_JAVA_ESC[d])
@@ -179,19 +216,28 @@ def java_unescape(s: str) -> str:
             j = i + 1
             while j < n and j < i + 4 and s[j] in "01234567":
                 j += 1
-            out.append(chr(int(s[i + 1:j], 8)))
+            out.append(chr(int(s[i + 1 : j], 8)))
             i = j
         else:
             out.append(d)
             i += 2
     text = "".join(out)
     # \uD83D\uDE00 style surrogate pairs decode to two lone surrogates; recombine
-    return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace") if any(0xD800 <= ord(ch) <= 0xDFFF for ch in text) else text
+    return (
+        text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in text)
+        else text
+    )
 
 
 def xml_unescape(s: str) -> str:
     """Inverse of scala.xml.Utility.escape (&lt; &gt; &amp; &quot;). ``&amp;`` last."""
-    return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&amp;", "&")
+    return (
+        s.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", '"')
+        .replace("&amp;", "&")
+    )
 
 
 class DotCluster:
@@ -290,33 +336,58 @@ def parse_dot(dot: str) -> DotGraph:
 # ------------------------------------------------------------------------------------------------------------------
 
 _LABEL_HEAD = re.compile(
-    r"^(?P<name>.*) \[(?P<id>\d+)\](?P<flags>(?: \[(?:Cached|Barrier|Indeterminate|Unordered)\])*)$", re.S)
+    r"^(?P<name>.*) \[(?P<id>\d+)\](?P<flags>(?: \[(?:Cached|Barrier|Indeterminate|Unordered)\])*)$",
+    re.S,
+)
 _STAGE_LABEL = re.compile(r"^Stage (\d+)(?: \(attempt (\d+)\))?(?: \(skipped\))?$")
 
 
 def parse_node_label(raw_label: str, node_id: int) -> dict:
     """label := javaEscape( name " [" id "]" [" [Cached]"] [" [Barrier]"] [" [Indeterminate]"|" [Unordered]"] "<br>" xmlEscape(callsite) )"""
     label = java_unescape(raw_label)
-    k = label.rfind("<br>")          # the callsite is XML-escaped so it cannot contain '<': the LAST <br> is the separator
+    k = label.rfind(
+        "<br>"
+    )  # the callsite is XML-escaped so it cannot contain '<': the LAST <br> is the separator
     if k < 0:
         head, callsite = label, ""
     else:
-        head, callsite = label[:k], xml_unescape(label[k + 4:])
+        head, callsite = label[:k], xml_unescape(label[k + 4 :])
     m = _LABEL_HEAD.match(head)
     if not m or int(m.group("id")) != node_id:
         # defensive: unknown label shape — keep everything as the name
-        return {"name": head, "callsite": callsite, "cached": False, "barrier": False, "determinism": "determinate"}
+        return {
+            "name": head,
+            "callsite": callsite,
+            "cached": False,
+            "barrier": False,
+            "determinism": "determinate",
+        }
     flags = m.group("flags")
-    det = "indeterminate" if "[Indeterminate]" in flags else "unordered" if "[Unordered]" in flags else "determinate"
-    return {"name": m.group("name"), "callsite": callsite, "cached": "[Cached]" in flags,
-            "barrier": "[Barrier]" in flags, "determinism": det}
+    det = (
+        "indeterminate"
+        if "[Indeterminate]" in flags
+        else "unordered"
+        if "[Unordered]" in flags
+        else "determinate"
+    )
+    return {
+        "name": m.group("name"),
+        "callsite": callsite,
+        "cached": "[Cached]" in flags,
+        "barrier": "[Barrier]" in flags,
+        "determinism": det,
+    }
 
 
 def dot_to_stage(meta: StageMeta, dot: DotGraph) -> dict:
     root = dot.root
     root_label = java_unescape(root.attrs.get("label", ""))
     m = _STAGE_LABEL.match(root_label)
-    stage_id = int(meta.stage_id) if meta.stage_id is not None else (int(m.group(1)) if m else -1)
+    stage_id = (
+        int(meta.stage_id)
+        if meta.stage_id is not None
+        else (int(m.group(1)) if m else -1)
+    )
     clusters, nodes = [], []
 
     def walk(c: DotCluster, parent_id: str | None):
@@ -325,7 +396,13 @@ def dot_to_stage(meta: StageMeta, dot: DotGraph) -> dict:
             nodes.append({"id": nid, **info, "clusterId": parent_id})
         for ch in c.children:
             cid = ch.attrs.get("id", ch.subgraph_name)
-            clusters.append({"id": cid, "name": java_unescape(ch.attrs.get("label", "")), "parentId": parent_id})
+            clusters.append(
+                {
+                    "id": cid,
+                    "name": java_unescape(ch.attrs.get("label", "")),
+                    "parentId": parent_id,
+                }
+            )
             walk(ch, cid)
 
     walk(root, None)
@@ -347,7 +424,9 @@ def _edge(text: str) -> dict:
     return {"from": int(a), "to": int(b)}
 
 
-def build_dag(html: str, *, kind: str | None = None, job_id: int | None = None) -> dict | None:
+def build_dag(
+    html: str, *, kind: str | None = None, job_id: int | None = None
+) -> dict | None:
     """Parse a job page / stage page. Returns None if the page carries no graph (skipped-stage page, 404 page,
     job page with ``#no-info``)."""
     page = extract_page(html)
@@ -360,15 +439,34 @@ def build_dag(html: str, *, kind: str | None = None, job_id: int | None = None) 
     cross = []
     for st in stages:
         for e in st["incoming"]:
-            cross.append({"from": e["from"], "to": e["to"], "fromStage": None, "toStage": st["stageId"]})
-        for e in st["outgoing"]:   # never emitted by Spark 3.5.9 / 4.2.0, handled for completeness
-            cross.append({"from": e["from"], "to": e["to"], "fromStage": st["stageId"], "toStage": None})
+            cross.append(
+                {
+                    "from": e["from"],
+                    "to": e["to"],
+                    "fromStage": None,
+                    "toStage": st["stageId"],
+                }
+            )
+        for e in st[
+            "outgoing"
+        ]:  # never emitted by Spark 3.5.9 / 4.2.0, handled for completeness
+            cross.append(
+                {
+                    "from": e["from"],
+                    "to": e["to"],
+                    "fromStage": st["stageId"],
+                    "toStage": None,
+                }
+            )
     if kind == "job":
         _resolve_stage_endpoints(stages, cross)
     dag = {"kind": kind, "granularity": "rdd"}
     if job_id is not None:
         dag["jobId"] = job_id
-    dag["stages"] = [{k: v for k, v in st.items() if k not in ("incoming", "outgoing")} for st in stages]
+    dag["stages"] = [
+        {k: v for k, v in st.items() if k not in ("incoming", "outgoing")}
+        for st in stages
+    ]
     dag["edges"] = cross
     return dag
 
@@ -385,12 +483,24 @@ def _resolve_stage_endpoints(stages: list[dict], cross: list[dict]) -> None:
         if e["fromStage"] is not None and e["toStage"] is not None:
             continue
         if e["fromStage"] is None:
-            cands = [s for s in stages if s["stageId"] != e["toStage"] and any(n["id"] == e["from"] for n in s["nodes"])]
-            sinks = [s for s in cands if not any(x["from"] == e["from"] for x in s["edges"])]
+            cands = [
+                s
+                for s in stages
+                if s["stageId"] != e["toStage"]
+                and any(n["id"] == e["from"] for n in s["nodes"])
+            ]
+            sinks = [
+                s for s in cands if not any(x["from"] == e["from"] for x in s["edges"])
+            ]
             pick = sinks or cands
             e["fromStage"] = min(s["stageId"] for s in pick) if pick else None
         elif e["toStage"] is None:
-            cands = [s for s in stages if s["stageId"] != e["fromStage"] and any(n["id"] == e["to"] for n in s["nodes"])]
+            cands = [
+                s
+                for s in stages
+                if s["stageId"] != e["fromStage"]
+                and any(n["id"] == e["to"] for n in s["nodes"])
+            ]
             e["toStage"] = min(s["stageId"] for s in cands) if cands else None
     _ = by_id
 
@@ -424,21 +534,29 @@ def rest_fallback_dag(job: dict, stages: list[dict]) -> dict:
     for sid in sorted(sid_set):
         s = by_id.get(sid)
         status = s["status"] if s else "UNKNOWN"
-        out_stages.append({
-            "stageId": sid,
-            "attempt": s["attemptId"] if s else 0,
-            "skipped": status == "SKIPPED",
-            "label": f"Stage {sid}" + (" (skipped)" if status == "SKIPPED" else ""),
-            "clusters": [], "nodes": [], "edges": [],
-            "rddIds": sorted(s.get("rddIds", [])) if s else [],
-            "status": status,
-        })
+        out_stages.append(
+            {
+                "stageId": sid,
+                "attempt": s["attemptId"] if s else 0,
+                "skipped": status == "SKIPPED",
+                "label": f"Stage {sid}" + (" (skipped)" if status == "SKIPPED" else ""),
+                "clusters": [],
+                "nodes": [],
+                "edges": [],
+                "rddIds": sorted(s.get("rddIds", [])) if s else [],
+                "status": status,
+            }
+        )
     edges = []
     ids = sorted(by_id)
     for b in ids:
         sb = by_id[b]
-        consumes = (sb.get("shuffleReadBytes", 0) or sb.get("shuffleReadRecords", 0) or sb.get("shuffleRemoteBlocksFetched", 0)
-                    or sb.get("shuffleLocalBlocksFetched", 0))
+        consumes = (
+            sb.get("shuffleReadBytes", 0)
+            or sb.get("shuffleReadRecords", 0)
+            or sb.get("shuffleRemoteBlocksFetched", 0)
+            or sb.get("shuffleLocalBlocksFetched", 0)
+        )
         if not consumes and sb["status"] not in ("PENDING", "SKIPPED"):
             continue
         # nearest earlier producers
@@ -447,13 +565,23 @@ def rest_fallback_dag(job: dict, stages: list[dict]) -> dict:
             if a >= b:
                 continue
             sa = by_id[a]
-            produces = sa.get("shuffleWriteBytes", 0) or sa.get("shuffleWriteRecords", 0) or sa["status"] == "SKIPPED"
+            produces = (
+                sa.get("shuffleWriteBytes", 0)
+                or sa.get("shuffleWriteRecords", 0)
+                or sa["status"] == "SKIPPED"
+            )
             if produces:
                 prods.append(a)
         for a in prods:
             edges.append({"from": None, "to": None, "fromStage": a, "toStage": b})
-    return {"kind": "job", "granularity": "stage", "jobId": job["jobId"], "edgesInferred": True,
-            "stages": out_stages, "edges": edges}
+    return {
+        "kind": "job",
+        "granularity": "stage",
+        "jobId": job["jobId"],
+        "edgesInferred": True,
+        "stages": out_stages,
+        "edges": edges,
+    }
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -465,7 +593,11 @@ _STAGE = re.compile(r"^(?P<phase>[^.]+)\.stage-(?P<id>\d+)-(?P<att>\d+)\.html$")
 
 
 def golden_name(phase: str, kind: str, ids: str) -> str:
-    return f"dag-{kind}-{ids}.json" if phase == "final" else f"dag-{phase}-{kind}-{ids}.json"
+    return (
+        f"dag-{kind}-{ids}.json"
+        if phase == "final"
+        else f"dag-{phase}-{kind}-{ids}.json"
+    )
 
 
 def iter_goldens(workload_dir: str):
@@ -487,7 +619,11 @@ def iter_goldens(workload_dir: str):
         else:
             sid = int(s.group("id"))
             dag = build_dag(html, kind="stage")
-            yield golden_name(s.group("phase"), "stage", f"{sid}-{s.group('att')}"), dag, f"html/{fn}"
+            yield (
+                golden_name(s.group("phase"), "stage", f"{sid}-{s.group('att')}"),
+                dag,
+                f"html/{fn}",
+            )
 
 
 def dump(obj) -> str:
@@ -507,12 +643,15 @@ def regen(version_dir: str, check: bool = False) -> int:
                     os.remove(os.path.join(wd, old))
         for name, dag, _src in iter_goldens(wd):
             if dag is None:
-                continue          # pages without a graph produce no golden
+                continue  # pages without a graph produce no golden
             text = dump(dag)
             path = os.path.join(wd, name)
             n += 1
             if check:
-                if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
+                if (
+                    not os.path.exists(path)
+                    or open(path, encoding="utf-8").read() != text
+                ):
                     print("DRIFT", path)
                     bad += 1
             else:
@@ -523,7 +662,10 @@ def regen(version_dir: str, check: bool = False) -> int:
             path = os.path.join(wd, name)
             n += 1
             if check:
-                if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
+                if (
+                    not os.path.exists(path)
+                    or open(path, encoding="utf-8").read() != text
+                ):
                     print("DRIFT", path)
                     bad += 1
             else:
@@ -544,7 +686,10 @@ def iter_fallback_goldens(workload_dir: str):
         m = re.match(r"^final\.job-(\d+)\.json$", fn)
         if m:
             job = json.load(open(os.path.join(rd, fn), encoding="utf-8"))
-            yield f"dag-fallback-job-{int(m.group(1))}.json", rest_fallback_dag(job, stages)
+            yield (
+                f"dag-fallback-job-{int(m.group(1))}.json",
+                rest_fallback_dag(job, stages),
+            )
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -567,11 +712,18 @@ def validate_dag(dag: object, where: str) -> list[str]:
     if not isinstance(dag, dict):
         return [f"{where}: not a JSON object"]
     need(dag.get("kind") in ("job", "stage"), f"kind={dag.get('kind')!r}")
-    need(dag.get("granularity") in ("rdd", "stage"), f"granularity={dag.get('granularity')!r}")
+    need(
+        dag.get("granularity") in ("rdd", "stage"),
+        f"granularity={dag.get('granularity')!r}",
+    )
     if dag.get("kind") == "job":
-        need(isinstance(dag.get("jobId"), int), f"jobId={dag.get('jobId')!r} (job kind)")
+        need(
+            isinstance(dag.get("jobId"), int), f"jobId={dag.get('jobId')!r} (job kind)"
+        )
     stages = dag.get("stages")
-    need(isinstance(stages, list) and len(stages) > 0, "stages must be a non-empty list")
+    need(
+        isinstance(stages, list) and len(stages) > 0, "stages must be a non-empty list"
+    )
     if dag.get("kind") == "stage" and isinstance(stages, list):
         need(len(stages) == 1, f"stage kind had {len(stages)} stages")
     for st in stages if isinstance(stages, list) else []:
@@ -585,32 +737,55 @@ def validate_dag(dag: object, where: str) -> list[str]:
         need(isinstance(st.get("edges"), list), f"{tag}: edges not list")
         cids = set()
         for c in st.get("clusters", []) if isinstance(st.get("clusters"), list) else []:
-            need(isinstance(c.get("id"), str) and c.get("id") != "", f"{tag}: cluster.id not a non-empty str")
+            need(
+                isinstance(c.get("id"), str) and c.get("id") != "",
+                f"{tag}: cluster.id not a non-empty str",
+            )
             need(isinstance(c.get("name"), str), f"{tag}: cluster.name not str")
-            need(c.get("parentId") is None or isinstance(c.get("parentId"), str), f"{tag}: cluster.parentId type")
+            need(
+                c.get("parentId") is None or isinstance(c.get("parentId"), str),
+                f"{tag}: cluster.parentId type",
+            )
             if isinstance(c.get("id"), str):
                 cids.add(c["id"])
         for c in st.get("clusters", []) if isinstance(st.get("clusters"), list) else []:
-            need(c.get("parentId") is None or c.get("parentId") in cids,
-                 f"{tag}: cluster {c.get('id')!r} parentId {c.get('parentId')!r} unresolved")
+            need(
+                c.get("parentId") is None or c.get("parentId") in cids,
+                f"{tag}: cluster {c.get('id')!r} parentId {c.get('parentId')!r} unresolved",
+            )
         nids = set()
         for n in st.get("nodes", []) if isinstance(st.get("nodes"), list) else []:
             need(isinstance(n.get("id"), int), f"{tag}: node.id not int")
             need(isinstance(n.get("name"), str), f"{tag}: node.name not str")
             need(isinstance(n.get("callsite"), str), f"{tag}: node.callsite not str")
             need(isinstance(n.get("cached"), bool), f"{tag}: node.cached not bool")
-            need(n.get("clusterId") is None or isinstance(n.get("clusterId"), str), f"{tag}: node.clusterId type")
+            need(
+                n.get("clusterId") is None or isinstance(n.get("clusterId"), str),
+                f"{tag}: node.clusterId type",
+            )
             if isinstance(n.get("id"), int):
                 nids.add(n["id"])
         for n in st.get("nodes", []) if isinstance(st.get("nodes"), list) else []:
             cid = n.get("clusterId")
-            need(cid is None or cid in cids, f"{tag}: node {n.get('id')} clusterId {cid!r} unresolved")
+            need(
+                cid is None or cid in cids,
+                f"{tag}: node {n.get('id')} clusterId {cid!r} unresolved",
+            )
         for e in st.get("edges", []) if isinstance(st.get("edges"), list) else []:
-            need(e.get("from") in nids and e.get("to") in nids,
-                 f"{tag}: intra-stage edge {e.get('from')}->{e.get('to')} endpoint not a node id")
-    for i, e in enumerate(dag.get("edges", []) if isinstance(dag.get("edges"), list) else []):
-        ok = all(e.get(k) is None or isinstance(e.get(k), int) for k in ("from", "to", "fromStage", "toStage"))
-        need(ok, f"cross edge #{i} {e!r}: from/to/fromStage/toStage must be int-or-null")
+            need(
+                e.get("from") in nids and e.get("to") in nids,
+                f"{tag}: intra-stage edge {e.get('from')}->{e.get('to')} endpoint not a node id",
+            )
+    for i, e in enumerate(
+        dag.get("edges", []) if isinstance(dag.get("edges"), list) else []
+    ):
+        ok = all(
+            e.get(k) is None or isinstance(e.get(k), int)
+            for k in ("from", "to", "fromStage", "toStage")
+        )
+        need(
+            ok, f"cross edge #{i} {e!r}: from/to/fromStage/toStage must be int-or-null"
+        )
     return errs
 
 

@@ -12,6 +12,7 @@ The bundle is minified ES5 produced by ember-cli (`define("yarn-ui/<kind>/<name>
 so a module ends where the next `define(` begins.  Line numbers quoted in ui2.yaml `source:` fields refer to the beautified
 files this script writes (`<module>.js:<line>`); for templates the number is the *.hbs line (see ui2_decode_templates.js).
 """
+
 import re, os, shutil, sys
 import jsbeautifier
 
@@ -27,8 +28,10 @@ index = []
 os.makedirs(OUT, exist_ok=True)
 # (bundle, module-name filter).  vendor.js is filtered to the UI-relevant addons whose templates carry user-visible chrome
 # (em-table = every list's search box/pager/facets/column chooser; em-helpers = breadcrumbs/progress).
-BUNDLES = [("assets/yarn-ui.js", lambda n: True),
-           ("assets/vendor.js", lambda n: n.startswith(("em-table/", "em-helpers/")))]
+BUNDLES = [
+    ("assets/yarn-ui.js", lambda n: True),
+    ("assets/vendor.js", lambda n: n.startswith(("em-table/", "em-helpers/"))),
+]
 for bundle, keep in BUNDLES:
     src = open(os.path.join(UI2, bundle), encoding="utf-8").read()
     ms = list(pat.finditer(src))
@@ -37,10 +40,15 @@ for bundle, keep in BUNDLES:
         if not keep(name):
             continue
         end = ms[i + 1].start() if i + 1 < len(ms) else len(src)
-        body = src[m.start():end]
+        body = src[m.start() : end]
         if "/templates/" in name:
             head, tail = name.split("/templates/", 1)
-            rel = "templates/" + ("vendor/" + head + "/" if head != "yarn-ui" else "") + tail + ".raw.js"
+            rel = (
+                "templates/"
+                + ("vendor/" + head + "/" if head != "yarn-ui" else "")
+                + tail
+                + ".raw.js"
+            )
         else:
             rel = name + ".js"
         path = os.path.join(OUT, rel)

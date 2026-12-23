@@ -13,10 +13,12 @@ A workload module defines::
     SNAPSHOT = {"env": True, ...}   # optional kwargs for the final Capture.snapshot()
     def run(spark, cap): ...        # drive jobs; call cap.snapshot("live", ...) for mid-flight captures
 """
+
 from __future__ import annotations
 
 import argparse
 import sys as _sys
+
 _sys.dont_write_bytecode = True
 import hashlib
 import importlib.util
@@ -38,13 +40,19 @@ EVENTLOG_ROOT = "/tmp/burrow-spark-eventlogs"
 
 
 def java_version(java_home: str) -> str:
-    out = subprocess.run([os.path.join(java_home, "bin", "java"), "-version"], capture_output=True, text=True)
+    out = subprocess.run(
+        [os.path.join(java_home, "bin", "java"), "-version"],
+        capture_output=True,
+        text=True,
+    )
     return (out.stderr or out.stdout).splitlines()[0]
 
 
 def load_workload(name: str):
     path = os.path.join(SPARK_DIR, "workloads", name.replace("-", "_") + ".py")
-    spec = importlib.util.spec_from_file_location("workload_" + name.replace("-", "_"), path)
+    spec = importlib.util.spec_from_file_location(
+        "workload_" + name.replace("-", "_"), path
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod, path
@@ -64,16 +72,22 @@ def main():
     ap.add_argument("workload")
     ap.add_argument("--port", type=int, default=4140)
     ap.add_argument("--driver-memory", default="1g")
-    ap.add_argument("--out-root", default=None, help="default fixtures/spark/<sparkVersion>")
+    ap.add_argument(
+        "--out-root", default=None, help="default fixtures/spark/<sparkVersion>"
+    )
     args = ap.parse_args()
 
     java_home = os.environ.get("JAVA_HOME") or os.path.join(REPO, ".cluster", "jdk17")
     os.environ["JAVA_HOME"] = java_home
-    os.environ["PATH"] = os.path.join(java_home, "bin") + os.pathsep + os.environ["PATH"]
+    os.environ["PATH"] = (
+        os.path.join(java_home, "bin") + os.pathsep + os.environ["PATH"]
+    )
     os.environ["PYSPARK_PYTHON"] = sys.executable
     os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
     os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
-    os.environ["PYSPARK_SUBMIT_ARGS"] = f"--driver-memory {args.driver_memory} pyspark-shell"
+    os.environ["PYSPARK_SUBMIT_ARGS"] = (
+        f"--driver-memory {args.driver_memory} pyspark-shell"
+    )
     os.environ.pop("SPARK_HOME", None)
 
     import pyspark
@@ -121,7 +135,9 @@ def main():
         "pythonVersion": sys.version.split()[0],
         "workload": args.workload,
         "workloadSource": os.path.relpath(wl_path, REPO),
-        "workloadSourceSha256": hashlib.sha256(open(wl_path, "rb").read()).hexdigest()[:16],
+        "workloadSourceSha256": hashlib.sha256(open(wl_path, "rb").read()).hexdigest()[
+            :16
+        ],
         "master": master,
         "conf": conf,
         "uiBase": f"http://127.0.0.1:{args.port}",

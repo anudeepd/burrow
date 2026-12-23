@@ -36,10 +36,14 @@ def main() -> None:
     wheel_dir = Path(sys.argv[1])
     wheels = sorted(wheel_dir.glob("*.whl"))
     if len(wheels) != 1:
-        raise SystemExit(f"Expected one wheel in {wheel_dir}, found {len(wheels)}: {[wheel.name for wheel in wheels]}")
+        raise SystemExit(
+            f"Expected one wheel in {wheel_dir}, found {len(wheels)}: {[wheel.name for wheel in wheels]}"
+        )
     wheel = wheels[0].resolve()
     if not wheel.name.startswith(f"yarn_burrow-{version}-"):
-        raise SystemExit(f"Wheel does not match release version {version}: {wheel.name}")
+        raise SystemExit(
+            f"Wheel does not match release version {version}: {wheel.name}"
+        )
 
     with tempfile.TemporaryDirectory(prefix="burrow-wheel-smoke-") as temporary:
         environment = Path(temporary) / "venv"
@@ -49,12 +53,24 @@ def main() -> None:
         burrow = scripts / ("burrow.exe" if os.name == "nt" else "burrow")
 
         subprocess.run(
-            [str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-deps", str(wheel)],
+            [
+                str(python),
+                "-m",
+                "pip",
+                "install",
+                "--disable-pip-version-check",
+                "--no-deps",
+                str(wheel),
+            ],
             check=True,
         )
-        version_result = subprocess.run([str(burrow), "--version"], check=True, capture_output=True, text=True)
+        version_result = subprocess.run(
+            [str(burrow), "--version"], check=True, capture_output=True, text=True
+        )
         if version not in f"{version_result.stdout}\n{version_result.stderr}":
-            fail(f"Installed wheel did not report release version {version}: {version_result.stdout.strip()}")
+            fail(
+                f"Installed wheel did not report release version {version}: {version_result.stdout.strip()}"
+            )
         subprocess.run([str(burrow), "--help"], check=True, stdout=subprocess.DEVNULL)
 
         with socket.socket() as listener:
@@ -63,7 +79,14 @@ def main() -> None:
 
         with tempfile.TemporaryFile(mode="w+t") as output:
             server = subprocess.Popen(
-                [str(burrow), "--no-open", "--port", str(port), "--rm", "http://127.0.0.1:1"],
+                [
+                    str(burrow),
+                    "--no-open",
+                    "--port",
+                    str(port),
+                    "--rm",
+                    "http://127.0.0.1:1",
+                ],
                 stdout=output,
                 stderr=subprocess.STDOUT,
                 text=True,
@@ -72,19 +95,33 @@ def main() -> None:
                 deadline = time.monotonic() + 20
                 while time.monotonic() < deadline:
                     if server.poll() is not None:
-                        fail(f"Burrow exited before health check (status {server.returncode})", output)
+                        fail(
+                            f"Burrow exited before health check (status {server.returncode})",
+                            output,
+                        )
                     try:
-                        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/healthz", timeout=1) as response:
+                        with urllib.request.urlopen(
+                            f"http://127.0.0.1:{port}/api/healthz", timeout=1
+                        ) as response:
                             if response.status == 200:
                                 break
                     except (OSError, urllib.error.URLError):
                         time.sleep(0.25)
                 else:
-                    fail(f"Burrow did not answer /api/healthz on port {port} within 20 seconds", output)
+                    fail(
+                        f"Burrow did not answer /api/healthz on port {port} within 20 seconds",
+                        output,
+                    )
 
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as response:
+                with urllib.request.urlopen(
+                    f"http://127.0.0.1:{port}/", timeout=5
+                ) as response:
                     shell = response.read().decode("utf-8")
-                if response.status != 200 or "<title>" not in shell or "Burrow</title>" not in shell:
+                if (
+                    response.status != 200
+                    or "<title>" not in shell
+                    or "Burrow</title>" not in shell
+                ):
                     fail("Burrow did not serve the embedded SPA shell", output)
             finally:
                 if server.poll() is None:

@@ -47,7 +47,11 @@ def request(url: str, token: str, method: str = "GET") -> tuple[bytes, str | Non
             match = NEXT_LINK.search(link)
             return response.read(), match.group(1) if match else None
     except (HTTPError, URLError) as error:
-        detail = error.read().decode("utf-8", errors="replace") if isinstance(error, HTTPError) else str(error)
+        detail = (
+            error.read().decode("utf-8", errors="replace")
+            if isinstance(error, HTTPError)
+            else str(error)
+        )
         raise RuntimeError(f"GitHub API {method} failed for {url}: {detail}") from error
 
 

@@ -74,6 +74,7 @@ lint:
 	cargo clippy --workspace --all-targets -- -D warnings
 	cargo fmt --all -- --check
 	cd $(ROOT)/web && bun run lint
+	cd $(ROOT)/web && bun run format:check
 fmt:
 	cargo fmt --all
 	cd $(ROOT)/web && bun run format

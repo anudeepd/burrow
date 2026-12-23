@@ -1,5 +1,6 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { topicsInUse } from "~/api/events";
 import { sp } from "./queries";
 import { connectOperationKey, connectSessionKey } from "./schemas";
 import { compact, serializeColumns } from "./search";
@@ -11,6 +12,16 @@ describe("Spark task capture", () => {
   it("keeps Connect entity keys opaque", () => {
     expect(connectSessionKey("session/1")).toBe("session/1");
     expect(connectOperationKey("operation/1")).toBe("operation/1");
+  });
+
+  it("subscribes Spark source resolution to SSE as a live topic", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false, retry: false } } });
+    const observer = new QueryObserver(client, { ...sp.source(APP), enabled: false });
+    const unsubscribe = observer.subscribe(() => {});
+
+    expect(topicsInUse(client)).toContain(`spark/${APP}/source`);
+    unsubscribe();
+    client.clear();
   });
 
   it("executes a Spark query through the API client and validates its payload", async () => {

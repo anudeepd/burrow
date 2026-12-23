@@ -2,13 +2,16 @@
 
 Knobs: --rows --sleep.
 """
+
 from pyspark.sql import functions as F
 
 from _common import pause, parser, session, summary
 
 args = parser("sql_cache_union", rows=50000, sleep=0.0).parse_args()
 spark = session("sql_cache_union")
-df = spark.range(args.rows).select((F.col("id") % 100).alias("k"), (F.col("id") * 3).alias("v"))
+df = spark.range(args.rows).select(
+    (F.col("id") % 100).alias("k"), (F.col("id") * 3).alias("v")
+)
 df.createOrReplaceTempView("t")
 
 spark.sql("CACHE TABLE tc AS SELECT k, sum(v) AS s FROM t GROUP BY k")

@@ -233,17 +233,14 @@ describe("scene derivation", () => {
   });
 
   it("clears bounded scene caches when their size limits are reached", () => {
-    const nodes = Array.from(
-      { length: 4_100 },
-      (_, stageId): GraphNode => ({
-        id: `cache-stage-${stageId}`,
-        label: `Stage ${stageId}`,
-        kind: "stage",
-        stageId: stageId + 10_000,
-        rddCount: stageId % 2 === 0 ? 1 : 2,
-        status: "PENDING",
-      }),
-    );
+    const nodes = Array.from({ length: 4_100 }, (_, stageId): GraphNode => ({
+      id: `cache-stage-${stageId}`,
+      label: `Stage ${stageId}`,
+      kind: "stage",
+      stageId: stageId + 10_000,
+      rddCount: stageId % 2 === 0 ? 1 : 2,
+      status: "PENDING",
+    }));
     const graph = renderGraph(nodes);
     const input = { ...sceneInput(graph), metrics: new Map() };
     expect(buildScene(input).nodes).toHaveLength(nodes.length);

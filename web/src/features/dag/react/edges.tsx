@@ -113,7 +113,6 @@ const Edge = memo(function Edge({ edge: e, showLabels, interactive, onHover, onA
       {e.flowing ? <path className="burrow-dag-edge-flow" d={e.path} style={flowStyle(e)} /> : null}
       {e.arrow ? <path className="burrow-dag-arrow" d={e.arrow.d} /> : null}
       {interactive ? (
-        // biome-ignore lint/a11y/noStaticElementInteractions: mouse-only hit target; the focusable edge list is the keyboard equivalent.
         <path
           className="burrow-dag-edge-hit"
           d={e.path}
@@ -182,7 +181,6 @@ export const EdgeLayer = memo(function EdgeLayer({ edges, showLabels, interactiv
     current.push(edge);
   }
   return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: the SVG edge layer is a pointer-only surface; the focusable edge list is the keyboard equivalent.
     <g className="burrow-dag-edges" aria-hidden="true">
       {batches.map((batch) => (
         <EdgeBatch

@@ -6,6 +6,7 @@
 The local Spark Connect server is started in-process by PySpark. The client session remains open while
 the final snapshot is written, so the sessions/operations endpoints are populated.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,7 +41,9 @@ def load_workload(name: str):
     import importlib.util
 
     path = os.path.join(SPARK_DIR, "workloads", name.replace("-", "_") + ".py")
-    spec = importlib.util.spec_from_file_location("workload_" + name.replace("-", "_"), path)
+    spec = importlib.util.spec_from_file_location(
+        "workload_" + name.replace("-", "_"), path
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod, path
@@ -56,11 +59,15 @@ def main() -> None:
 
     java_home = os.environ.get("JAVA_HOME") or os.path.join(REPO, ".cluster", "jdk17")
     os.environ["JAVA_HOME"] = java_home
-    os.environ["PATH"] = os.path.join(java_home, "bin") + os.pathsep + os.environ["PATH"]
+    os.environ["PATH"] = (
+        os.path.join(java_home, "bin") + os.pathsep + os.environ["PATH"]
+    )
     os.environ["PYSPARK_PYTHON"] = sys.executable
     os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
     os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
-    os.environ["PYSPARK_SUBMIT_ARGS"] = f"--driver-memory {args.driver_memory} pyspark-shell"
+    os.environ["PYSPARK_SUBMIT_ARGS"] = (
+        f"--driver-memory {args.driver_memory} pyspark-shell"
+    )
     os.environ.pop("SPARK_HOME", None)
     os.environ.pop("SPARK_REMOTE", None)
 
@@ -69,7 +76,9 @@ def main() -> None:
 
     ver = pyspark.__version__
     if ver.split(".", 1)[0] != "4":
-        raise SystemExit(f"Spark Connect capture needs Spark 4.x; this interpreter has {ver}")
+        raise SystemExit(
+            f"Spark Connect capture needs Spark 4.x; this interpreter has {ver}"
+        )
 
     mod, wl_path = load_workload(args.workload)
     out_root = args.out_root or os.path.join(SPARK_DIR, ver)
@@ -111,7 +120,9 @@ def main() -> None:
         "pythonVersion": sys.version.split()[0],
         "workload": args.workload,
         "workloadSource": os.path.relpath(wl_path, REPO),
-        "workloadSourceSha256": hashlib.sha256(open(wl_path, "rb").read()).hexdigest()[:16],
+        "workloadSourceSha256": hashlib.sha256(open(wl_path, "rb").read()).hexdigest()[
+            :16
+        ],
         "master": master,
         "conf": conf,
         "uiBase": f"http://127.0.0.1:{args.port}",

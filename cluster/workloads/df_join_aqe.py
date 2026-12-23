@@ -2,6 +2,7 @@
 
 Knobs: --rows --customers --sleep.
 """
+
 from pyspark.sql import functions as F
 
 from _common import pause, parser, session, summary

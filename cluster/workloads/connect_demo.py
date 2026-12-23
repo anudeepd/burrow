@@ -4,6 +4,7 @@ Sets `spark.api.mode=connect` on the builder (the submitted config alone is not 
 `SparkSession.builder`). Spark starts its Connect server in the YARN driver and records the session and
 operations in the new 4.3 REST resources. The pause leaves the app running long enough to inspect them.
 """
+
 import json
 import time
 
@@ -20,15 +21,17 @@ spark = (
     .getOrCreate()
 )
 
-numbers = spark.range(args.rows).selectExpr("id", "id % 7 AS bucket", "id * 3 AS scaled")
-numbers.createOrReplaceTempView("connect_numbers")
-rows = (
-    spark.sql(
-        "SELECT bucket, COUNT(*) AS count, SUM(scaled) AS total "
-        "FROM connect_numbers GROUP BY bucket ORDER BY bucket"
-    )
-    .collect()
+numbers = spark.range(args.rows).selectExpr(
+    "id", "id % 7 AS bucket", "id * 3 AS scaled"
 )
-print("BURROW_SUMMARY " + json.dumps({"workload": "connect_demo", "groups": len(rows)}), flush=True)
+numbers.createOrReplaceTempView("connect_numbers")
+rows = spark.sql(
+    "SELECT bucket, COUNT(*) AS count, SUM(scaled) AS total "
+    "FROM connect_numbers GROUP BY bucket ORDER BY bucket"
+).collect()
+print(
+    "BURROW_SUMMARY " + json.dumps({"workload": "connect_demo", "groups": len(rows)}),
+    flush=True,
+)
 time.sleep(args.sleep)
 spark.stop()

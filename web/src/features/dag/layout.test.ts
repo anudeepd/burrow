@@ -112,6 +112,27 @@ describe("layout determinism and policy", () => {
     expect(stats.misses).toBe(1);
   });
 
+  it("returns empty geometry for an empty graph without loading ELK", async () => {
+    const graph: RenderGraph = {
+      hash: "empty",
+      kind: "stage",
+      granularity: "stage",
+      nodes: [],
+      edges: [],
+      clusters: [],
+      sizes: new Map(),
+      large: false,
+      warnings: [],
+      notes: [],
+      inferred: false,
+      source: { kind: "stage", granularity: "stage", stages: [], edges: [] },
+    };
+
+    const wire = await runLayout(layoutRequest(graph, 0));
+    expect(wire).toMatchObject({ width: 0, height: 0, durationMs: 0, rung: 0, nodeIds: [], clusterIds: [], edgeIds: [] });
+    expect(Array.from(wire.edgeOffsets)).toEqual([0]);
+  });
+
   it("uses the primary option rung for every golden shape", { timeout: 120_000 }, async () => {
     for (const key of Object.keys(goldens)) {
       const graph = buildGraph(fixtureFor(key));

@@ -67,7 +67,7 @@ async function fixture(scenario: Scenario, file: string): Promise<unknown | unde
   return await readJson(new URL(file, scenario.dir));
 }
 
-// eslint/tsc: `url` must stay in the signature — dev/mock-api.ts calls every handle* with (req, path, url).
+// Keep `url` in the signature — dev/mock-api.ts calls every handle* with (req, path, url).
 export async function handleApp(req: Request, path: string, _url: URL): Promise<Response | null> {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
 
@@ -102,8 +102,7 @@ export async function handleApp(req: Request, path: string, _url: URL): Promise<
   if (attemptDetail) {
     const attemptId = decodeURIComponent(attemptDetail[1]!);
     const attempts = (await fixture(scenario, "appattempts.json")) as
-      | { appAttempts?: { appAttempt?: Array<Record<string, unknown>> } }
-      | undefined;
+      { appAttempts?: { appAttempt?: Array<Record<string, unknown>> } } | undefined;
     const attempt = attempts?.appAttempts?.appAttempt?.find((row) => row.appAttemptId === attemptId);
     if (!attempt) return errorResponse("not_found", `Application attempt '${attemptId}' does not exist.`, 404);
     // The captured list carries the ID, state, AM container, and timestamps; preserve only those facts instead of

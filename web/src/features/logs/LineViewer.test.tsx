@@ -34,6 +34,8 @@ vi.mock("@tanstack/react-virtual", () => ({
 const { cleanup, fireEvent, render, screen } = await import("@testing-library/react");
 const { LineViewer } = await import("./LineViewer");
 const { parityStore } = await import("~/state/parity");
+const { prefsStore, setPrefs } = await import("~/state/prefs");
+const initialPrefs = prefsStore.get();
 
 function makeBuffer(text: string): LineBuffer {
   const buffer = new LineBuffer();
@@ -59,6 +61,7 @@ afterEach(() => {
   cleanup();
   parityStore.setState(() => ({ enabled: true }));
   window.__BURROW_PARITY__ = true;
+  setPrefs(initialPrefs);
   virtualizer.scrollToIndex.mockClear();
   virtualizer.measureElement.mockClear();
   virtualizer.items = null;
@@ -209,6 +212,24 @@ describe("LineViewer", () => {
     Object.defineProperty(log, "scrollTop", { configurable: true, value: 100 });
     fireEvent.scroll(log);
     expect(screen.getByRole("button", { name: "Jump to tail" })).toBeTruthy();
+  });
+
+  it("renders a zone-less Hadoop stamp as logged locally and converts it in UTC", () => {
+    parityStore.setState(() => ({ enabled: false }));
+    window.__BURROW_PARITY__ = false;
+    const line = "26/10/03 13:21:12 INFO hadoop\n";
+    const localEpoch = new Date(2026, 9, 3, 13, 21, 12).getTime();
+
+    setPrefs({ tz: "local" });
+    const local = render(<LineViewer {...base} buffer={makeBuffer(line)} timestamp="absolute" />);
+    let row = local.container.querySelector<HTMLElement>("[data-line]");
+    expect(row?.children[1]?.textContent).toBe("13:21:12.000");
+    local.unmount();
+
+    setPrefs({ tz: "utc" });
+    const utc = render(<LineViewer {...base} buffer={makeBuffer(line)} timestamp="absolute" />);
+    row = utc.container.querySelector<HTMLElement>("[data-line]");
+    expect(row?.children[1]?.textContent).toBe(`${new Date(localEpoch).toISOString().slice(11, 19)}.000`);
   });
 
   it("renders unstamped stack lines, absolute timestamps, and active and inactive search hits", () => {

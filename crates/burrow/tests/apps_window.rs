@@ -65,9 +65,9 @@ async fn wait_ready(harness: &Harness, path: &str) -> Value {
 }
 
 #[tokio::test]
-async fn first_request_serves_a_preview_only_when_the_rm_returned_the_complete_set() {
+async fn first_request_seeds_the_snapshot_when_the_rm_returned_the_complete_set() {
     let mock = Mock::start().await;
-    // The RM honours `limit` and returns every matching row, so the preview can prove the global order.
+    // The RM honours `limit` and returns every row, so the probe proves the complete unfiltered set.
     mock.set(PREVIEW_QUERY, Canned::json(apps_body(2))).await;
     mock.set(FULL_QUERY, Canned::json(apps_body(2)).with_delay(400))
         .await;
@@ -77,18 +77,24 @@ async fn first_request_serves_a_preview_only_when_the_rm_returned_the_complete_s
         .get("/api/yarn/apps?window=1&offset=0&limit=2")
         .await;
     assert_eq!(response.status, 200, "{}", response.text());
+    assert_eq!(response.cache(), "miss");
     let body = response.json();
-    assert_eq!(body["window"]["ready"], false);
-    assert_eq!(body["window"]["partial"], true);
+    assert_eq!(body["window"]["ready"], true);
+    assert_eq!(body["window"]["partial"], false);
     assert_eq!(body["window"]["offset"], 0);
     assert_eq!(body["window"]["limit"], 2);
     assert_eq!(body["window"]["filteredTotal"], 2);
-    assert_eq!(body["window"]["total"], Value::Null);
-    assert_eq!(body["apps"]["app"].as_array().unwrap().len(), 2);
-    assert_eq!(body["apps"]["app"][0]["customFutureField"]["kept"], true);
+    assert_eq!(body["window"]["total"], 2);
+    assert_eq!(body["window"]["version"], 1);
+    assert_eq!(body["window"]["facets"]["total"], 2);
+    assert_eq!(body["window"]["facets"]["byState"]["RUNNING"], 2);
+    let apps = body["apps"]["app"].as_array().unwrap();
+    assert_eq!(apps.len(), 2);
+    assert_eq!(apps[0]["customFutureField"]["kept"], true);
     // default sort is -starttime: newest first, even though the RM returned the rows oldest first.
-    assert_eq!(body["apps"]["app"][0]["id"], "application_1_0002");
-    assert_eq!(body["apps"]["app"][1]["id"], "application_1_0001");
+    assert_eq!(apps[0]["id"], "application_1_0002");
+    assert_eq!(apps[1]["id"], "application_1_0001");
+    assert_eq!(harness.core.apps.snapshot_apps(), Some(2));
     assert!(
         mock.requests()
             .await
@@ -97,6 +103,108 @@ async fn first_request_serves_a_preview_only_when_the_rm_returned_the_complete_s
         "the preview request must carry limit/deSelects: {:?}",
         mock.requests().await
     );
+    // A fresh complete snapshot makes the background full fetch unnecessary.
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(mock.hits(FULL_QUERY).await, 0);
+}
+
+#[tokio::test]
+async fn a_stale_cached_probe_does_not_seed_a_fresh_snapshot() {
+    let mock = Mock::start().await;
+    let passthrough = "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3";
+    mock.set(passthrough, Canned::json(apps_body(2))).await;
+    mock.set(FULL_QUERY, Canned::json("{}").with_status(503))
+        .await;
+    let mut cfg = config(&mock);
+    // The passthrough route uses a 2 s table TTL; shrink it so the cached probe expires before the
+    // window request tries to reuse it.
+    cfg.cache.ttl_scale = 0.001;
+    cfg.apps_index.preview_ttl = Duration::from_millis(10);
+    let harness = Harness::start(cfg).await;
+
+    let primed = harness
+        .get("/api/yarn/apps?deSelects=resourceRequests&limit=3")
+        .await;
+    assert_eq!(primed.status, 200, "{}", primed.text());
+    assert_eq!(primed.cache(), "miss");
+    tokio::time::sleep(Duration::from_millis(20)).await;
+
+    mock.set(passthrough, Canned::json("{}").with_status(503))
+        .await;
+    let response = harness
+        .get("/api/yarn/apps?window=1&offset=0&limit=2")
+        .await;
+    assert_eq!(response.status, 200, "{}", response.text());
+    assert_eq!(response.cache(), "stale");
+    let body = response.json();
+    assert_eq!(body["window"]["ready"], false);
+    assert_eq!(body["window"]["partial"], true);
+    assert_eq!(body["window"]["stale"], true);
+    assert_eq!(body["window"]["total"], Value::Null);
+    assert_eq!(harness.core.apps.snapshot_apps(), None);
+
+    for _ in 0..50 {
+        if mock.hits(FULL_QUERY).await > 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(
+        mock.hits(FULL_QUERY).await > 0,
+        "the full refresh never started"
+    );
+}
+
+#[tokio::test]
+async fn a_delayed_cold_probe_does_not_overwrite_an_installed_snapshot() {
+    let mock = Mock::start().await;
+    mock.set(
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3",
+        Canned::json(apps_body(2)).with_delay(150),
+    )
+    .await;
+    mock.set(
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=4",
+        Canned::json(apps_body(3)),
+    )
+    .await;
+    let harness = Harness::start(config(&mock)).await;
+
+    let (older, newer) = tokio::join!(
+        harness.get("/api/yarn/apps?window=1&offset=0&limit=2"),
+        harness.get("/api/yarn/apps?window=1&offset=0&limit=3")
+    );
+    assert_eq!(older.status, 200, "{}", older.text());
+    assert_eq!(newer.status, 200, "{}", newer.text());
+    assert_eq!(harness.core.apps.snapshot_apps(), Some(3));
+    let body = older.json();
+    assert_eq!(body["window"]["ready"], true);
+    assert_eq!(body["window"]["total"], 3);
+    assert_eq!(body["window"]["version"], 1);
+    assert_eq!(body["apps"]["app"].as_array().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn a_complete_cold_probe_with_an_rm_filter_stays_partial() {
+    let mock = Mock::start().await;
+    mock.set(
+        "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3&user=alice",
+        Canned::json(apps_body(2)),
+    )
+    .await;
+    mock.set(FULL_QUERY, Canned::json(apps_body(2))).await;
+    let harness = Harness::start(config(&mock)).await;
+
+    let body = harness
+        .get("/api/yarn/apps?window=1&offset=0&limit=2&user=alice")
+        .await
+        .json();
+    assert_eq!(body["window"]["ready"], false);
+    assert_eq!(body["window"]["partial"], true);
+    assert_eq!(body["window"]["total"], Value::Null);
+    assert_eq!(body["window"]["filteredTotal"], 1);
+    assert_eq!(body["apps"]["app"].as_array().unwrap().len(), 1);
+    assert_eq!(body["apps"]["app"][0]["user"], "alice");
 }
 
 #[tokio::test]
@@ -396,22 +504,36 @@ async fn preview_upstream_errors_are_returned_before_any_index_exists() {
 #[tokio::test]
 async fn a_malformed_full_body_leaves_the_preview_path_usable() {
     let mock = Mock::start().await;
-    mock.set(PREVIEW_QUERY, Canned::json(apps_body(2))).await;
+    // An RM filter keeps the cold probe partial, so the background full fetch still runs and fails.
+    let preview = "/ws/v1/cluster/apps?deSelects=resourceRequests&limit=3&user=alice";
+    mock.set(preview, Canned::json(apps_body(2))).await;
     mock.set(FULL_QUERY, Canned::json("not json")).await;
     let harness = Harness::start(config(&mock)).await;
 
     let first = harness
-        .get("/api/yarn/apps?window=1&offset=0&limit=2")
+        .get("/api/yarn/apps?window=1&offset=0&limit=2&user=alice")
         .await
         .json();
     assert_eq!(first["window"]["ready"], false);
+    assert_eq!(first["apps"]["app"].as_array().unwrap().len(), 1);
+    assert_eq!(first["apps"]["app"][0]["user"], "alice");
+    for _ in 0..50 {
+        if mock.hits(FULL_QUERY).await > 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(mock.hits(FULL_QUERY).await > 0, "the full fetch never ran");
     tokio::time::sleep(Duration::from_millis(50)).await;
     let second = harness
-        .get("/api/yarn/apps?window=1&offset=0&limit=2")
+        .get("/api/yarn/apps?window=1&offset=0&limit=2&user=alice")
         .await
         .json();
     assert_eq!(second["window"]["ready"], false);
-    assert_eq!(second["apps"]["app"].as_array().unwrap().len(), 2);
+    assert_eq!(second["window"]["partial"], true);
+    assert_eq!(second["apps"]["app"].as_array().unwrap().len(), 1);
+    assert_eq!(second["apps"]["app"][0]["user"], "alice");
+    assert_eq!(harness.core.apps.snapshot_apps(), None);
 }
 
 #[tokio::test]

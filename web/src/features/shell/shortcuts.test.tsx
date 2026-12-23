@@ -29,13 +29,14 @@ describe("shell keyboard shortcuts", () => {
     const onPalette = vi.fn();
     const onHelp = vi.fn();
     const root = createRootRoute();
+    function ShortcutsRoute() {
+      useShellHotkeys({ onPalette, onHelp });
+      return <div>Shortcuts mounted</div>;
+    }
     const home = createRoute({
       getParentRoute: () => root,
       path: "/",
-      component: () => {
-        useShellHotkeys({ onPalette, onHelp });
-        return <div>Shortcuts mounted</div>;
-      },
+      component: ShortcutsRoute,
     });
     const routes = [
       createRoute({ getParentRoute: () => root, path: "/apps", component: () => null }),

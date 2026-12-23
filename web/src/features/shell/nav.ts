@@ -6,16 +6,7 @@ import { Activity, Boxes, Cpu, FileText, Gauge, GitBranch, Layers, Server, Setti
  * route is a build error rather than a dead link. `key` is the second key of the `g`-prefixed vim sequence.
  */
 export type NavPath =
-  | "/"
-  | "/apps"
-  | "/scheduler"
-  | "/nodes"
-  | "/node-labels"
-  | "/system"
-  | "/tools/conf"
-  | "/tools/jmx"
-  | "/tools/stacks"
-  | "/tools/logs";
+  "/" | "/apps" | "/scheduler" | "/nodes" | "/node-labels" | "/system" | "/tools/conf" | "/tools/jmx" | "/tools/stacks" | "/tools/logs";
 
 /** Which live figure (if any) decorates the entry. */
 export type NavBadge = "running" | "pending" | "warnNodes";

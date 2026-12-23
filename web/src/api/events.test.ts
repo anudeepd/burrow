@@ -2,6 +2,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { eventsStore } from "./refetch";
 import { setPrefs } from "~/state/prefs";
+import { appSparkSource } from "~/features/app/queries";
 import { startEvents, topicsInUse } from "./events";
 
 class FakeEventSource {
@@ -68,6 +69,18 @@ afterEach(() => {
     writable: true,
   });
   resetStores();
+});
+
+describe("live source resolution topics", () => {
+  it("subscribes the application Spark source query to its topic", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false, retry: false } } });
+    const observer = new QueryObserver(client, { ...appSparkSource("application_123_0001"), enabled: false });
+    const unsubscribe = observer.subscribe(() => {});
+
+    expect(topicsInUse(client)).toContain("spark/application_123_0001/source");
+    unsubscribe();
+    client.clear();
+  });
 });
 
 describe("SSE topics and lifecycle", () => {

@@ -883,7 +883,6 @@ export function DagView({
     if (direct.length === 0 && nested.length === 0) return null;
     const label = clusterId === "__root__" ? "graph nodes" : graph.clusters.find((c) => c.id === clusterId)!.label;
     return (
-      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: <g> groups an operation scope; role="group" names it for screen readers.
       <g key={clusterId} role="group" aria-label={depth === 0 ? label : `${label} (scope)`} data-cluster={clusterId}>
         <DagNodeBucket
           nodes={direct}
@@ -1031,7 +1030,6 @@ export function DagView({
           <svg
             ref={svgRef}
             className="burrow-dag-svg"
-            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: WAI-ARIA graph pattern; the SVG is the interactive surface.
             role="tree"
             aria-label={ariaLabel ?? (graph.kind === "sql" ? "SQL plan DAG" : `${graph.kind} DAG`)}
             aria-describedby={`${liveId}-help`}
@@ -1041,7 +1039,6 @@ export function DagView({
           >
             <title>{ariaLabel ?? `${graph.kind} DAG with ${graph.nodes.length} nodes`}</title>
             <g transform={viewportTransform(effectiveViewport)}>
-              {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the cluster frames are decoration; the node groups inside carry the a11y tree. */}
               <g className="burrow-dag-cluster-layer" aria-hidden="true">
                 {scene?.clusters.map((c) => (
                   <ClusterFrame

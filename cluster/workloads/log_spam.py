@@ -4,6 +4,7 @@ served by the NodeManager and, after aggregation, by the JobHistory Server). A s
 application is a real Spark job and not just a log emitter.
 
 Knobs: --megabytes (default 5) --line-bytes (default 220) --rows rows for the trailing job."""
+
 import sys
 
 from _common import parser, session, summary

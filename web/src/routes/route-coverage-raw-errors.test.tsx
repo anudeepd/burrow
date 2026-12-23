@@ -11,10 +11,7 @@ beforeEach(() => {
 });
 
 type RouteQueryOptions =
-  | ReturnType<typeof q.app>
-  | ReturnType<typeof q.appAttempts>
-  | ReturnType<typeof q.appContainers>
-  | ReturnType<typeof q.appAttemptDetail>;
+  ReturnType<typeof q.app> | ReturnType<typeof q.appAttempts> | ReturnType<typeof q.appContainers> | ReturnType<typeof q.appAttemptDetail>;
 
 function seedData(options: RouteQueryOptions, data: unknown) {
   queryClient.setQueryDefaults(options.queryKey, { enabled: false });

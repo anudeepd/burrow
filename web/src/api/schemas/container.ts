@@ -44,11 +44,9 @@ const ContainersInnerSchema = obj({ container: list(ContainerSchema) });
 export const ContainersResponseSchema = obj({
   containers: ContainersInnerSchema.nullable().optional(),
   container: list(ContainerSchema).optional(),
-}).transform(
-  (v): ContainersResponse => ({
-    containers: v.containers ?? { container: v.container },
-  }),
-);
+}).transform((v): ContainersResponse => ({
+  containers: v.containers ?? { container: v.container },
+}));
 export type ContainersResponse = { containers?: { container?: Container[] } | null };
 export const selectContainers = (r: ContainersResponse): Container[] => r.containers?.container ?? [];
 

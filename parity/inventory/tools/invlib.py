@@ -3,6 +3,7 @@
 Source pointers are relative to .cluster/src-extract/ (see FORMAT.md).  Aliases below keep the
 generator scripts short; `S("nm:dao/NodeInfo.java", 33)` -> full relative path + ":33".
 """
+
 import os
 import yaml
 
@@ -39,11 +40,27 @@ def JAVA(spec):
     return ".".join(parts[i:])
 
 
-def F(name, type="string", line=None, file=None, array=False, ref=None, values=None,
-      nullable=False, when=None, unit=None, note=""):
+def F(
+    name,
+    type="string",
+    line=None,
+    file=None,
+    array=False,
+    ref=None,
+    values=None,
+    nullable=False,
+    when=None,
+    unit=None,
+    note="",
+):
     d = {
-        "name": name, "type": type, "array": array, "ref": ref, "values": values or [],
-        "nullable": nullable, "when": when or [],
+        "name": name,
+        "type": type,
+        "array": array,
+        "ref": ref,
+        "values": values or [],
+        "nullable": nullable,
+        "when": when or [],
     }
     if unit:
         d["unit"] = unit
@@ -52,30 +69,80 @@ def F(name, type="string", line=None, file=None, array=False, ref=None, values=N
     return d
 
 
-def OBJ(objects, name, file, line, fields, xml_root=None, extends=None, note=None, java=None):
-    o = {"java": java or JAVA(file), "source": S(file, line), "extends": extends,
-         "xmlRoot": xml_root, "fields": fields}
+def OBJ(
+    objects, name, file, line, fields, xml_root=None, extends=None, note=None, java=None
+):
+    o = {
+        "java": java or JAVA(file),
+        "source": S(file, line),
+        "extends": extends,
+        "xmlRoot": xml_root,
+        "fields": fields,
+    }
     if note:
         o["note"] = note
     assert name not in objects, name
     objects[name] = o
 
 
-def P(name, where="query", type="string", required=False, values=None, doc="", src=None, default=None):
-    d = {"name": name, "in": where, "type": type, "required": required,
-         "values": values or [], "doc": doc, "source": src}
+def P(
+    name,
+    where="query",
+    type="string",
+    required=False,
+    values=None,
+    doc="",
+    src=None,
+    default=None,
+):
+    d = {
+        "name": name,
+        "in": where,
+        "type": type,
+        "required": required,
+        "values": values or [],
+        "doc": doc,
+        "source": src,
+    }
     if default is not None:
         d["default"] = default
     return d
 
 
-def RES(id, daemon, method, path, *, contract=None, allow=False, ro=True, params=None,
-        produces=None, response=None, errors=None, when=None, acl="", src=None, note=""):
+def RES(
+    id,
+    daemon,
+    method,
+    path,
+    *,
+    contract=None,
+    allow=False,
+    ro=True,
+    params=None,
+    produces=None,
+    response=None,
+    errors=None,
+    when=None,
+    acl="",
+    src=None,
+    note="",
+):
     return {
-        "id": id, "daemon": daemon, "method": method, "path": path, "contractPath": contract,
-        "allowlist": allow, "readOnly": ro, "params": params or [], "produces": produces or [],
-        "response": response, "errors": errors or [], "when": when or [], "acl": acl,
-        "source": src, "note": note,
+        "id": id,
+        "daemon": daemon,
+        "method": method,
+        "path": path,
+        "contractPath": contract,
+        "allowlist": allow,
+        "readOnly": ro,
+        "params": params or [],
+        "produces": produces or [],
+        "response": response,
+        "errors": errors or [],
+        "when": when or [],
+        "acl": acl,
+        "source": src,
+        "note": note,
     }
 
 

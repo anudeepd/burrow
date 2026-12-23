@@ -98,9 +98,8 @@ vi.mock("./shortcuts-dialog", () => ({
 }));
 
 const { act, cleanup, fireEvent, render, screen, waitFor } = await import("@testing-library/react");
-const { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider } = await import(
-  "@tanstack/react-router"
-);
+const { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider } =
+  await import("@tanstack/react-router");
 const { AppShell } = await import("./app-shell");
 
 afterEach(() => {

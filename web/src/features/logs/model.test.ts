@@ -112,17 +112,38 @@ describe("parseLevelFilter / levelPasses", () => {
 });
 
 describe("timestamps", () => {
-  it("parses an ISO-ish stamp to an epoch", () => {
+  it("parses a zone-less ISO-ish stamp as browser-local wall-clock time", () => {
     const t = detectTimestamp("2026-10-03 12:34:56,789 INFO x");
     expect(t?.timeOnly).toBe(false);
-    expect(t?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56, 789));
-    expect(detectTimestamp("2026-10-03 12:34:56 INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56));
+    expect(t?.epoch).toBe(new Date(2026, 9, 3, 12, 34, 56, 789).getTime());
+    expect(detectTimestamp("2026-10-03 12:34:56 INFO x")?.epoch).toBe(new Date(2026, 9, 3, 12, 34, 56).getTime());
   });
-  it("parses Hadoop's log4j `yy/MM/dd HH:mm:ss` pattern", () => {
+  it("parses Hadoop's log4j `yy/MM/dd HH:mm:ss` pattern as browser-local wall-clock time", () => {
     const t = detectTimestamp("26/10/03 13:39:14 WARN NativeCodeLoader: …");
     expect(t?.timeOnly).toBe(false);
-    expect(t?.epoch).toBe(Date.UTC(2026, 9, 3, 13, 39, 14));
-    expect(detectTimestamp("26/10/03 13:39:14,5 WARN x")?.epoch).toBe(Date.UTC(2026, 9, 3, 13, 39, 14, 500));
+    expect(t?.epoch).toBe(new Date(2026, 9, 3, 13, 39, 14).getTime());
+    expect(detectTimestamp("26/10/03 13:39:14,5 WARN x")?.epoch).toBe(new Date(2026, 9, 3, 13, 39, 14, 500).getTime());
+  });
+  it("honours zones after fractional seconds longer than milliseconds", () => {
+    const t = detectTimestamp("2026-10-03T12:34:56.789123Z INFO x");
+    expect(t?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56, 789));
+    expect(t?.text).toBe("2026-10-03T12:34:56.789123Z");
+  });
+  it("requires a complete numeric offset token", () => {
+    const t = detectTimestamp("2026-10-03 12:34:56 -12345 INFO x");
+    expect(t?.epoch).toBe(new Date(2026, 9, 3, 12, 34, 56).getTime());
+    expect(t?.text).toBe("2026-10-03 12:34:56");
+  });
+  it("honours explicit ISO zones", () => {
+    const z = detectTimestamp("2026-10-03T12:34:56Z INFO x");
+    expect(z?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56));
+    expect(z?.text).toBe("2026-10-03T12:34:56Z");
+    expect(detectTimestamp("2026-10-03 12:34:56 GMT INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56));
+    expect(detectTimestamp("2026-10-03 12:34:56 UTC INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 12, 34, 56));
+    expect(detectTimestamp("2026-10-03T12:34:56.789+05:30 INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 7, 4, 56, 789));
+    expect(detectTimestamp("2026-10-03 12:34:56+0530 INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 7, 4, 56));
+    expect(detectTimestamp("2026-10-03 12:34:56-0400 INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 16, 34, 56));
+    expect(detectTimestamp("2026-10-03 12:34:56-04:00 INFO x")?.epoch).toBe(Date.UTC(2026, 9, 3, 16, 34, 56));
   });
   it("parses a time-only stamp without inventing a date", () => {
     const t = detectTimestamp("12:34:56.7 INFO x");

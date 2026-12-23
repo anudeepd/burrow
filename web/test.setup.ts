@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
 /**
- * Global test setup (vitest).
+ * Global test setup (Bun test, using Bun's built-in Vitest-compatible module).
  *
  * Strict schemas are ON for tests (docs/contracts/api.md §1, PLAN §8 P1): a fixture or mock response with a key the
  * schema does not list throws instead of being silently preserved.
  */
-globalThis.__BURROW_STRICT_SCHEMAS__ = true;
+(globalThis as { __BURROW_STRICT_SCHEMAS__?: boolean }).__BURROW_STRICT_SCHEMAS__ = true;
 Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { configurable: true, value: true, writable: true });
 
 // DOM gaps that app code touches. Kept minimal: only APIs a component actually calls during a unit test.
@@ -14,6 +14,7 @@ if (typeof globalThis.IntersectionObserver === "undefined") {
   class NoopIntersectionObserver implements IntersectionObserver {
     readonly root = null;
     readonly rootMargin = "";
+    readonly scrollMargin = "";
     readonly thresholds: readonly number[] = [];
     disconnect(): void {}
     observe(): void {}
@@ -79,3 +80,8 @@ function isolateNetwork() {
 disableNativeEventSource();
 beforeEach(isolateNetwork);
 afterEach(isolateNetwork);
+afterEach(async () => {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  setTimeout(resolve, 0);
+  await promise;
+});

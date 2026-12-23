@@ -392,6 +392,7 @@ export function StageDrawer({ open, onClose, node, metric, now, stageHref, rddHr
       className="burrow-dag-drawer burrow-scroll burrow-table-scroll"
       data-open={open}
       aria-hidden={!open}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required for keyboard scrolling in Safari
       tabIndex={open ? 0 : -1} //NOSONAR -- required for keyboard scrolling in Safari
       aria-label={node ? `Details for ${node.node.label}` : "Stage details"}
       data-testid="dag-drawer"
@@ -625,6 +626,7 @@ export function EdgeDrawer({ open, onClose, edge, graphKind, metrics, producer, 
       className="burrow-dag-drawer burrow-scroll burrow-table-scroll"
       data-open={open}
       aria-hidden={!open}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required for keyboard scrolling in Safari
       tabIndex={open ? 0 : -1} //NOSONAR -- required for keyboard scrolling in Safari
       aria-label={`${title} details`}
       data-testid="dag-edge-drawer"

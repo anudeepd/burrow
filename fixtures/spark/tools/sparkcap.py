@@ -14,6 +14,7 @@ Layout::
 ``phase`` is ``live`` (captured while jobs were RUNNING), ``final`` (all work done, UI still up) or ``history``
 (served by the Spark History Server replaying the event log).
 """
+
 from __future__ import annotations
 
 import base64
@@ -36,7 +37,7 @@ def pick(items: list, cap: int) -> list:
     if len(items) <= cap:
         return items
     h = cap // 2
-    return items[:h] + items[-(cap - h):]
+    return items[:h] + items[-(cap - h) :]
 
 
 def _now_iso() -> str:
@@ -53,7 +54,9 @@ class Capture:
         self.meta = dict(meta)
         self.files: list[dict] = []
         self.app_id: str | None = None
-        self.attempt: str | None = None  # attempt segment for REST when the app has attemptId
+        self.attempt: str | None = (
+            None  # attempt segment for REST when the app has attemptId
+        )
         os.makedirs(os.path.join(out_dir, "rest"), exist_ok=True)
         os.makedirs(os.path.join(out_dir, "html"), exist_ok=True)
 
@@ -95,7 +98,9 @@ class Capture:
         raise RuntimeError("no application visible at " + self.base)
 
     def app_path(self) -> str:
-        return f"applications/{self.app_id}" + (f"/{self.attempt}" if self.attempt else "")
+        return f"applications/{self.app_id}" + (
+            f"/{self.attempt}" if self.attempt else ""
+        )
 
     # ---- recording ---------------------------------------------------------------------------------------
     def _record(self, kind, phase, name, path, query, status, ctype, body, ext):
@@ -116,7 +121,14 @@ class Capture:
         self.files.append(ent)
         return ent
 
-    def rest(self, phase: str, name: str, rest_path: str, query: str = "", app_scoped: bool = True):
+    def rest(
+        self,
+        phase: str,
+        name: str,
+        rest_path: str,
+        query: str = "",
+        app_scoped: bool = True,
+    ):
         """GET {prefix}/api/v1/[applications/<id>[/<att>]/]<rest_path>?query and store the body verbatim."""
         # NB: the history server serves /api/v1 at its root (not under /history/<id>), unlike the HTML pages.
         rp = rest_path.lstrip("/")
@@ -133,8 +145,15 @@ class Capture:
                 names = zipfile.ZipFile(io.BytesIO(body)).namelist()
             except Exception:
                 pass
-            body = json.dumps({"_binary": True, "contentType": ctype, "size": len(body), "zipEntries": names},
-                              indent=2).encode()
+            body = json.dumps(
+                {
+                    "_binary": True,
+                    "contentType": ctype,
+                    "size": len(body),
+                    "zipEntries": names,
+                },
+                indent=2,
+            ).encode()
             return self._record("rest", phase, name, p, query, st, ctype, body, "json")
         ext = "json" if "json" in ctype or body[:1] in (b"{", b"[") else "txt"
         return self._record("rest", phase, name, p, query, st, ctype, body, ext)
@@ -160,9 +179,19 @@ class Capture:
             return json.loads(f.read())
 
     # ---- the crawl ---------------------------------------------------------------------------------------
-    def snapshot(self, phase: str, *, env: bool = False, details_cap: int = 8, html: bool = True,
-                 sql_pages: bool = True, streaming: str | None = None, quirks: bool = False,
-                 connect: bool = False, item_cap: int = 40):
+    def snapshot(
+        self,
+        phase: str,
+        *,
+        env: bool = False,
+        details_cap: int = 8,
+        html: bool = True,
+        sql_pages: bool = True,
+        streaming: str | None = None,
+        quirks: bool = False,
+        connect: bool = False,
+        item_cap: int = 40,
+    ):
         """Capture every endpoint of contract section 4 plus the UI pages that carry data REST lacks.
 
         ``details_cap`` limits how many stage attempts get the large ``details`` / ``withSummaries`` variants.
@@ -178,7 +207,12 @@ class Capture:
         R("applications", "applications", app_scoped=False)
         R("application", "")  # applications/<id>[/<att>]
         R("applications.running", "applications", "status=running", app_scoped=False)
-        R("applications.completed", "applications", "status=completed", app_scoped=False)
+        R(
+            "applications.completed",
+            "applications",
+            "status=completed",
+            app_scoped=False,
+        )
         R("applications.limit1", "applications", "limit=1", app_scoped=False)
         R("version", "version", app_scoped=False)
 
@@ -201,10 +235,16 @@ class Capture:
         R("stages.status-pending", "stages", "status=pending")
         R("stages.status-active", "stages", "status=active")
         R("stages.status-complete", "stages", "status=complete")
-        R("stages.details.taskStatus-failed", "stages", "details=true&taskStatus=FAILED")
+        R(
+            "stages.details.taskStatus-failed",
+            "stages",
+            "details=true&taskStatus=FAILED",
+        )
         R("stages.quantiles", "stages", "withSummaries=true&quantiles=0.1,0.9")
         stages = self.read_json_file(f"rest/{phase}.stages.json")
-        stages = pick(sorted(stages, key=lambda x: (x["stageId"], x["attemptId"])), item_cap)
+        stages = pick(
+            sorted(stages, key=lambda x: (x["stageId"], x["attemptId"])), item_cap
+        )
         n_detail = 0
         for s in stages:
             sid, att = s["stageId"], s["attemptId"]
@@ -212,24 +252,60 @@ class Capture:
             R(tag, f"stages/{sid}/{att}")
             if att == 0:
                 R(f"stage-{sid}", f"stages/{sid}")
-            heavy = n_detail < details_cap or s.get("numFailedTasks", 0) > 0 or s.get("status") in ("ACTIVE", "FAILED")
+            heavy = (
+                n_detail < details_cap
+                or s.get("numFailedTasks", 0) > 0
+                or s.get("status") in ("ACTIVE", "FAILED")
+            )
             if heavy:
                 n_detail += 1
                 R(f"{tag}.details", f"stages/{sid}/{att}", "details=true")
                 R(f"{tag}.withSummaries", f"stages/{sid}/{att}", "withSummaries=true")
-                R(f"{tag}.details.quantiles", f"stages/{sid}/{att}", "details=true&withSummaries=true&quantiles=0.1,0.5,0.9")
+                R(
+                    f"{tag}.details.quantiles",
+                    f"stages/{sid}/{att}",
+                    "details=true&withSummaries=true&quantiles=0.1,0.5,0.9",
+                )
                 R(f"{tag}.taskSummary", f"stages/{sid}/{att}/taskSummary")
-                R(f"{tag}.taskSummary.quantiles", f"stages/{sid}/{att}/taskSummary", "quantiles=0.05,0.95")
+                R(
+                    f"{tag}.taskSummary.quantiles",
+                    f"stages/{sid}/{att}/taskSummary",
+                    "quantiles=0.05,0.95",
+                )
                 R(f"{tag}.taskList", f"stages/{sid}/{att}/taskList")
-                R(f"{tag}.taskList.page", f"stages/{sid}/{att}/taskList", "offset=1&length=3&sortBy=-runtime")
-                R(f"{tag}.taskList.sortBy-runtime", f"stages/{sid}/{att}/taskList", "length=3&sortBy=runtime")
+                R(
+                    f"{tag}.taskList.page",
+                    f"stages/{sid}/{att}/taskList",
+                    "offset=1&length=3&sortBy=-runtime",
+                )
+                R(
+                    f"{tag}.taskList.sortBy-runtime",
+                    f"stages/{sid}/{att}/taskList",
+                    "length=3&sortBy=runtime",
+                )
                 if quirks:
-                    R(f"{tag}.taskList.sortBy-invalid", f"stages/{sid}/{att}/taskList", "length=3&sortBy=DURATION")
+                    R(
+                        f"{tag}.taskList.sortBy-invalid",
+                        f"stages/{sid}/{att}/taskList",
+                        "length=3&sortBy=DURATION",
+                    )
                 if s.get("numFailedTasks", 0) > 0:
-                    R(f"{tag}.taskList.status-failed", f"stages/{sid}/{att}/taskList", "status=FAILED")
-                R(f"{tag}.taskList.status-success", f"stages/{sid}/{att}/taskList", "length=2&status=SUCCESS")
+                    R(
+                        f"{tag}.taskList.status-failed",
+                        f"stages/{sid}/{att}/taskList",
+                        "status=FAILED",
+                    )
+                R(
+                    f"{tag}.taskList.status-success",
+                    f"stages/{sid}/{att}/taskList",
+                    "length=2&status=SUCCESS",
+                )
                 if s.get("status") == "ACTIVE":
-                    R(f"{tag}.taskList.status-running", f"stages/{sid}/{att}/taskList", "status=RUNNING")
+                    R(
+                        f"{tag}.taskList.status-running",
+                        f"stages/{sid}/{att}/taskList",
+                        "status=RUNNING",
+                    )
             else:
                 R(f"{tag}.taskSummary", f"stages/{sid}/{att}/taskSummary")
                 R(f"{tag}.taskList", f"stages/{sid}/{att}/taskList")
@@ -252,7 +328,11 @@ class Capture:
             R("nonexistent", "nonexistent")
             self.raw(phase, "metrics.json", "/metrics/json/")
             self.raw(phase, "metrics.prometheus", "/metrics/executors/prometheus/")
-            self.raw(phase, "metrics.applicationsprometheus", "/metrics/applications/prometheus/")
+            self.raw(
+                phase,
+                "metrics.applicationsprometheus",
+                "/metrics/applications/prometheus/",
+            )
 
         # --- SQL
         R("sql", "sql")
@@ -266,7 +346,11 @@ class Capture:
                 eid = q["id"]
                 R(f"sql-{eid}", f"sql/{eid}")
                 if i < details_cap:
-                    R(f"sql-{eid}.nodetails", f"sql/{eid}", "details=false&planDescription=false")
+                    R(
+                        f"sql-{eid}.nodetails",
+                        f"sql/{eid}",
+                        "details=false&planDescription=false",
+                    )
         if quirks:
             R("sql-9999", "sql/9999")
 
@@ -281,7 +365,11 @@ class Capture:
                     session_id = row.get("sessionId") or row.get("id")
                     user_id = row.get("userId")
                     if session_id and user_id:
-                        encoded_user = base64.urlsafe_b64encode(str(user_id).encode()).decode().rstrip("=")
+                        encoded_user = (
+                            base64.urlsafe_b64encode(str(user_id).encode())
+                            .decode()
+                            .rstrip("=")
+                        )
                         R(
                             "connect.session-0",
                             f"connect/sessions/{urllib.parse.quote(str(session_id), safe='')}",
@@ -300,8 +388,16 @@ class Capture:
                             f"jobTag={urllib.parse.quote(str(tag), safe='')}",
                         )
             if quirks:
-                R("connect.sessions.nonexistent", "connect/sessions/not-a-session", "userId=eA")
-                R("connect.operations.nonexistent", "connect/operations/detail", "jobTag=not-a-job")
+                R(
+                    "connect.sessions.nonexistent",
+                    "connect/sessions/not-a-session",
+                    "userId=eA",
+                )
+                R(
+                    "connect.operations.nonexistent",
+                    "connect/operations/detail",
+                    "jobTag=not-a-job",
+                )
 
         # --- streaming (DStream)
         if streaming == "dstream":
@@ -312,12 +408,20 @@ class Capture:
             if isinstance(batches, list) and batches:
                 b = batches[-1]["batchId"]
                 R(f"streaming.batch-{b}", f"streaming/batches/{b}")
-                R(f"streaming.batch-{b}.operations", f"streaming/batches/{b}/operations")
-                R(f"streaming.batch-{b}.operations-0", f"streaming/batches/{b}/operations/0")
+                R(
+                    f"streaming.batch-{b}.operations",
+                    f"streaming/batches/{b}/operations",
+                )
+                R(
+                    f"streaming.batch-{b}.operations-0",
+                    f"streaming/batches/{b}/operations/0",
+                )
             if quirks:
                 R("streaming.batches.nonexistent", "streaming/batches/999999")
         elif quirks:
-            R("streaming.statistics", "streaming/statistics")  # no DStream context: error shape
+            R(
+                "streaming.statistics", "streaming/statistics"
+            )  # no DStream context: error shape
 
         if not html:
             return
@@ -329,7 +433,11 @@ class Capture:
             H("job-9999", "jobs/job/", "id=9999")
         H("stages-list", "stages/")
         for s in stages:
-            H(f"stage-{s['stageId']}-{s['attemptId']}", "stages/stage/", f"id={s['stageId']}&attempt={s['attemptId']}")
+            H(
+                f"stage-{s['stageId']}-{s['attemptId']}",
+                "stages/stage/",
+                f"id={s['stageId']}&attempt={s['attemptId']}",
+            )
         if quirks:
             H("stage-9999-0", "stages/stage/", "id=9999&attempt=0")
             H("stages-pool", "stages/pool/", "poolname=default")
@@ -346,7 +454,11 @@ class Capture:
         if streaming == "dstream":
             H("streaming", "streaming/")
             if isinstance(batches, list) and batches:
-                H(f"streaming-batch-{batches[-1]['batchId']}", "streaming/batch/", f"id={batches[-1]['batchId']}")
+                H(
+                    f"streaming-batch-{batches[-1]['batchId']}",
+                    "streaming/batch/",
+                    f"id={batches[-1]['batchId']}",
+                )
         if streaming == "structured":
             H("streamingquery", "StreamingQuery/")
 

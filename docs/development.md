@@ -17,7 +17,7 @@ Python is used for cluster tooling and wheel builds; the installed Burrow execut
 make web-dev       # run the frontend against the mock API; no cluster required
 make backend       # build the Rust backend
 make test          # Rust workspace tests and web unit tests
-make lint          # Clippy, rustfmt check and Biome
+make lint          # Clippy, rustfmt check and Bun lint/format
 make fmt           # format Rust and web sources
 make wheel         # build the frontend and a platform wheel
 make install-smoke # install a locally built wheel in a throwaway venv and smoke-test it
