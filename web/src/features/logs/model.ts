@@ -153,7 +153,7 @@ export interface LineTime {
 
 export type TimestampReference = `epoch:${number}` | `clock:${number}`;
 
-const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?/;
+const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?(?:\s?((?:Z|GMT|UTC)\b|[+-]\d{2}:?\d{2}))?/;
 // Hadoop's default log4j pattern `%d{yy/MM/dd HH:mm:ss}` — `26/10/03 13:39:14`
 const HADOOP_RE = /^(\d{2})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?/;
 // log4j default: `12:00:00,123`
@@ -161,25 +161,42 @@ const CLOCK_RE = /^(\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?/;
 
 /**
  * The timestamp a line starts with, if any. Only the head is examined (20 chars) and the match must be at the very
- * start: an embedded time is payload, not a record stamp. `timeOnly` stamps get no `epoch` because inventing a date
- * would be a lie; the relative view derives deltas from `msOfDay` instead.
+ * start: an embedded time is payload, not a record stamp. Zone-less ISO-ish and Hadoop stamps are wall-clock times in
+ * the browser's zone; explicit ISO zones (`Z`, `GMT`, `UTC`, `±HH:MM`, `±HHMM`) are converted to the true instant.
+ * `timeOnly` stamps get no `epoch` because inventing a date would be a lie; the relative view derives deltas from
+ * `msOfDay` instead.
  */
 export function detectTimestamp(line: string): LineTime | null {
   const head = line.length > 40 ? line.slice(0, 40) : line;
   const iso = ISO_RE.exec(head);
   if (iso) {
-    const [, y, mo, d, h, mi, s, ms] = iso;
+    const [, y, mo, d, h, mi, s, ms, zone] = iso;
     const frac = ms ? Number(ms.padEnd(3, "0")) : 0;
-    // Date.UTC (not local) so the value is a stable instant regardless of the browser zone; the display layer decides
-    // how to render it.
-    const epoch = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s), frac);
+    const year = Number(y);
+    const month = Number(mo) - 1;
+    const day = Number(d);
+    const hour = Number(h);
+    const minute = Number(mi);
+    const second = Number(s);
+    let epoch: number;
+    if (!zone) {
+      epoch = new Date(year, month, day, hour, minute, second, frac).getTime();
+    } else if (zone === "Z" || zone === "GMT" || zone === "UTC") {
+      epoch = Date.UTC(year, month, day, hour, minute, second, frac);
+    } else {
+      // `±HH:MM` / `±HHMM` is the wall clock's offset from UTC, so subtract it to recover the instant.
+      const sign = zone[0] === "-" ? -1 : 1;
+      const digits = zone.slice(1).replace(":", "");
+      const offsetMs = (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2, 4))) * 60_000;
+      epoch = Date.UTC(year, month, day, hour, minute, second, frac) - sign * offsetMs;
+    }
     return { epoch, timeOnly: false, text: iso[0], msOfDay: null };
   }
   const hadoop = HADOOP_RE.exec(head);
   if (hadoop) {
     const [, yy, mo, d, h, mi, s, ms] = hadoop;
     const frac = ms ? Number(ms.padEnd(3, "0")) : 0;
-    const epoch = Date.UTC(2000 + Number(yy), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s), frac);
+    const epoch = new Date(2000 + Number(yy), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s), frac).getTime();
     return { epoch, timeOnly: false, text: hadoop[0], msOfDay: null };
   }
   const clock = CLOCK_RE.exec(head);

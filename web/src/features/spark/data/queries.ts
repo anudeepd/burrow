@@ -4,8 +4,9 @@
  * `web/src/api/queries.ts` (shared file).
  *
  * Every factory carries `meta.topic` (SSE topic = API path minus `/api/` + canonical query) and the adaptive refetch
- * policy. `kind` is chosen by the caller: "live" for a RUNNING app (1–3 s), "static" for a finished app / history mode
- * (Spark's history data is immutable; the SHS itself caches nothing, so we do not poll it).
+ * policy. `kind` is chosen by the caller: "live" for a RUNNING app, "static" for a finished app / history mode
+ * (Spark's history data is immutable; the SHS itself caches nothing, so we do not poll it). Source resolution is always
+ * "live" so its topic stays SSE-subscribed while the driver starts or stops.
  */
 import { queryOptions } from "@tanstack/react-query";
 import type { ZodType } from "zod";
@@ -53,7 +54,7 @@ function spark<S extends ZodType>(key: readonly unknown[], path: string, schema:
 
 export const sp = {
   source: (appId: string, attempt?: string | null) =>
-    spark(["spark", appId, "source"], `spark/${enc(appId)}/source`, SparkSourceSchema, "slow", attempt ? { attempt } : undefined),
+    spark(["spark", appId, "source"], `spark/${enc(appId)}/source`, SparkSourceSchema, "live", attempt ? { attempt } : undefined),
 
   application: (appId: string, kind: Kind = "live") =>
     spark(["spark", appId, "application"], `spark/${enc(appId)}/application`, SparkApplicationSchema, kind),

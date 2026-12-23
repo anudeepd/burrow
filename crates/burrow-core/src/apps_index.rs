@@ -212,6 +212,20 @@ impl AppFilters {
         })
     }
 
+    /// True when a filter other than the locally applied `name` substring is carried to the RM.
+    fn has_rm_filters(&self) -> bool {
+        !self.states.is_empty()
+            || self.final_status.is_some()
+            || self.user.is_some()
+            || self.queue.is_some()
+            || self.application_type.is_some()
+            || self.tag.is_some()
+            || self.started_after.is_some()
+            || self.started_before.is_some()
+            || self.finished_after.is_some()
+            || self.finished_before.is_some()
+    }
+
     fn matches(&self, app: &AppMeta) -> bool {
         if !self.states.is_empty() && !self.states.iter().any(|s| s == &app.state) {
             return false;
@@ -851,6 +865,27 @@ impl AppsIndex {
                 WindowMeta::partial(window, 0, Some(self.cfg.retry_after), None),
             ));
         }
+        if !window.filters.has_rm_filters() {
+            // The probe proved the complete unfiltered list, so it can seed the snapshot directly.
+            // `name` is applied locally, so a complete unfiltered probe still yields exact totals and
+            // facets. The fresh `fetched_at` keeps `maybe_refresh` from launching a full fetch.
+            let snapshot = {
+                let mut inner = self.inner.lock();
+                inner.version += 1;
+                let snapshot = Arc::new(Snapshot {
+                    apps: entries,
+                    facets,
+                    fetched_at: Instant::now(),
+                    version: inner.version,
+                });
+                inner.snapshot = Some(snapshot.clone());
+                inner.last_error = None;
+                snapshot
+            };
+            let mut reply = snapshot_reply(window, &snapshot, None);
+            reply.cache = Some(CacheSource::Miss);
+            return Ok(reply);
+        }
         let mut matched: Vec<&AppEntry> = entries
             .iter()
             .filter(|entry| window.filters.matches(&entry.meta))
@@ -1279,6 +1314,62 @@ mod tests {
         }
         assert!(!query.contains("name="));
         assert!(request.preview_query(10).is_none());
+    }
+
+    #[test]
+    fn only_a_name_filter_is_applied_without_rm_filters() {
+        assert!(!AppFilters::default().has_rm_filters());
+        assert!(
+            !AppFilters {
+                name: Some("job".into()),
+                ..AppFilters::default()
+            }
+            .has_rm_filters()
+        );
+        for filters in [
+            AppFilters {
+                states: vec!["RUNNING".into()],
+                ..AppFilters::default()
+            },
+            AppFilters {
+                final_status: Some("SUCCEEDED".into()),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                user: Some("alice".into()),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                queue: Some("root.default".into()),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                application_type: Some("SPARK".into()),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                tag: Some("etl".into()),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                started_after: Some(1),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                started_before: Some(2),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                finished_after: Some(3),
+                ..AppFilters::default()
+            },
+            AppFilters {
+                finished_before: Some(4),
+                ..AppFilters::default()
+            },
+        ] {
+            assert!(filters.has_rm_filters(), "{filters:?}");
+        }
     }
 
     #[test]
