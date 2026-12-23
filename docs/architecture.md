@@ -33,7 +33,7 @@ flowchart LR
 |---|---|
 | Server | Rust 2024, Tokio and Axum; a read-only binary with embedded web assets |
 | UI | React 19, TypeScript, TanStack Start/Router/Query/Store/Table/Virtual/Pacer/Hotkeys, Vite, Tailwind CSS 4, Base UI, Motion, D3 scale/shape and ELK.js |
-| Development and verification | Bun test, Vitest coverage provider, Testing Library, Playwright, Cargo tests, Clippy and rustfmt |
+| Development and verification | Bun test, check, lint and format, Vitest coverage provider, Testing Library, Playwright, Cargo tests, Clippy and rustfmt |
 | Packaging | Maturin-built `yarn-burrow` platform wheel containing the Rust binary and embedded web assets |
 
 For the module map, cache behavior, ResourceManager HA, request flow and deeper security decisions, see [backend architecture](architecture-backend.md). The frontend/backend boundary is documented in the [API contract](contracts/api.md).

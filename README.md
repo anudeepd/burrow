@@ -68,7 +68,7 @@ The [feature guide](https://github.com/anudeepd/burrow/blob/master/docs/features
 [![TanStack Virtual](https://img.shields.io/badge/TanStack-Virtual-FF4154)](https://tanstack.com/)
 [![TanStack Pacer](https://img.shields.io/badge/TanStack-Pacer-FF4154)](https://tanstack.com/)
 [![TanStack Hotkeys](https://img.shields.io/badge/TanStack-Hotkeys-FF4154)](https://tanstack.com/)
-[![Bun 1.5](https://img.shields.io/badge/Bun-1.5-fbf0df?logo=bun&logoColor=000000)](https://bun.sh/)
+[![Bun 1.5.0](https://img.shields.io/badge/Bun-1.5.0-fbf0df?logo=bun&logoColor=000000)](https://bun.sh/)
 [![Vite 8.3](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS 4.3](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
@@ -78,7 +78,7 @@ The [feature guide](https://github.com/anudeepd/burrow/blob/master/docs/features
 |---|---|
 | Server | Rust 2024, Tokio, Axum |
 | Web UI | React 19, TypeScript, TanStack Start/Router/Query/Store/Table/Virtual/Pacer/Hotkeys, Vite, Tailwind CSS 4, Base UI, Motion, D3 scale/shape and ELK.js |
-| Development and verification | Bun test, Vitest coverage provider, Testing Library, Playwright, Cargo tests, Clippy and rustfmt |
+| Development and verification | Bun test, check, lint and format, Vitest coverage provider, Testing Library, Playwright, Cargo tests, Clippy and rustfmt |
 | Packaging | Maturin-built `yarn-burrow` platform wheel containing one Rust binary with the web UI embedded |
 
 The version badges match the project manifests and lockfiles. Bun 1.5.0 is pinned in `web/package.json` and CI for its Brotli
