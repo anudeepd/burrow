@@ -12,7 +12,7 @@
  * It deliberately does not use the router or the query layer: the embedding route passes data in and gets events out.
  */
 import { ChevronDown } from "lucide-react";
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import "../dag.css";
 import { cn } from "~/lib/cn";
@@ -764,7 +764,7 @@ export function DagView({
     [fitToView, focusNode, navOrder, step, zoomBy],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dagKeyboardRef.current!;
     element.addEventListener("keydown", onKeyDown);
     return () => element.removeEventListener("keydown", onKeyDown);
