@@ -57,7 +57,7 @@ export function DetailTableScroller({
         ref={scrollerRef}
         aria-label={ariaLabel}
         role="region"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: the scroll region must be keyboard focusable.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the scroll region must be keyboard focusable.
         tabIndex={0} //NOSONAR -- required for keyboard scrolling in Safari
         onScroll={syncCues}
         style={maxHeight ? { maxHeight } : undefined}

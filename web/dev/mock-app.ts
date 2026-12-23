@@ -67,7 +67,7 @@ async function fixture(scenario: Scenario, file: string): Promise<unknown | unde
   return await readJson(new URL(file, scenario.dir));
 }
 
-// eslint/tsc: `url` must stay in the signature — dev/mock-api.ts calls every handle* with (req, path, url).
+// Keep `url` in the signature — dev/mock-api.ts calls every handle* with (req, path, url).
 export async function handleApp(req: Request, path: string, _url: URL): Promise<Response | null> {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
 

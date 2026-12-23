@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Nodes domain tests — every fixture is the REAL payload captured from the live Hadoop 3.4.3 cluster
- * (`fixtures/rm/nodes/**`), parsed in STRICT schema mode (vitest.setup.ts), so an unknown key fails here first.
+ * (`fixtures/rm/nodes/**`), parsed in STRICT schema mode (test.setup.ts), so an unknown key fails here first.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

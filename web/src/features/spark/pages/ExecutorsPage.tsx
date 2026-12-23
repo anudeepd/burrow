@@ -467,22 +467,20 @@ export function ExecutorsPage() {
         },
         cell: ({ row }) => <Datum field="spark.executor.resourceProfileId" raw={row.original.resourceProfileId} fmt="id" />,
       },
-      ...(["peakMemoryMetrics", "resources", "attributes"] as const).map(
-        (key): ColDef<SparkExecutor> => ({
-          id: key,
-          enableSorting: false,
-          meta: {
-            label: key === "peakMemoryMetrics" ? "Peak memory metrics" : key === "resources" ? "Resources" : "Attributes",
-            defaultVisible: false,
-            exportValue: (e: SparkExecutor) => (e[key] == null ? null : JSON.stringify(e[key])),
-          },
-          cell: ({ row }) => (
-            <Datum field={`spark.executor.${key}`} raw={row.original[key]} className="font-mono text-micro break-all">
-              {row.original[key] == null ? "—" : JSON.stringify(row.original[key])}
-            </Datum>
-          ),
-        }),
-      ),
+      ...(["peakMemoryMetrics", "resources", "attributes"] as const).map((key): ColDef<SparkExecutor> => ({
+        id: key,
+        enableSorting: false,
+        meta: {
+          label: key === "peakMemoryMetrics" ? "Peak memory metrics" : key === "resources" ? "Resources" : "Attributes",
+          defaultVisible: false,
+          exportValue: (e: SparkExecutor) => (e[key] == null ? null : JSON.stringify(e[key])),
+        },
+        cell: ({ row }) => (
+          <Datum field={`spark.executor.${key}`} raw={row.original[key]} className="font-mono text-micro break-all">
+            {row.original[key] == null ? "—" : JSON.stringify(row.original[key])}
+          </Datum>
+        ),
+      })),
       {
         id: "removal",
         enableSorting: false,

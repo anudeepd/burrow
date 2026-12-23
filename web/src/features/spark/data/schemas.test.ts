@@ -2,7 +2,7 @@
 /**
  * Schema conformance against the recorded Spark REST fixtures.
  *
- * The P1 gate intends STRICT schemas everywhere (`vitest.setup.ts` enables `__BURROW_STRICT_SCHEMAS__`), but the *product*
+ * The P1 gate intends STRICT schemas everywhere (`test.setup.ts` enables `__BURROW_STRICT_SCHEMAS__`), but the *product*
  * runs in LOOSE mode: a newer Spark that adds a field must never break the UI. So the binding assertion here is that
  * every captured payload parses in loose (production) mode — strictness would flag the very drift the product tolerates.
  *

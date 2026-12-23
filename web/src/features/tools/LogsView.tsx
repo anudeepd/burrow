@@ -528,7 +528,7 @@ export function LogsView() {
                   <pre
                     ref={scrollRef}
                     role="log"
-                    // biome-ignore lint/a11y/noNoninteractiveTabindex: the pane scrolls, so keyboard users need it focusable (axe scrollable-region-focusable).
+                    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the pane scrolls, so keyboard users need it focusable (axe scrollable-region-focusable).
                     tabIndex={0} //NOSONAR -- required for keyboard scrolling in Safari
                     aria-live="off"
                     aria-label={`${selected.name}, ${byteRangeLabel(chunk.data!)}`}

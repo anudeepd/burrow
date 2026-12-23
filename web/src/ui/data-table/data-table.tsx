@@ -994,7 +994,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
           aria-rowcount={totalRows + 1}
           aria-colcount={leafCols.length + (selectable ? 1 : 0)}
           aria-activedescendant={activeRowIndex >= 0 ? rowDomId(dataOffset + activeRowIndex) : undefined}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: the native scrollport needs keyboard scrolling for overflow columns and rows.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the native scrollport needs keyboard scrolling for overflow columns and rows.
           tabIndex={0} //NOSONAR -- required for keyboard scrolling in Safari
           aria-busy={loading || undefined}
           onKeyDown={onTableKeyDown}

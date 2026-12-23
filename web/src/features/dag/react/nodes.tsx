@@ -54,7 +54,6 @@ function ProgressRow({
   let x = barX;
   const valueText = visual.segments.map((s) => `${s.label} ${s.percent.toFixed(0)}%`).join(", ");
   return (
-    // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG <g> is not interactive; role="progressbar" is what makes the bar readable by AT.
     <g
       className="burrow-dag-progress"
       role="progressbar"
@@ -370,7 +369,6 @@ export const ClusterFrame = memo(function ClusterFrame({
   dimmed: boolean;
 }) {
   return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: cluster frames are decoration; the nodes inside carry the a11y tree.
     <g className="burrow-dag-cluster-group" data-depth={depth} data-dimmed={dimmed} aria-hidden="true">
       <rect className="burrow-dag-cluster" data-depth={depth} data-dimmed={dimmed} x={x} y={y} width={width} height={height} rx={10} />
       {detail ? <title>{`${label} · ${detail}`}</title> : null}

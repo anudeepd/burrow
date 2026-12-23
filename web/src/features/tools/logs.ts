@@ -147,7 +147,7 @@ export async function fetchLogChunk(
   try {
     res = await fetch(path, { headers: { accept: "text/plain" }, signal: readSignal(signal) });
   } catch (e) {
-    const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+    const timeout = e !== null && typeof e === "object" && "name" in e && (e.name === "TimeoutError" || e.name === "AbortError");
     const message = timeout ? `Timed out reading ${logFilePath(file)}` : `Cannot reach Burrow to read ${logFilePath(file)}`;
     recordFailure(message);
     throw new ApiError(message, timeout ? "timeout" : "network", null, "network");

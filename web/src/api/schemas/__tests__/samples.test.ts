@@ -74,7 +74,7 @@ import userInfo from "~/api/schemas/samples/user-info.json";
 import type { z } from "zod";
 
 /**
- * Every captured upstream sample must parse in STRICT mode (`vitest.setup.ts` sets `__BURROW_STRICT_SCHEMAS__`), which is the
+ * Every captured upstream sample must parse in STRICT mode (`test.setup.ts` sets `__BURROW_STRICT_SCHEMAS__`), which is the
  * P1 gate in miniature: an upstream key the schema does not know about fails here instead of being silently preserved.
  */
 const CASES: { file: string; schema: z.ZodType; sample: unknown }[] = [

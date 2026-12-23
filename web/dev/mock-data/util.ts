@@ -44,7 +44,7 @@ export function seedOf(...parts: number[]): number {
 export const pad = (n: number, w: number) => String(n).padStart(w, "0");
 
 /** Java Long.MAX_VALUE as emitted by Hadoop (JS rounds it, which is what any JS client sees anyway). */
-// biome-ignore lint/correctness/noPrecisionLoss: Hadoop emits Java Long.MAX_VALUE verbatim; every JS client rounds it identically
+// eslint-disable-next-line no-loss-of-precision -- Hadoop emits Java Long.MAX_VALUE verbatim; every JS client rounds it identically
 export const LONG_MAX = 9223372036854775807;
 
 export interface Bounds {

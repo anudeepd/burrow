@@ -100,11 +100,15 @@ describe("DAG corpus", () => {
     const size = Math.ceil(goldens.length / 4);
     for (let i = 0; i < goldens.length; i += size) chunks.push(goldens.slice(i, i + size));
     for (const [index, chunk] of chunks.entries()) {
-      it(`${version} renders and lays out goldens ${index + 1}/${chunks.length} (${chunk.length} files)`, {
-        timeout: 240_000,
-      }, async () => {
-        await checkAll(chunk);
-      });
+      it(
+        `${version} renders and lays out goldens ${index + 1}/${chunks.length} (${chunk.length} files)`,
+        {
+          timeout: 240_000,
+        },
+        async () => {
+          await checkAll(chunk);
+        },
+      );
     }
   }
 });

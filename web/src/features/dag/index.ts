@@ -33,25 +33,10 @@ export {
 } from "./metrics";
 export type { FlowReading, ProgressSegments, StageMetric, StageMetricInput, StageStatus } from "./metrics";
 
-export {
-  FLASH_MS,
-  JUMP_PP,
-  JUMP_TWEEN_MS,
-  TWEEN_MS,
-  accumulateTotals,
-  diffProgress,
-  stageVisual,
-  weightedPercent,
-} from "./progress-diff";
+export { FLASH_MS, JUMP_PP, JUMP_TWEEN_MS, TWEEN_MS, accumulateTotals, diffProgress, stageVisual, weightedPercent } from "./progress-diff";
 export type { DiffPlan, NodeUpdate, StageVisual } from "./progress-diff";
 
-export {
-  DEFAULT_PROGRESS,
-  createSimulator,
-  pendingMetrics,
-  simulatedCompletion,
-  syntheticDag,
-} from "./simulate";
+export { DEFAULT_PROGRESS, createSimulator, pendingMetrics, simulatedCompletion, syntheticDag } from "./simulate";
 export type { ProgressConfig, Simulator, SyntheticOptions } from "./simulate";
 
 export {
