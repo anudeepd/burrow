@@ -1,12 +1,17 @@
 """Window functions in SQL text (rank, running sum, lag), CTE + subquery; several SQL executions."""
+
 MASTER = "local[2]"
 SNAPSHOT = {"env": True}
 
 
 def run(spark, cap):
     import random
+
     random.seed(3)
-    rows = [(i, f"dept{i % 5}", random.randint(1000, 9000), 2020 + i % 4) for i in range(2000)]
+    rows = [
+        (i, f"dept{i % 5}", random.randint(1000, 9000), 2020 + i % 4)
+        for i in range(2000)
+    ]
     df = spark.createDataFrame(rows, ["id", "dept", "sal", "yr"])
     df.createOrReplaceTempView("emp")
     spark.sql("""SELECT id, dept, sal,

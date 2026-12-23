@@ -2,6 +2,7 @@
 
 Knobs: --duration --batch-seconds --batches --items-per-batch --partitions.
 """
+
 import tempfile
 
 from pyspark.streaming import StreamingContext
@@ -24,7 +25,10 @@ ssc.checkpoint(tempfile.mkdtemp(prefix="burrow-dstream-checkpoint-"))
 
 queued_batches = [
     sc.parallelize(
-        [("key-%d" % ((batch + offset) % 8), 1) for offset in range(args.items_per_batch)],
+        [
+            ("key-%d" % ((batch + offset) % 8), 1)
+            for offset in range(args.items_per_batch)
+        ],
         args.partitions,
     )
     for batch in range(args.batches)

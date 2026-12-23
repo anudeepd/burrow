@@ -102,8 +102,7 @@ export async function handleApp(req: Request, path: string, _url: URL): Promise<
   if (attemptDetail) {
     const attemptId = decodeURIComponent(attemptDetail[1]!);
     const attempts = (await fixture(scenario, "appattempts.json")) as
-      | { appAttempts?: { appAttempt?: Array<Record<string, unknown>> } }
-      | undefined;
+      { appAttempts?: { appAttempt?: Array<Record<string, unknown>> } } | undefined;
     const attempt = attempts?.appAttempts?.appAttempt?.find((row) => row.appAttemptId === attemptId);
     if (!attempt) return errorResponse("not_found", `Application attempt '${attemptId}' does not exist.`, 404);
     // The captured list carries the ID, state, AM container, and timestamps; preserve only those facts instead of

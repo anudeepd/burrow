@@ -1,5 +1,6 @@
 """Python UDFs (BatchEvalPython plan nodes, Python worker memory) + RDD mapPartitions with a Python closure.
 Knobs: --rows --udf-sleep-ms (per row) --sleep."""
+
 import time
 
 from pyspark.sql import functions as F
@@ -28,8 +29,16 @@ def collatz(n):
     return steps
 
 
-df = spark.range(args.rows).withColumn("bucket", bucket("id")).withColumn("steps", collatz("id"))
-agg = df.groupBy("bucket").agg(F.max("steps").alias("max_steps"), F.count("*").alias("n")).orderBy("bucket")
+df = (
+    spark.range(args.rows)
+    .withColumn("bucket", bucket("id"))
+    .withColumn("steps", collatz("id"))
+)
+agg = (
+    df.groupBy("bucket")
+    .agg(F.max("steps").alias("max_steps"), F.count("*").alias("n"))
+    .orderBy("bucket")
+)
 rows = agg.collect()
 pause(args.sleep)
 

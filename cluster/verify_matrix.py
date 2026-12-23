@@ -7,6 +7,7 @@ The cluster must already be up. The script submits workloads sequentially, waits
 finished application through the Spark History Server, and writes a local JSON report under `.cluster/`.
 Use a different PySpark runtime by starting the cluster with `BURROW_SPARK_PYTHON`.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -119,7 +120,9 @@ def check_live_streaming(rm: str, app_id: str, timeout: int = 60) -> dict:
         if status == 200 and isinstance(statistics, dict):
             status, batches, detail = json_get(f"{app_base}/streaming/batches")
             if status != 200 or not isinstance(batches, list):
-                raise RuntimeError(f"{app_id} live streaming batches: HTTP {status} {detail}")
+                raise RuntimeError(
+                    f"{app_id} live streaming batches: HTTP {status} {detail}"
+                )
             return {"statistics": "object", "batches": len(batches)}
         last = f"{status} {detail}"
         time.sleep(1)
@@ -152,7 +155,9 @@ def check_connect(base: str, app_id: str) -> dict:
     if status != 200 or not isinstance(operation_detail, dict):
         raise RuntimeError(f"{app_id} connect operation detail: HTTP {status} {detail}")
     if operation_detail.get("operationId") != operation.get("operationId"):
-        raise RuntimeError(f"{app_id} connect operation detail returned a different operation")
+        raise RuntimeError(
+            f"{app_id} connect operation detail returned a different operation"
+        )
     return {
         "sessions": len(sessions),
         "operations": len(operations),
@@ -162,24 +167,106 @@ def check_connect(base: str, app_id: str) -> dict:
 
 def cases(version: str) -> list[dict]:
     common = [
-        ("rdd-wordcount", "wordcount_rdd", ["--lines", "2000", "--vocab", "100", "--partitions", "3", "--iterations", "1"], "SUCCEEDED"),
-        ("df-join-aqe", "df_join_aqe", ["--rows", "20000", "--customers", "100", "--sleep", "0"], "SUCCEEDED"),
-        ("window-sql", "window_sql", ["--rows", "10000", "--groups", "10"], "SUCCEEDED"),
+        (
+            "rdd-wordcount",
+            "wordcount_rdd",
+            [
+                "--lines",
+                "2000",
+                "--vocab",
+                "100",
+                "--partitions",
+                "3",
+                "--iterations",
+                "1",
+            ],
+            "SUCCEEDED",
+        ),
+        (
+            "df-join-aqe",
+            "df_join_aqe",
+            ["--rows", "20000", "--customers", "100", "--sleep", "0"],
+            "SUCCEEDED",
+        ),
+        (
+            "window-sql",
+            "window_sql",
+            ["--rows", "10000", "--groups", "10"],
+            "SUCCEEDED",
+        ),
         ("sql-cache-union", "sql_cache_union", ["--rows", "10000"], "SUCCEEDED"),
         ("python-udf", "udf_python", ["--rows", "5000"], "SUCCEEDED"),
-        ("broadcast-join", "broadcast_join", ["--rows", "20000", "--dim-rows", "100"], "SUCCEEDED"),
-        ("task-retries", "task_retries", ["--rows", "400", "--partitions", "4"], "SUCCEEDED"),
+        (
+            "broadcast-join",
+            "broadcast_join",
+            ["--rows", "20000", "--dim-rows", "100"],
+            "SUCCEEDED",
+        ),
+        (
+            "task-retries",
+            "task_retries",
+            ["--rows", "400", "--partitions", "4"],
+            "SUCCEEDED",
+        ),
         ("job-failed", "failing_job", ["--mode", "task", "--good-jobs", "1"], "FAILED"),
-        ("stage-retry", "stage_retry_demo", ["--cluster-data-dir", str(ROOT / ".cluster" / "state" / "data"), "--user", "alice", "--timeout", "60"], "SUCCEEDED"),
-        ("shared-stages-multijob", "shared_stages_multijob", ["--rows", "1000"], "SUCCEEDED"),
+        (
+            "stage-retry",
+            "stage_retry_demo",
+            [
+                "--cluster-data-dir",
+                str(ROOT / ".cluster" / "state" / "data"),
+                "--user",
+                "alice",
+                "--timeout",
+                "60",
+            ],
+            "SUCCEEDED",
+        ),
+        (
+            "shared-stages-multijob",
+            "shared_stages_multijob",
+            ["--rows", "1000"],
+            "SUCCEEDED",
+        ),
         ("barrier-scopes", "barrier_scopes", [], "SUCCEEDED"),
         ("big-dag", "big_dag", [], "SUCCEEDED"),
-        ("dstream", "dstream_queue", ["--duration", "20", "--batch-seconds", "2", "--batches", "10", "--items-per-batch", "20"], "SUCCEEDED"),
-        ("structured-streaming", "structured_streaming_rate", ["--duration", "20", "--rows-per-second", "100", "--trigger-seconds", "2"], "SUCCEEDED"),
-        ("long-running", "long_running", ["--duration", "15", "--task-ms", "20", "--rows", "2000", "--tick", "0.1"], "SUCCEEDED"),
+        (
+            "dstream",
+            "dstream_queue",
+            [
+                "--duration",
+                "20",
+                "--batch-seconds",
+                "2",
+                "--batches",
+                "10",
+                "--items-per-batch",
+                "20",
+            ],
+            "SUCCEEDED",
+        ),
+        (
+            "structured-streaming",
+            "structured_streaming_rate",
+            ["--duration", "20", "--rows-per-second", "100", "--trigger-seconds", "2"],
+            "SUCCEEDED",
+        ),
+        (
+            "long-running",
+            "long_running",
+            ["--duration", "15", "--task-ms", "20", "--rows", "2000", "--tick", "0.1"],
+            "SUCCEEDED",
+        ),
     ]
     if version.startswith("4.3"):
-        common.append(("spark-connect", "connect_demo", ["--rows", "2000", "--sleep", "10"], "SUCCEEDED"))
+        common.append(
+            (
+                "spark-connect",
+                "connect_demo",
+                ["--rows", "2000", "--sleep", "10"],
+                "SUCCEEDED",
+            )
+        )
     return [
         {"name": name, "workload": workload, "args": args, "expected": expected}
         for name, workload, args, expected in common
@@ -197,7 +284,11 @@ def main() -> None:
     version = endpoints["sparkVersion"]
     shs = endpoints["sparkHistory"]["webapp"]
     selected = set(args.only.split(",")) if args.only else None
-    report = {"sparkVersion": version, "startedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cases": []}
+    report = {
+        "sparkVersion": version,
+        "startedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "cases": [],
+    }
 
     for case in cases(version):
         if selected is not None and case["name"] not in selected:
@@ -213,13 +304,19 @@ def main() -> None:
             wait_timeout=args.timeout,
         )
         if case["name"] == "dstream":
-            result["liveStreaming"] = check_live_streaming(endpoints["rm"]["webapp"], submitted["appId"])
+            result["liveStreaming"] = check_live_streaming(
+                endpoints["rm"]["webapp"], submitted["appId"]
+            )
         final = cluster.wait_app(submitted["appId"], args.timeout)
         state = final["state"]
         final_status = final["finalStatus"]
-        result.update({"appId": submitted["appId"], "state": state, "finalStatus": final_status})
+        result.update(
+            {"appId": submitted["appId"], "state": state, "finalStatus": final_status}
+        )
         if state != "FINISHED" or final_status != case["expected"]:
-            raise RuntimeError(f"{case['name']} ended {state}/{final_status}; expected FINISHED/{case['expected']}")
+            raise RuntimeError(
+                f"{case['name']} ended {state}/{final_status}; expected FINISHED/{case['expected']}"
+            )
         checks = check_common(shs, submitted["appId"])
         if case["name"] == "spark-connect":
             checks["connect"] = check_connect(shs, submitted["appId"])

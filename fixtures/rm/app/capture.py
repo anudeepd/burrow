@@ -16,6 +16,7 @@ Endpoints captured (relative to /ws/v1/cluster/):
     apps/{id}/appattempts/{at}/containers/{c}  -> container-<c>.json
     apps/{id}/{state,priority,queue,timeouts,statistics,appactivities}
 """
+
 from __future__ import annotations
 
 import argparse
@@ -65,21 +66,30 @@ def main() -> int:
     fetch("apps?deSelects=resourceRequests", "apps.json")
     fetch(f"apps/{a.app_id}", "app.json")
     attempts_body = fetch(f"apps/{a.app_id}/appattempts", "appattempts.json")
-    for rel in ("state", "priority", "queue", "timeouts", "statistics", "appactivities"):
+    for rel in (
+        "state",
+        "priority",
+        "queue",
+        "timeouts",
+        "statistics",
+        "appactivities",
+    ):
         fetch(f"apps/{a.app_id}/{rel}", f"{rel}.json")
 
     attempts: list[str] = []
     if attempts_body:
         try:
             doc = json.loads(attempts_body)
-            entries = (((doc.get("appAttempts") or {}).get("appAttempt")) or [])
+            entries = ((doc.get("appAttempts") or {}).get("appAttempt")) or []
             entries = entries if isinstance(entries, list) else [entries]
             attempts = [e["appAttemptId"] for e in entries if e.get("appAttemptId")]
         except (ValueError, KeyError, TypeError) as e:
             print(f"  ! could not parse attempts: {e}", file=sys.stderr)
 
     for at in attempts:
-        body = fetch(f"apps/{a.app_id}/appattempts/{at}/containers", f"containers-{at}.json")
+        body = fetch(
+            f"apps/{a.app_id}/appattempts/{at}/containers", f"containers-{at}.json"
+        )
         if not body:
             continue
         try:
@@ -91,7 +101,10 @@ def main() -> int:
         for c in conts[:3]:
             cid = c.get("containerId")
             if cid:
-                fetch(f"apps/{a.app_id}/appattempts/{at}/containers/{cid}", f"container-{at}-{cid}.json")
+                fetch(
+                    f"apps/{a.app_id}/appattempts/{at}/containers/{cid}",
+                    f"container-{at}-{cid}.json",
+                )
 
     manifest = out / "MANIFEST.json"
     prev = {}

@@ -2,6 +2,7 @@
 
 Knobs: --rows --partitions --sleep.
 """
+
 from pyspark import TaskContext
 
 from _common import pause, parser, session, summary

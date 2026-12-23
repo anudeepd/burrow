@@ -36,13 +36,17 @@ def synchronized_version(contents: dict[Path, str]) -> str:
     project_text = contents[Path("pyproject.toml")]
     project_name = section_value(project_text, "project", "name")
     project_version = section_value(project_text, "project", "version")
-    workspace_version = section_value(contents[Path("Cargo.toml")], "workspace.package", "version")
+    workspace_version = section_value(
+        contents[Path("Cargo.toml")], "workspace.package", "version"
+    )
     lock_entries = re.findall(
         r'(?m)^\[\[package\]\]\r?\nname = "([^"]+)"\r?\nversion = "([^"]+)"$',
         contents[Path("Cargo.lock")],
     )
     lock_versions = {
-        name: version for name, version in lock_entries if name in {"burrow", "burrow-core"}
+        name: version
+        for name, version in lock_entries
+        if name in {"burrow", "burrow-core"}
     }
     dependency = re.search(
         r'(?m)^burrow-core = \{\s*version = "([^"]+)"',
@@ -58,12 +62,17 @@ def synchronized_version(contents: dict[Path, str]) -> str:
         "burrow-core dependency": dependency.group(1),
     }
     if project_name != "yarn-burrow":
-        raise SystemExit(f"Expected Python distribution yarn-burrow, got {project_name!r}")
+        raise SystemExit(
+            f"Expected Python distribution yarn-burrow, got {project_name!r}"
+        )
     if not VERSION_RE.fullmatch(project_version):
-        raise SystemExit(f"Expected a stable MAJOR.MINOR.PATCH version, got {project_version!r}")
+        raise SystemExit(
+            f"Expected a stable MAJOR.MINOR.PATCH version, got {project_version!r}"
+        )
     if (
         len(lock_versions) != 2
-        or {name for name, _ in lock_entries} & {"burrow", "burrow-core"} != {"burrow", "burrow-core"}
+        or {name for name, _ in lock_entries} & {"burrow", "burrow-core"}
+        != {"burrow", "burrow-core"}
         or len(set(versions.values())) != 1
     ):
         raise SystemExit(f"Release versions are not synchronized: {versions}")
@@ -83,7 +92,9 @@ def next_version(root: Path, bump: str = "patch") -> str:
 
 def set_version(root: Path, version: str) -> None:
     if not VERSION_RE.fullmatch(version):
-        raise SystemExit(f"Expected a stable MAJOR.MINOR.PATCH version, got {version!r}")
+        raise SystemExit(
+            f"Expected a stable MAJOR.MINOR.PATCH version, got {version!r}"
+        )
 
     contents = manifest_text(root)
     synchronized_version(contents)
@@ -99,37 +110,56 @@ def set_version(root: Path, version: str) -> None:
             1,
         ),
         Path("Cargo.lock"): (
-            re.compile(r'(?m)^(\[\[package\]\]\nname = "(?:burrow|burrow-core)"\nversion = ")[^"]+("$)'),
+            re.compile(
+                r'(?m)^(\[\[package\]\]\nname = "(?:burrow|burrow-core)"\nversion = ")[^"]+("$)'
+            ),
             version,
             2,
         ),
         Path("crates/burrow/Cargo.toml"): (
-            re.compile(r'(?m)^(burrow-core = \{ version = ")[^"]+(", path = "\.\./burrow-core" \})$'),
+            re.compile(
+                r'(?m)^(burrow-core = \{ version = ")[^"]+(", path = "\.\./burrow-core" \})$'
+            ),
             version,
             1,
         ),
     }
     updated: dict[Path, str] = {}
     for path, (pattern, replacement, expected_count) in substitutions.items():
-        text, count = pattern.subn(lambda match: f"{match.group(1)}{replacement}{match.group(2)}", contents[path])
+        text, count = pattern.subn(
+            lambda match: f"{match.group(1)}{replacement}{match.group(2)}",
+            contents[path],
+        )
         if count != expected_count:
-            raise SystemExit(f"Expected {expected_count} version field(s) in {path}, found {count}")
+            raise SystemExit(
+                f"Expected {expected_count} version field(s) in {path}, found {count}"
+            )
         updated[path] = text
 
     expected_versions = synchronized_version(updated)
     if expected_versions != version:
-        raise SystemExit(f"Version update left inconsistent manifests at {expected_versions!r}")
+        raise SystemExit(
+            f"Version update left inconsistent manifests at {expected_versions!r}"
+        )
     for path, text in updated.items():
         (root / path).write_text(text)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Read or synchronize Burrow's release version.")
+    parser = argparse.ArgumentParser(
+        description="Read or synchronize Burrow's release version."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("current", help="print the synchronized current version")
-    next_command = commands.add_parser("next", help="print the next version for a selected bump")
-    next_command.add_argument("--bump", choices=("patch", "minor", "major"), default="patch")
-    set_command = commands.add_parser("set", help="set the synchronized version in all manifests")
+    next_command = commands.add_parser(
+        "next", help="print the next version for a selected bump"
+    )
+    next_command.add_argument(
+        "--bump", choices=("patch", "minor", "major"), default="patch"
+    )
+    set_command = commands.add_parser(
+        "set", help="set the synchronized version in all manifests"
+    )
     set_command.add_argument("version")
     args = parser.parse_args()
 

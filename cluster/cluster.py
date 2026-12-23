@@ -11,6 +11,7 @@
 
 Python stdlib only. Every network wait and subprocess has a timeout.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -77,17 +78,53 @@ SCHEDULER_CLASSES = {
 # path, capacity %, max-capacity %, max-am-resource-percent, submit ACL, admin ACL, extra props
 QUEUES = [
     dict(path="root", capacity=100, maxCapacity=100, submit=" ", admin=USER),
-    dict(path="root.default", capacity=30, maxCapacity=100, amPercent=0.5, submit="*", admin=USER, ordering="fifo"),
-    dict(path="root.etl", capacity=65, maxCapacity=100, submit=" ", admin=f"{USER},alice"),
-    dict(path="root.etl.ingest", capacity=60, maxCapacity=100, amPercent=0.5, submit="alice,bob", admin=f"{USER},alice",
-         ordering="fair", priority=5),
-    dict(path="root.etl.transform", capacity=40, maxCapacity=100, amPercent=0.5, submit="bob,carol", admin=f"{USER},bob"),
+    dict(
+        path="root.default",
+        capacity=30,
+        maxCapacity=100,
+        amPercent=0.5,
+        submit="*",
+        admin=USER,
+        ordering="fifo",
+    ),
+    dict(
+        path="root.etl", capacity=65, maxCapacity=100, submit=" ", admin=f"{USER},alice"
+    ),
+    dict(
+        path="root.etl.ingest",
+        capacity=60,
+        maxCapacity=100,
+        amPercent=0.5,
+        submit="alice,bob",
+        admin=f"{USER},alice",
+        ordering="fair",
+        priority=5,
+    ),
+    dict(
+        path="root.etl.transform",
+        capacity=40,
+        maxCapacity=100,
+        amPercent=0.5,
+        submit="bob,carol",
+        admin=f"{USER},bob",
+    ),
     # adhoc: a deliberately tiny queue (5 % => ~153 MB of the 3072 MB DEFAULT partition) so that no 768 MB Spark
     # AM container can ever be assigned here — every app submitted to it stays ACCEPTED forever, which is the
     # `accepted_pending` scenario (an ApplicationMaster that is never granted).
-    dict(path="root.adhoc", capacity=5, maxCapacity=5, amPercent=0.05, submit="*", admin=USER),
+    dict(
+        path="root.adhoc",
+        capacity=5,
+        maxCapacity=5,
+        amPercent=0.05,
+        submit="*",
+        admin=USER,
+    ),
 ]
-LEAVES = [q["path"] for q in QUEUES if not any(o["path"].startswith(q["path"] + ".") for o in QUEUES)]
+LEAVES = [
+    q["path"]
+    for q in QUEUES
+    if not any(o["path"].startswith(q["path"] + ".") for o in QUEUES)
+]
 
 
 def log(msg: str) -> None:
@@ -100,7 +137,9 @@ def die(msg: str, code: int = 1):
 
 
 # --- tiny HTTP helpers -----------------------------------------------------------------------------------------------
-def http_get(url: str, timeout: float = 5, headers: dict | None = None) -> tuple[int, bytes, dict]:
+def http_get(
+    url: str, timeout: float = 5, headers: dict | None = None
+) -> tuple[int, bytes, dict]:
     req = urllib.request.Request(url, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -134,13 +173,23 @@ def wait_for(pred, timeout: float, what: str, interval: float = 1.0):
         except Exception as e:  # noqa: BLE001
             last = e
         time.sleep(interval)
-    raise TimeoutError(f"timed out after {timeout:.0f}s waiting for {what} (last: {last!r})")
+    raise TimeoutError(
+        f"timed out after {timeout:.0f}s waiting for {what} (last: {last!r})"
+    )
 
 
 # --- environment ----------------------------------------------------------------------------------------------------
 def spark_home() -> Path:
-    r = subprocess.run([str(VENV_PY), "-c", "import pyspark,os;print(os.path.dirname(pyspark.__file__))"],
-                       capture_output=True, text=True, timeout=60)
+    r = subprocess.run(
+        [
+            str(VENV_PY),
+            "-c",
+            "import pyspark,os;print(os.path.dirname(pyspark.__file__))",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
     if r.returncode:
         die(f"pyspark missing from {VENV_PY}: {r.stderr}")
     return Path(r.stdout.strip())
@@ -158,9 +207,14 @@ def base_env(conf: Path | None = None) -> dict:
     conf = conf or (STATE / "conf")
     env = dict(os.environ)
     env.update(
-        JAVA_HOME=str(JAVA_HOME), HADOOP_HOME=str(HADOOP_HOME), HADOOP_PREFIX=str(HADOOP_HOME),
-        HADOOP_CONF_DIR=str(conf), YARN_CONF_DIR=str(conf), SPARK_HOME=str(sh),
-        SPARK_CONF_DIR=str(STATE / "spark-conf"), BURROW_CLUSTER="1",
+        JAVA_HOME=str(JAVA_HOME),
+        HADOOP_HOME=str(HADOOP_HOME),
+        HADOOP_PREFIX=str(HADOOP_HOME),
+        HADOOP_CONF_DIR=str(conf),
+        YARN_CONF_DIR=str(conf),
+        SPARK_HOME=str(sh),
+        SPARK_CONF_DIR=str(STATE / "spark-conf"),
+        BURROW_CLUSTER="1",
     )
     env["PATH"] = f"{JAVA_HOME}/bin:{HADOOP_HOME}/bin:{env.get('PATH', '')}"
     env.pop("HADOOP_USER_NAME", None)
@@ -191,10 +245,20 @@ def render_tpl(name: str, tokens: dict) -> str:
 def capacity_scheduler_xml() -> str:
     P = "yarn.scheduler.capacity."
     props = [
-        (P + "maximum-applications", 10000), (P + "maximum-am-resource-percent", 0.3),
-        (P + "resource-calculator", "org.apache.hadoop.yarn.util.resource.DefaultResourceCalculator"),
-        (P + "node-locality-delay", 0), (P + "queue-mappings-override.enable", "false"),
-        (P + "root.queues", ",".join(q["path"].split(".")[-1] for q in QUEUES if q["path"].count(".") == 1)),
+        (P + "maximum-applications", 10000),
+        (P + "maximum-am-resource-percent", 0.3),
+        (
+            P + "resource-calculator",
+            "org.apache.hadoop.yarn.util.resource.DefaultResourceCalculator",
+        ),
+        (P + "node-locality-delay", 0),
+        (P + "queue-mappings-override.enable", "false"),
+        (
+            P + "root.queues",
+            ",".join(
+                q["path"].split(".")[-1] for q in QUEUES if q["path"].count(".") == 1
+            ),
+        ),
         (P + "root.etl.queues", "ingest,transform"),
     ]
     if USER_METRICS:
@@ -206,23 +270,40 @@ def capacity_scheduler_xml() -> str:
     for lbl, _ in NODE_LABELS:
         props.append((P + f"root.accessible-node-labels.{lbl}.capacity", 100))
         props.append((P + f"root.accessible-node-labels.{lbl}.maximum-capacity", 100))
-    for parent in {q["path"] for q in QUEUES if any(o["path"].startswith(q["path"] + ".") for o in QUEUES)} | {"root"}:
-        kids = [q for q in QUEUES if q["path"] != parent and q["path"].rsplit(".", 1)[0] == parent]
+    for parent in {
+        q["path"]
+        for q in QUEUES
+        if any(o["path"].startswith(q["path"] + ".") for o in QUEUES)
+    } | {"root"}:
+        kids = [
+            q
+            for q in QUEUES
+            if q["path"] != parent and q["path"].rsplit(".", 1)[0] == parent
+        ]
         if kids:
             assert sum(k["capacity"] for k in kids) == 100, (
                 f"children of {parent} must sum to 100, got {sum(k['capacity'] for k in kids)}: "
-                f"{[(k['path'], k['capacity']) for k in kids]}")
+                f"{[(k['path'], k['capacity']) for k in kids]}"
+            )
     for q in QUEUES:
         qp = P + q["path"] + "."
-        props += [(qp + "state", "RUNNING"), (qp + "acl_submit_applications", q["submit"]),
-                  (qp + "acl_administer_queue", q["admin"])]
+        props += [
+            (qp + "state", "RUNNING"),
+            (qp + "acl_submit_applications", q["submit"]),
+            (qp + "acl_administer_queue", q["admin"]),
+        ]
         if q["path"] == "root":
             continue
         # CapacityScheduler REQUIRES the capacities of a parent's children to sum to exactly 100 (0 also
         # allowed) — "Illegal capacity sum of 0.75 for children of queue root for label=." otherwise
-        assert 0 <= q["capacity"] <= q["maxCapacity"], f"{q['path']}: capacity > maxCapacity"
-        props += [(qp + "capacity", q["capacity"]), (qp + "maximum-capacity", q["maxCapacity"]),
-                  (qp + "user-limit-factor", 3)]
+        assert 0 <= q["capacity"] <= q["maxCapacity"], (
+            f"{q['path']}: capacity > maxCapacity"
+        )
+        props += [
+            (qp + "capacity", q["capacity"]),
+            (qp + "maximum-capacity", q["maxCapacity"]),
+            (qp + "user-limit-factor", 3),
+        ]
         if "amPercent" in q:
             props.append((qp + "maximum-am-resource-percent", q["amPercent"]))
         if "ordering" in q:
@@ -233,7 +314,12 @@ def capacity_scheduler_xml() -> str:
         props.append((qp + "accessible-node-labels", "*"))
         for lbl, _ in NODE_LABELS:
             props.append((qp + f"accessible-node-labels.{lbl}.capacity", q["capacity"]))
-            props.append((qp + f"accessible-node-labels.{lbl}.maximum-capacity", q["maxCapacity"]))
+            props.append(
+                (
+                    qp + f"accessible-node-labels.{lbl}.maximum-capacity",
+                    q["maxCapacity"],
+                )
+            )
     body = "\n".join(prop(k, v) for k, v in props)
     return f'<?xml version="1.0"?>\n<configuration>\n{body}\n</configuration>\n'
 
@@ -242,6 +328,7 @@ def fair_scheduler_xml() -> str:
     def acl(s: str) -> str:
         s = s.strip()
         return "*" if s == "*" else (" " if not s else s.replace(",", ",") + " ")
+
     return f"""<?xml version="1.0"?>
 <allocations>
   <queue name="default"><weight>3</weight><schedulingPolicy>fair</schedulingPolicy><aclSubmitApps>*</aclSubmitApps><aclAdministerApps>{USER}</aclAdministerApps></queue>
@@ -264,14 +351,18 @@ def sched_props(scheduler: str, conf: Path) -> tuple[str, str]:
             prop("yarn.node-labels.enabled", "true"),
             prop("yarn.node-labels.configuration-type", "centralized"),
             prop("yarn.node-labels.fs-store.root-dir", f"file://{DATA}/node-labels"),
-            prop("yarn.scheduler.configuration.store.class", "memory"),  # => /ws/v1/cluster/scheduler-conf works
+            prop(
+                "yarn.scheduler.configuration.store.class", "memory"
+            ),  # => /ws/v1/cluster/scheduler-conf works
         ]
         sp = [prop("yarn.scheduler.capacity.queue-mappings-override.enable", "false")]
     elif scheduler == "fair":
-        sp = [prop("yarn.scheduler.fair.allocation.file", f"{conf}/fair-scheduler.xml"),
-              prop("yarn.scheduler.fair.user-as-default-queue", "false"),
-              prop("yarn.scheduler.fair.assignmultiple", "false"),
-              prop("yarn.scheduler.fair.sizebasedweight", "false")]
+        sp = [
+            prop("yarn.scheduler.fair.allocation.file", f"{conf}/fair-scheduler.xml"),
+            prop("yarn.scheduler.fair.user-as-default-queue", "false"),
+            prop("yarn.scheduler.fair.assignmultiple", "false"),
+            prop("yarn.scheduler.fair.sizebasedweight", "false"),
+        ]
     else:
         sp = []
     return "\n".join(sp), "\n".join(labels)
@@ -280,22 +371,24 @@ def sched_props(scheduler: str, conf: Path) -> tuple[str, str]:
 def nm_props(i: int) -> str:
     ip = NM_IPS[i]
     n = i + 1
-    return "\n".join([
-        prop("yarn.nodemanager.hostname", ip),
-        prop("yarn.nodemanager.address", f"{ip}:8041"),
-        prop("yarn.nodemanager.localizer.address", f"{ip}:8040"),
-        prop("yarn.nodemanager.webapp.address", f"{ip}:8042"),
-        prop("yarn.nodemanager.local-dirs", f"{DATA}/nm{n}-local"),
-        prop("yarn.nodemanager.log-dirs", f"{DATA}/nm{n}-logs"),
-        prop("yarn.nodemanager.admin-env", "MALLOC_ARENA_MAX=$MALLOC_ARENA_MAX"),
-        # NOTE: do NOT add SPARK_LOCAL_IP=<ip> to yarn.nodemanager.admin-env. YARN's Apps.addToEnvironment
-        # APPENDS to an existing value with ':' (Apps.java), and Spark's AM propagates every SPARK_* env var
-        # from its own environment to the executor containers -> executors would get
-        # SPARK_LOCAL_IP="127.0.0.x:127.0.0.x" and die with
-        # `UnknownHostException: 127.0.0.x:127.0.0.x: invalid IPv6 address literal` (SparkExitCode 1, then
-        # "Max number of executor failures (4) reached"). Spark's own address detection is used instead.
-        prop("mapreduce.shuffle.port", 13562 + i),
-    ])
+    return "\n".join(
+        [
+            prop("yarn.nodemanager.hostname", ip),
+            prop("yarn.nodemanager.address", f"{ip}:8041"),
+            prop("yarn.nodemanager.localizer.address", f"{ip}:8040"),
+            prop("yarn.nodemanager.webapp.address", f"{ip}:8042"),
+            prop("yarn.nodemanager.local-dirs", f"{DATA}/nm{n}-local"),
+            prop("yarn.nodemanager.log-dirs", f"{DATA}/nm{n}-logs"),
+            prop("yarn.nodemanager.admin-env", "MALLOC_ARENA_MAX=$MALLOC_ARENA_MAX"),
+            # NOTE: do NOT add SPARK_LOCAL_IP=<ip> to yarn.nodemanager.admin-env. YARN's Apps.addToEnvironment
+            # APPENDS to an existing value with ':' (Apps.java), and Spark's AM propagates every SPARK_* env var
+            # from its own environment to the executor containers -> executors would get
+            # SPARK_LOCAL_IP="127.0.0.x:127.0.0.x" and die with
+            # `UnknownHostException: 127.0.0.x:127.0.0.x: invalid IPv6 address literal` (SparkExitCode 1, then
+            # "Max number of executor failures (4) reached"). Spark's own address detection is used instead.
+            prop("mapreduce.shuffle.port", 13562 + i),
+        ]
+    )
 
 
 def spark_defaults(sh: Path) -> str:
@@ -344,7 +437,16 @@ def setup(scheduler: str = "capacity", wipe_data: bool = False) -> None:
     sh = spark_home()
     if wipe_data and DATA.exists():
         shutil.rmtree(DATA)
-    for d in ["app-logs", "spark-events", "staging", "jhs/intermediate", "jhs/done", "mr-staging", "hadoop-tmp", "submit"]:
+    for d in [
+        "app-logs",
+        "spark-events",
+        "staging",
+        "jhs/intermediate",
+        "jhs/done",
+        "mr-staging",
+        "hadoop-tmp",
+        "submit",
+    ]:
         (DATA / d).mkdir(parents=True, exist_ok=True)
     for i in range(3):
         (DATA / f"nm{i + 1}-local").mkdir(parents=True, exist_ok=True)
@@ -359,10 +461,19 @@ def setup(scheduler: str = "capacity", wipe_data: bool = False) -> None:
         c = STATE / name
         c.mkdir(parents=True, exist_ok=True)
         sp, lp = sched_props(scheduler, STATE / "conf")
-        tok = dict(DATA=DATA, CONF=c, JAVA_HOME=JAVA_HOME, HADOOP_HOME=HADOOP_HOME, USER=USER,
-                   SCHEDULER_CLASS=SCHEDULER_CLASSES[scheduler], SCHED_PROPS=sp, LABEL_PROPS=lp,
-                   NM_PROPS=nm_props(nm) if nm is not None else "",
-                   SHUFFLE_PORT=13562 + (nm or 0), **HEAPS)
+        tok = dict(
+            DATA=DATA,
+            CONF=c,
+            JAVA_HOME=JAVA_HOME,
+            HADOOP_HOME=HADOOP_HOME,
+            USER=USER,
+            SCHEDULER_CLASS=SCHEDULER_CLASSES[scheduler],
+            SCHED_PROPS=sp,
+            LABEL_PROPS=lp,
+            NM_PROPS=nm_props(nm) if nm is not None else "",
+            SHUFFLE_PORT=13562 + (nm or 0),
+            **HEAPS,
+        )
         (c / "core-site.xml").write_text(render_tpl("core-site.xml", tok))
         (c / "yarn-site.xml").write_text(render_tpl("yarn-site.xml", tok))
         (c / "mapred-site.xml").write_text(render_tpl("mapred-site.xml", tok))
@@ -382,7 +493,8 @@ def setup(scheduler: str = "capacity", wipe_data: bool = False) -> None:
         "appender.console.type = Console\nappender.console.name = console\nappender.console.target = SYSTEM_ERR\n"
         "appender.console.layout.type = PatternLayout\nappender.console.layout.pattern = %d{yy/MM/dd HH:mm:ss} %p %c{1}: %m%n\n"
         "logger.client.name = org.apache.spark.deploy.yarn.Client\nlogger.client.level = info\n"
-        "logger.yarnapp.name = org.apache.spark.deploy.yarn\nlogger.yarnapp.level = info\n")
+        "logger.yarnapp.name = org.apache.spark.deploy.yarn\nlogger.yarnapp.level = info\n"
+    )
     log(f"rendered configuration under {STATE} (scheduler={scheduler})")
 
 
@@ -390,14 +502,32 @@ def setup(scheduler: str = "capacity", wipe_data: bool = False) -> None:
 def daemon_specs() -> dict:
     sh = spark_home()
     specs = {
-        "rm": dict(cmd=[str(HADOOP_HOME / "bin/yarn"), "resourcemanager"], conf="conf", logfile="resourcemanager.log"),
-        "jhs": dict(cmd=[str(HADOOP_HOME / "bin/mapred"), "historyserver"], conf="conf", logfile="historyserver.log"),
+        "rm": dict(
+            cmd=[str(HADOOP_HOME / "bin/yarn"), "resourcemanager"],
+            conf="conf",
+            logfile="resourcemanager.log",
+        ),
+        "jhs": dict(
+            cmd=[str(HADOOP_HOME / "bin/mapred"), "historyserver"],
+            conf="conf",
+            logfile="historyserver.log",
+        ),
     }
     for i in range(3):
-        specs[f"nm{i + 1}"] = dict(cmd=[str(HADOOP_HOME / "bin/yarn"), "nodemanager"], conf=f"conf-nm{i + 1}",
-                                   logfile="nodemanager.log")
-    specs["shs"] = dict(cmd=[str(sh / "bin/spark-class"), "org.apache.spark.deploy.history.HistoryServer"], conf="conf",
-                        logfile="history-server.log", spark=True)
+        specs[f"nm{i + 1}"] = dict(
+            cmd=[str(HADOOP_HOME / "bin/yarn"), "nodemanager"],
+            conf=f"conf-nm{i + 1}",
+            logfile="nodemanager.log",
+        )
+    specs["shs"] = dict(
+        cmd=[
+            str(sh / "bin/spark-class"),
+            "org.apache.spark.deploy.history.HistoryServer",
+        ],
+        conf="conf",
+        logfile="history-server.log",
+        spark=True,
+    )
     return specs
 
 
@@ -421,22 +551,40 @@ def alive(pid: int) -> bool:
 def start_daemon(name: str, spec: dict) -> int:
     conf = STATE / spec["conf"]
     env = base_env(conf)
-    logdir = LOGS / re.sub(r"\d+$", "", name) if not name.startswith("nm") else LOGS / name
+    logdir = (
+        LOGS / re.sub(r"\d+$", "", name) if not name.startswith("nm") else LOGS / name
+    )
     if name == "rm":
         logdir = LOGS / "rm"
     logdir.mkdir(parents=True, exist_ok=True)
     piddir = STATE / "pid" / name
     shutil.rmtree(piddir, ignore_errors=True)
     piddir.mkdir(parents=True, exist_ok=True)
-    env.update(HADOOP_LOG_DIR=str(logdir), HADOOP_LOGFILE=spec["logfile"], HADOOP_ROOT_LOGGER="INFO,RFA",
-               HADOOP_IDENT_STRING=USER, HADOOP_PID_DIR=str(piddir))
+    env.update(
+        HADOOP_LOG_DIR=str(logdir),
+        HADOOP_LOGFILE=spec["logfile"],
+        HADOOP_ROOT_LOGGER="INFO,RFA",
+        HADOOP_IDENT_STRING=USER,
+        HADOOP_PID_DIR=str(piddir),
+    )
     if spec.get("spark"):
-        env.update(SPARK_LOG_DIR=str(logdir), SPARK_DAEMON_MEMORY=f"{HEAPS['SHS_HEAP']}m", SPARK_LOCAL_IP=RM,
-                   SPARK_DAEMON_JAVA_OPTS="-XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=48m "
-                                          f"-Dlog4j2.configurationFile=file:{STATE}/spark-conf/log4j2.properties")
+        env.update(
+            SPARK_LOG_DIR=str(logdir),
+            SPARK_DAEMON_MEMORY=f"{HEAPS['SHS_HEAP']}m",
+            SPARK_LOCAL_IP=RM,
+            SPARK_DAEMON_JAVA_OPTS="-XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=48m "
+            f"-Dlog4j2.configurationFile=file:{STATE}/spark-conf/log4j2.properties",
+        )
     out = open(logdir / f"{name}.out", "ab")
-    p = subprocess.Popen(spec["cmd"], env=env, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                         start_new_session=True, cwd=str(STATE))
+    p = subprocess.Popen(
+        spec["cmd"],
+        env=env,
+        stdout=out,
+        stderr=subprocess.STDOUT,
+        stdin=subprocess.DEVNULL,
+        start_new_session=True,
+        cwd=str(STATE),
+    )
     return p.pid
 
 
@@ -456,7 +604,11 @@ def proc_info(pid: int) -> dict | None:
                     pss = int(line.split()[1])
         except OSError:
             pass
-        return {"pid": pid, "rssMB": round(rss / 1024, 1), "pssMB": round(pss / 1024, 1)}
+        return {
+            "pid": pid,
+            "rssMB": round(rss / 1024, 1),
+            "pssMB": round(pss / 1024, 1),
+        }
     except OSError:
         return None
 
@@ -471,7 +623,12 @@ def cluster_processes() -> list[dict]:
             continue
         pid = int(d.name)
         try:
-            cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+            cmd = (
+                (d / "cmdline")
+                .read_bytes()
+                .replace(b"\0", b" ")
+                .decode(errors="replace")
+            )
             hit = state_s in cmd
             if not hit:
                 try:
@@ -484,8 +641,13 @@ def cluster_processes() -> list[dict]:
                     hit = b"BURROW_CLUSTER=1" in env
                 except OSError:
                     pass
-            if hit and not cmd.startswith(sys.executable) and "cluster/cluster.py" not in cmd and "selftest.py" not in cmd \
-                    and "scenarios.py" not in cmd:
+            if (
+                hit
+                and not cmd.startswith(sys.executable)
+                and "cluster/cluster.py" not in cmd
+                and "selftest.py" not in cmd
+                and "scenarios.py" not in cmd
+            ):
                 st = (d / "stat").read_text().rsplit(")", 1)[1].split()[0]
                 if st != "Z":
                     info = proc_info(pid) or {"pid": pid, "rssMB": 0, "pssMB": 0}
@@ -526,17 +688,36 @@ def app_info(app_id: str) -> dict | None:
     return (d or {}).get("app")
 
 
-def run_cli(args: list[str], user: str | None = None, timeout: int = 60, tool: str = "yarn") -> subprocess.CompletedProcess:
+def run_cli(
+    args: list[str], user: str | None = None, timeout: int = 60, tool: str = "yarn"
+) -> subprocess.CompletedProcess:
     env = base_env()
     if user:
         env["HADOOP_USER_NAME"] = user
     env["HADOOP_CLIENT_OPTS"] = "-XX:+UseSerialGC -Xmx200m " + " ".join(
-        f"--add-opens=java.base/{p}=ALL-UNNAMED" for p in ["java.lang", "java.util", "java.io", "java.net", "java.nio", "sun.nio.ch"])
-    return subprocess.run([str(HADOOP_HOME / "bin" / tool), *args], env=env, capture_output=True, text=True, timeout=timeout)
+        f"--add-opens=java.base/{p}=ALL-UNNAMED"
+        for p in [
+            "java.lang",
+            "java.util",
+            "java.io",
+            "java.net",
+            "java.nio",
+            "sun.nio.ch",
+        ]
+    )
+    return subprocess.run(
+        [str(HADOOP_HOME / "bin" / tool), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
 
 
 def setup_labels() -> None:
-    spec = ",".join(f"{n}(exclusive={'true' if ex else 'false'})" for n, ex in NODE_LABELS)
+    spec = ",".join(
+        f"{n}(exclusive={'true' if ex else 'false'})" for n, ex in NODE_LABELS
+    )
     r = run_cli(["rmadmin", "-addToClusterNodeLabels", spec], user=USER)
     if r.returncode and "already" not in (r.stderr + r.stdout):
         die(f"addToClusterNodeLabels failed: {r.stderr[-500:]}")
@@ -552,29 +733,58 @@ def write_endpoints(scheduler: str) -> dict:
     nodes = {n["nodeHostName"]: n for n in nodes_list()}
     ep = {
         "hadoopVersion": info.get("hadoopVersion", "3.4.3"),
-        "sparkVersion": json.loads((STATE / "spark-version.json").read_text())["version"] if (STATE / "spark-version.json").exists() else _spark_version(),
+        "sparkVersion": json.loads((STATE / "spark-version.json").read_text())[
+            "version"
+        ]
+        if (STATE / "spark-version.json").exists()
+        else _spark_version(),
         "javaHome": str(JAVA_HOME),
         "rm": {"webapp": RM_WEB, "admin": f"{RM}:8033", "rpc": f"{RM}:8032"},
         "nodeManagers": [
-            {"id": f"{ip}:8041", "webapp": f"http://{ip}:8042", "rack": NM_RACKS[i], "labels": NM_LABELS[ip],
-             "host": ip, "http": f"{ip}:8042"}
+            {
+                "id": f"{ip}:8041",
+                "webapp": f"http://{ip}:8042",
+                "rack": NM_RACKS[i],
+                "labels": NM_LABELS[ip],
+                "host": ip,
+                "http": f"{ip}:8042",
+            }
             for i, ip in enumerate(NM_IPS)
         ],
         "jobHistory": {"webapp": JHS_WEB},
         "sparkHistory": {"webapp": SHS_WEB, "eventLogDir": str(DATA / "spark-events")},
         "users": USERS + [USER],
-        "queues": ([{"path": q["path"], "name": q["path"].split(".")[-1], "leaf": q["path"] in LEAVES,
-                     "capacity": q["capacity"], "maxCapacity": q["maxCapacity"]} for q in QUEUES]
-                   if scheduler == "capacity" else
-                   [{"path": p, "name": p.split(".")[-1], "leaf": True} for p in LEAVES]
-                   if scheduler == "fair" else
-                   [{"path": "default", "name": "default", "leaf": True}]),
-        "nodeLabels": [{"name": n, "exclusive": ex} for n, ex in NODE_LABELS] if scheduler == "capacity" else [],
+        "queues": (
+            [
+                {
+                    "path": q["path"],
+                    "name": q["path"].split(".")[-1],
+                    "leaf": q["path"] in LEAVES,
+                    "capacity": q["capacity"],
+                    "maxCapacity": q["maxCapacity"],
+                }
+                for q in QUEUES
+            ]
+            if scheduler == "capacity"
+            else [{"path": p, "name": p.split(".")[-1], "leaf": True} for p in LEAVES]
+            if scheduler == "fair"
+            else [{"path": "default", "name": "default", "leaf": True}]
+        ),
+        "nodeLabels": [{"name": n, "exclusive": ex} for n, ex in NODE_LABELS]
+        if scheduler == "capacity"
+        else [],
         "scheduler": scheduler,
-        "env": {"HADOOP_CONF_DIR": str(STATE / "conf"), "YARN_CONF_DIR": str(STATE / "conf"),
-                "JAVA_HOME": str(JAVA_HOME), "SPARK_HOME": str(sh), "SPARK_CONF_DIR": str(STATE / "spark-conf"),
-                "HADOOP_HOME": str(HADOOP_HOME)},
-        "startedAt": (STATE / "started-at").read_text().strip() if (STATE / "started-at").exists() else _now_iso(),
+        "env": {
+            "HADOOP_CONF_DIR": str(STATE / "conf"),
+            "YARN_CONF_DIR": str(STATE / "conf"),
+            "JAVA_HOME": str(JAVA_HOME),
+            "SPARK_HOME": str(sh),
+            "SPARK_CONF_DIR": str(STATE / "spark-conf"),
+            "HADOOP_HOME": str(HADOOP_HOME),
+        },
+        "startedAt": (STATE / "started-at").read_text().strip()
+        if (STATE / "started-at").exists()
+        else _now_iso(),
         "clusterTimestamp": info.get("startedOn"),
         "osUser": USER,
     }
@@ -588,7 +798,12 @@ def _now_iso() -> str:
 
 
 def _spark_version() -> str:
-    r = subprocess.run([str(VENV_PY), "-c", "import pyspark;print(pyspark.__version__)"], capture_output=True, text=True, timeout=60)
+    r = subprocess.run(
+        [str(VENV_PY), "-c", "import pyspark;print(pyspark.__version__)"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
     return r.stdout.strip()
 
 
@@ -602,7 +817,9 @@ def cmd_up(a) -> None:
     running = {k for k, v in pids.items() if alive(v)}
     if running:
         if a.scheduler and a.scheduler != read_scheduler():
-            die(f"cluster already running ({sorted(running)}) with scheduler={read_scheduler()}; run `down` first")
+            die(
+                f"cluster already running ({sorted(running)}) with scheduler={read_scheduler()}; run `down` first"
+            )
         if len(running) == len(daemon_specs()):
             log("cluster already running; refreshing endpoints.json")
             print(json.dumps(write_endpoints(read_scheduler()), indent=2))
@@ -610,11 +827,15 @@ def cmd_up(a) -> None:
         die(f"partially running cluster {sorted(running)}; run `down` first")
     avail = mem_available_mb()
     if avail < MIN_AVAILABLE_MB and not a.force:
-        die(f"only {avail} MB RAM available (< {MIN_AVAILABLE_MB} MB needed for RM+3NM+JHS+SHS and a few Spark apps). "
-            f"Free memory (or pass --force) and retry.")
+        die(
+            f"only {avail} MB RAM available (< {MIN_AVAILABLE_MB} MB needed for RM+3NM+JHS+SHS and a few Spark apps). "
+            f"Free memory (or pass --force) and retry."
+        )
     stray = cluster_processes()
     if stray:
-        die(f"stray cluster processes exist (pids {[s['pid'] for s in stray][:10]}); run `down` first")
+        die(
+            f"stray cluster processes exist (pids {[s['pid'] for s in stray][:10]}); run `down` first"
+        )
     scheduler = a.scheduler or "capacity"
     setup(scheduler, wipe_data=not a.keep_history)
     (STATE / "started-at").write_text(_now_iso())
@@ -628,16 +849,30 @@ def cmd_up(a) -> None:
     try:
         pids["rm"] = start_daemon("rm", specs["rm"])
         save_pids(pids)
-        info = wait_for(lambda: (rm_info() or {}).get("state") == "STARTED" and rm_info(), 90, "RM STARTED")
+        info = wait_for(
+            lambda: (rm_info() or {}).get("state") == "STARTED" and rm_info(),
+            90,
+            "RM STARTED",
+        )
         log(f"RM STARTED in {time.time() - t0:.0f}s ({info['resourceManagerVersion']})")
         for n in ["nm1", "nm2", "nm3", "jhs", "shs"]:
             pids[n] = start_daemon(n, specs[n])
         save_pids(pids)
         if scheduler == "capacity":
             setup_labels()
-        wait_for(lambda: len([n for n in nodes_list() if n["state"] == "RUNNING"]) == 3, 120, "3 RUNNING nodes")
-        wait_for(lambda: try_jget(f"{JHS_WEB}/ws/v1/history/info"), 90, "JobHistory Server")
-        wait_for(lambda: try_jget(f"{SHS_WEB}/api/v1/applications") is not None, 90, "Spark History Server")
+        wait_for(
+            lambda: len([n for n in nodes_list() if n["state"] == "RUNNING"]) == 3,
+            120,
+            "3 RUNNING nodes",
+        )
+        wait_for(
+            lambda: try_jget(f"{JHS_WEB}/ws/v1/history/info"), 90, "JobHistory Server"
+        )
+        wait_for(
+            lambda: try_jget(f"{SHS_WEB}/api/v1/applications") is not None,
+            90,
+            "Spark History Server",
+        )
         for n, pid in pids.items():
             if not alive(pid):
                 raise RuntimeError(f"daemon {n} died; see {LOGS}/{n}")
@@ -680,7 +915,9 @@ def cmd_down(a) -> None:
     if a.purge and STATE.exists():
         shutil.rmtree(STATE)
     if left:
-        die(f"stray processes remain after down: {[(p['pid'], p['cmd'][:80]) for p in left]}")
+        die(
+            f"stray processes remain after down: {[(p['pid'], p['cmd'][:80]) for p in left]}"
+        )
     log("cluster down; no cluster processes remain")
 
 
@@ -695,8 +932,12 @@ def memory_report() -> dict:
     other = [p for p in procs if p["pid"] not in daemon_pids]
     return {
         "daemons": by_daemon,
-        "daemonsRssMB": round(sum((v or {}).get("rssMB", 0) for v in by_daemon.values()), 1),
-        "daemonsPssMB": round(sum((v or {}).get("pssMB", 0) for v in by_daemon.values()), 1),
+        "daemonsRssMB": round(
+            sum((v or {}).get("rssMB", 0) for v in by_daemon.values()), 1
+        ),
+        "daemonsPssMB": round(
+            sum((v or {}).get("pssMB", 0) for v in by_daemon.values()), 1
+        ),
         "otherProcesses": len(other),
         "otherRssMB": round(sum(p["rssMB"] for p in other), 1),
         "otherPssMB": round(sum(p["pssMB"] for p in other), 1),
@@ -712,10 +953,24 @@ def cmd_status(a) -> None:
     st = {
         "scheduler": read_scheduler(),
         "daemons": {n: {"pid": pid, "alive": alive(pid)} for n, pid in pids.items()},
-        "rm": {"state": (info or {}).get("state"), "haState": (info or {}).get("haState"),
-               "hadoopVersion": (info or {}).get("hadoopVersion")} if info else None,
-        "nodes": [{"id": n["id"], "state": n["state"], "rack": n["rack"], "labels": n.get("nodeLabels", []),
-                   "usedMemoryMB": n.get("usedMemoryMB"), "availMemoryMB": n.get("availMemoryMB")} for n in nodes_list()],
+        "rm": {
+            "state": (info or {}).get("state"),
+            "haState": (info or {}).get("haState"),
+            "hadoopVersion": (info or {}).get("hadoopVersion"),
+        }
+        if info
+        else None,
+        "nodes": [
+            {
+                "id": n["id"],
+                "state": n["state"],
+                "rack": n["rack"],
+                "labels": n.get("nodeLabels", []),
+                "usedMemoryMB": n.get("usedMemoryMB"),
+                "availMemoryMB": n.get("availMemoryMB"),
+            }
+            for n in nodes_list()
+        ],
         "jobHistory": bool(try_jget(f"{JHS_WEB}/ws/v1/history/info")),
         "sparkHistory": try_jget(f"{SHS_WEB}/api/v1/applications") is not None,
         "apps": {},
@@ -723,9 +978,15 @@ def cmd_status(a) -> None:
     }
     for app in apps_list():
         st["apps"][app["state"]] = st["apps"].get(app["state"], 0) + 1
-    st["healthy"] = bool(info and info.get("state") == "STARTED" and len(st["nodes"]) == 3
-                         and all(n["state"] == "RUNNING" for n in st["nodes"]) and st["jobHistory"] and st["sparkHistory"]
-                         and all(v["alive"] for v in st["daemons"].values()))
+    st["healthy"] = bool(
+        info
+        and info.get("state") == "STARTED"
+        and len(st["nodes"]) == 3
+        and all(n["state"] == "RUNNING" for n in st["nodes"])
+        and st["jobHistory"]
+        and st["sparkHistory"]
+        and all(v["alive"] for v in st["daemons"].values())
+    )
     print(json.dumps(st, indent=2))
     sys.exit(0 if st["healthy"] else 1)
 
@@ -739,7 +1000,7 @@ def cmd_logs(a) -> None:
     if not cands:
         die(f"no logs in {d}")
     f = cands[0]
-    lines = f.read_text(errors="replace").splitlines()[-a.n:]
+    lines = f.read_text(errors="replace").splitlines()[-a.n :]
     print("\n".join(lines))
     if a.follow:
         end = time.time() + a.timeout
@@ -775,18 +1036,41 @@ def resolve_queue(q: str | None) -> str | None:
 def workload_path(name: str) -> Path:
     p = HERE / "workloads" / (name if name.endswith(".py") else f"{name}.py")
     if not p.exists():
-        die(f"unknown workload {name}; available: {sorted(x.stem for x in (HERE / 'workloads').glob('*.py') if not x.stem.startswith('_'))}")
+        die(
+            f"unknown workload {name}; available: {sorted(x.stem for x in (HERE / 'workloads').glob('*.py') if not x.stem.startswith('_'))}"
+        )
     return p
 
 
-def submit_spark(workload: str, *, user: str = "alice", queue: str | None = None, tags: str | None = None,
-                 priority: int | None = None, deploy_mode: str = "cluster", label: str | None = None,
-                 am_label: str | None = None, name: str | None = None, attempts: int | None = None,
-                 conf: list[str] | None = None, args: list[str] | None = None, wait: bool = False,
-                 wait_timeout: int = 600, id_timeout: int = 120) -> dict:
+def submit_spark(
+    workload: str,
+    *,
+    user: str = "alice",
+    queue: str | None = None,
+    tags: str | None = None,
+    priority: int | None = None,
+    deploy_mode: str = "cluster",
+    label: str | None = None,
+    am_label: str | None = None,
+    name: str | None = None,
+    attempts: int | None = None,
+    conf: list[str] | None = None,
+    args: list[str] | None = None,
+    wait: bool = False,
+    wait_timeout: int = 600,
+    id_timeout: int = 120,
+) -> dict:
     wl = workload_path(workload)
     name = name or f"{wl.stem}-{int(time.time()) % 100000}"
-    cmd = [str(spark_home() / "bin/spark-submit"), "--master", "yarn", "--deploy-mode", deploy_mode, "--name", name]
+    cmd = [
+        str(spark_home() / "bin/spark-submit"),
+        "--master",
+        "yarn",
+        "--deploy-mode",
+        deploy_mode,
+        "--name",
+        name,
+    ]
     q = resolve_queue(queue)
     if q:
         cmd += ["--queue", q]
@@ -811,15 +1095,29 @@ def submit_spark(workload: str, *, user: str = "alice", queue: str | None = None
         env["SPARK_LOCAL_IP"] = "127.0.0.1"
         env["SPARK_SUBMIT_OPTS"] = "-XX:+UseSerialGC"
         i = cmd.index(str(wl))
-        cmd[i:i] = ["--conf", "spark.driver.host=127.0.0.1", "--conf", "spark.driver.bindAddress=127.0.0.1"]
+        cmd[i:i] = [
+            "--conf",
+            "spark.driver.host=127.0.0.1",
+            "--conf",
+            "spark.driver.bindAddress=127.0.0.1",
+        ]
     else:
-        env["SPARK_DRIVER_MEMORY"] = "256m"   # heap of the spark-submit JVM itself (the driver lives in the AM container)
+        env["SPARK_DRIVER_MEMORY"] = (
+            "256m"  # heap of the spark-submit JVM itself (the driver lives in the AM container)
+        )
         env["SPARK_SUBMIT_OPTS"] = "-XX:+UseSerialGC -XX:TieredStopAtLevel=1"
     (DATA / "submit").mkdir(parents=True, exist_ok=True)
     logf = DATA / "submit" / f"{name}-{int(time.time() * 1000)}.log"
     with open(logf, "wb") as out:
-        proc = subprocess.Popen(cmd, env=env, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                start_new_session=True, cwd=str(STATE))
+        proc = subprocess.Popen(
+            cmd,
+            env=env,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+            cwd=str(STATE),
+        )
     app_id = None
     deadline = time.time() + id_timeout
     while time.time() < deadline:
@@ -832,10 +1130,24 @@ def submit_spark(workload: str, *, user: str = "alice", queue: str | None = None
         time.sleep(0.5)
     if not app_id:
         tail = "\n".join(logf.read_text(errors="replace").splitlines()[-25:])
-        die(f"no application id obtained from spark-submit for {name} (exit={proc.poll()}):\n{tail}")
-    res = {"appId": app_id, "name": name, "user": user, "queue": queue, "deployMode": deploy_mode, "tags": tags,
-           "priority": priority, "label": label, "attempts": attempts, "submitPid": proc.pid, "submitLog": str(logf),
-           "workload": wl.stem, "args": args or []}
+        die(
+            f"no application id obtained from spark-submit for {name} (exit={proc.poll()}):\n{tail}"
+        )
+    res = {
+        "appId": app_id,
+        "name": name,
+        "user": user,
+        "queue": queue,
+        "deployMode": deploy_mode,
+        "tags": tags,
+        "priority": priority,
+        "label": label,
+        "attempts": attempts,
+        "submitPid": proc.pid,
+        "submitLog": str(logf),
+        "workload": wl.stem,
+        "args": args or [],
+    }
     if wait:
         res["finalState"] = wait_app(app_id, wait_timeout)
     return res
@@ -853,7 +1165,9 @@ def wait_app(app_id: str, timeout: int, states: set | None = None) -> dict:
             if a["state"] in states:
                 return {"state": a["state"], "finalStatus": a["finalStatus"]}
         time.sleep(2)
-    raise TimeoutError(f"{app_id} did not reach {sorted(states)} within {timeout}s (last: {last and last['state']})")
+    raise TimeoutError(
+        f"{app_id} did not reach {sorted(states)} within {timeout}s (last: {last and last['state']})"
+    )
 
 
 def kill_app(app_id: str, user: str = USER) -> None:
@@ -864,27 +1178,49 @@ def kill_app(app_id: str, user: str = USER) -> None:
 
 def cmd_submit(a) -> None:
     extra = a.workload_args
-    res = submit_spark(a.workload, user=a.user, queue=a.queue, tags=a.tags, priority=a.priority,
-                       deploy_mode=a.deploy_mode, label=a.label, am_label=a.am_label, name=a.name, attempts=a.attempts,
-                       conf=a.conf, args=extra, wait=a.wait, wait_timeout=a.timeout)
+    res = submit_spark(
+        a.workload,
+        user=a.user,
+        queue=a.queue,
+        tags=a.tags,
+        priority=a.priority,
+        deploy_mode=a.deploy_mode,
+        label=a.label,
+        am_label=a.am_label,
+        name=a.name,
+        attempts=a.attempts,
+        conf=a.conf,
+        args=extra,
+        wait=a.wait,
+        wait_timeout=a.timeout,
+    )
     print(json.dumps(res, indent=2))
 
 
 def cmd_scenario(a) -> None:
     import scenarios  # sibling module
+
     if a.action == "seed":
         scenarios.seed(sys.modules[__name__], only=a.only)
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(prog="cluster.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        prog="cluster.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("setup", help="render configs from templates (idempotent)")
     p.add_argument("--scheduler", choices=SCHEDULER_CLASSES)
     p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("up", help="start RM + 3 NM + JHS + SHS and wait healthy")
     p.add_argument("--scheduler", choices=SCHEDULER_CLASSES)
-    p.add_argument("--keep-history", action="store_true", help="do not wipe data/ (event logs, aggregated logs)")
+    p.add_argument(
+        "--keep-history",
+        action="store_true",
+        help="do not wipe data/ (event logs, aggregated logs)",
+    )
     p.add_argument("--force", action="store_true", help="ignore the free-RAM check")
     p.set_defaults(fn=cmd_up)
     p = sub.add_parser("down", help="stop everything and verify no stray processes")
@@ -921,7 +1257,7 @@ def main(argv=None) -> None:
     extra = []
     if "--" in argv:  # everything after `--` goes to the workload verbatim
         i = argv.index("--")
-        argv, extra = argv[:i], argv[i + 1:]
+        argv, extra = argv[:i], argv[i + 1 :]
     a = ap.parse_args(argv)
     a.workload_args = extra
     a.fn(a)
